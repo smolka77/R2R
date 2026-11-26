@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import { company, nav, services, social } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container container--wide">
+    <div class="footer-grid">
+      <div>
+        <img class="footer-logo" src="/brand/r2r-logo-light.webp" alt="R2R – Biuro Obsługi Inwestycji" width="132" height="175" loading="lazy" />
+        <p class="muted" style="max-width: 36ch">
+          Nadzór inwestorski, inwestorstwo zastępcze i nadzór konserwatorski. Od {company.yearsLabel} po stronie inwestora – {company.serviceArea}.
+        </p>
+        <div class="socials">
+          <a href={social.instagram.url} target="_blank" rel="noopener" aria-label="Instagram R2R (otwiera się w nowej karcie)"><Icon name="instagram" /></a>
+          <a href={social.youtube.url} target="_blank" rel="noopener" aria-label="YouTube R2R (otwiera się w nowej karcie)"><Icon name="youtube" /></a>
+        </div>
+      </div>
+
+      <div>
+        <p class="footer-title">Oferta</p>
+        <ul class="footer-links">
+          {services.map((s) => <li><a href={`/oferta/#${s.id}`}>{s.title}</a></li>)}
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-title">Strona</p>
+        <ul class="footer-links">
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-title">Kontakt</p>
+        <address class="footer-contact">
+          <strong>{company.name}</strong>
+          <span>{company.street}<br />{company.postalCode} {company.city}</span>
+          <a href={company.phoneHref}>tel. {company.phone}</a>
+          <a href={`mailto:${company.email}`}>{company.email}</a>
+          <a href={company.mapsUrl} target="_blank" rel="noopener" class="link-arrow" style="margin-top:8px">Wyznacz trasę <Icon name="arrow" /></a>
+        </address>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} {company.name}. Wszelkie prawa zastrzeżone.</span>
+      <span>Zdjęcia realizacji: archiwum R2R, fot. Grzegorz Gołębiowski · Instagram <a href={social.instagram.url} target="_blank" rel="noopener">{social.instagram.handle}</a></span>
+    </div>
+  </div>
+</footer>

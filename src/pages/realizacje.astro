@@ -1,0 +1,1073 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import ReelCard from '../components/ReelCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { galleryImage } from '../lib/images';
+import { projects, projectCategories, services, social, type Project, type ProjectCategory, type Service } from '../data/site';
+import gallery from '../data/gallery.json';
+
+import founderImg from '../assets/instagram/rafal-andrzejczak.jpg';
+import garaz2 from '../assets/instagram/garaz-2.jpg';
+import garaz4 from '../assets/instagram/garaz-4.jpg';
+import garaz5 from '../assets/instagram/garaz-5.jpg';
+
+/* Helpers ------------------------------------------------------------------ */
+const plural = (n: number, one: string, few: string, many: string) => {
+  if (n === 1) return one;
+  const d = n % 10;
+  const h = n % 100;
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+};
+const photos = (n: number) => `${n} ${plural(n, 'zdjęcie', 'zdjęcia', 'zdjęć')}`;
+const fullSize = async (img: ImageMetadata) => (await getImage({ src: img, width: Math.min(1920, img.width) })).src;
+const catLabel = (id: ProjectCategory) => projectCategories.find((c) => c.id === id)?.label ?? '';
+
+/* Hero: Marina Osobowice at night (photo archive, sport & recreation). */
+const heroImg = galleryImage('sportowe/p27.jpg');
+
+/* Instagram realisations ----------------------------------------------------
+   Only reels whose caption states R2R's role. The premium garage has its own section further down and
+   the flower-meadow reel is a commentary without a stated role, so both stay out of the grid and filters.
+   Editorial order: two features (heritage + public institution), then a grid that mixes categories. */
+const NOT_IN_GRID = ['garaz-premium', 'laki-kwietne'];
+const ORDER = [
+  'dominikanie', 'ue-wroclaw',
+  'palac-woskowice', 'lukasiewicz-port', 'zus-pretficza',
+  'hala-kobierzyce', 'woskowice-sklepienie', 'awf-witelona',
+];
+const rank = (slug: string) => (ORDER.includes(slug) ? ORDER.indexOf(slug) : ORDER.length);
+const realisations = projects.filter((p) => !NOT_IN_GRID.includes(p.slug)).sort((a, b) => rank(a.slug) - rank(b.slug));
+const FEATURES = 2;
+
+const filters = projectCategories
+  .map((c) => ({ ...c, count: realisations.filter((p) => p.category === c.id).length }))
+  .filter((c) => c.count > 0);
+
+const serviceById = (id: string) => services.find((s) => s.id === id);
+/** The offer item that matches the role stated in the caption – none when the role is not one of our services. */
+const serviceFor = (p: Project) => {
+  const id = /zastępcz/i.test(p.role)
+    ? 'inwestorstwo-zastepcze'
+    : /konserwator/i.test(p.role)
+      ? 'nadzor-konserwatorski'
+      : /inwestorsk/i.test(p.role)
+        ? 'nadzor-inwestorski'
+        : undefined;
+  return id ? serviceById(id) : undefined;
+};
+
+/** Short lines from the founder's own Instagram captions (media-src/instagram/POSTS.md). */
+const pullQuotes: Record<string, string> = {
+  'ue-wroclaw': 'Dbamy o jakość, zgodność z projektem i bezpieczeństwo na każdym etapie inwestycji.',
+};
+
+/* Role index: the same realisations grouped by the role stated in each caption.
+   "Nadzór nad renowacją" is kept apart from the statutory "Nadzór konserwatorski". */
+type RoleGroup = {
+  key: string;
+  title: string;
+  note: string;
+  icon: Service['icon'] | 'check';
+  service?: Service;
+  items: Project[];
+};
+const withRole = (match: RegExp, unless?: RegExp) =>
+  realisations.filter((p) => match.test(p.role) && !(unless && unless.test(p.role)));
+const serviceGroup = (id: string, match: RegExp): RoleGroup | null => {
+  const s = serviceById(id);
+  return s ? { key: s.id, title: s.title, note: s.footnote, icon: s.icon, service: s, items: withRole(match) } : null;
+};
+const roleGroups = [
+  serviceGroup('inwestorstwo-zastepcze', /zastępcz/i),
+  serviceGroup('nadzor-inwestorski', /inwestorsk/i),
+  serviceGroup('nadzor-konserwatorski', /konserwator/i),
+  {
+    key: 'renowacje',
+    title: 'Nadzór nad renowacją',
+    note: 'Elewacje i wnętrza obiektów historycznych',
+    icon: 'check',
+    items: withRole(/renowac/i, /konserwator/i),
+  } satisfies RoleGroup,
+].filter((g): g is RoleGroup => g !== null && g.items.length > 0);
+
+/* Garaż premium – Instagram carousel (visualisations) + reel ------------------------------
+   The slides carry their own dark frame and a cropped logo; each tile is zoomed (scale 1.28) around the
+   render so only the picture shows. `focus` is the object-position that centres the render in the tile.
+   The slide with burned-in text (garaz-1) and the annotated plan view (garaz-3) are left out. */
+const garageProject = projects.find((p) => p.slug === 'garaz-premium');
+const GARAGE_POST = 'https://www.instagram.com/p/DaYEOARisQL/';
+const garageShots = [
+  {
+    img: garaz4,
+    wide: false,
+    focus: '50% 50%',
+    alt: 'Wizualizacja frontu garażu za dnia: betonowa bryła z drewnianym pasem elewacji i przeszkloną tylną ścianą',
+  },
+  {
+    img: garaz2,
+    wide: false,
+    focus: '50% 50%',
+    alt: 'Dwie wizualizacje garażu z podświetlonym wnętrzem – zimą po zmroku i jesienią o zachodzie słońca',
+  },
+  {
+    img: garaz5,
+    wide: true,
+    focus: '50% 69.4%',
+    alt: 'Wizualizacja garażu nocą z liniowym oświetleniem stropu, dwoma samochodami i motocyklem',
+  },
+];
+
+/* Photo archive (gallery.json) ------------------------------------------------
+   Thumbnails are laid out from tile templates that fill complete rows at 4 columns (desktop)
+   and 2 columns (mobile), so the mosaic never shows holes. */
+type GalleryItem = (typeof gallery)[number];
+type TileSize = 'lg' | 'wide' | 'tall' | 'n';
+type Slot = 'L' | 'P';
+type Pair = { item: GalleryItem; img: ImageMetadata };
+type Tile = Pair & { size: TileSize; full: string };
+
+const galleryImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/gallery/**/*.jpg', { eager: true });
+
+const TEMPLATES: Record<string, readonly (readonly [Slot, TileSize])[]> = {
+  A: [['L', 'lg'], ['L', 'n'], ['L', 'n'], ['L', 'n'], ['L', 'n']],
+  Ar: [['L', 'n'], ['L', 'n'], ['L', 'lg'], ['L', 'n'], ['L', 'n']],
+  B: [['L', 'lg'], ['P', 'tall'], ['L', 'n'], ['L', 'n']],
+  Br: [['L', 'lg'], ['L', 'n'], ['P', 'tall'], ['L', 'n']],
+  C: [['P', 'tall'], ['L', 'n'], ['L', 'n'], ['P', 'tall'], ['L', 'n'], ['L', 'n']],
+  D: [['P', 'tall'], ['P', 'tall'], ['L', 'n'], ['L', 'n'], ['L', 'n'], ['L', 'n']],
+  E: [['P', 'tall'], ['L', 'n'], ['L', 'n'], ['L', 'n'], ['L', 'n'], ['L', 'n'], ['L', 'n']],
+  F: [['P', 'tall'], ['P', 'tall'], ['P', 'tall'], ['L', 'n'], ['L', 'n']],
+  G: [['P', 'tall'], ['P', 'tall'], ['L', 'wide'], ['L', 'wide']],
+  H: [['P', 'tall'], ['P', 'tall'], ['L', 'wide'], ['L', 'n'], ['L', 'n']],
+  W1: [['L', 'wide'], ['L', 'n'], ['L', 'n']],
+  W2: [['L', 'n'], ['L', 'n'], ['L', 'wide']],
+  Q: [['L', 'n'], ['L', 'n'], ['L', 'n'], ['L', 'n']],
+  WW: [['L', 'wide'], ['L', 'wide']],
+};
+const ALL_TEMPLATES = Object.keys(TEMPLATES);
+const OPENING = { withPortrait: ['B', 'Br', 'A'], landscape: ['A'] };
+const LATER_PORTRAIT = ['C', 'E', 'D', 'H', 'F', 'G', 'B', 'Br'];
+const LATER_LANDSCAPE = [
+  ['W1', 'Ar', 'Q', 'W2', 'WW'],
+  ['W2', 'Q', 'Ar', 'W1', 'WW'],
+  ['Q', 'W1', 'W2', 'Ar', 'WW'],
+];
+
+/** Finds a sequence of templates that uses exactly `l` landscape and `p` portrait photos. */
+const plan = (landscapes: number, portraits: number): string[] | null => {
+  const dead = new Set<string>();
+  const go = (l: number, p: number, step: number, prev: string): string[] | null => {
+    if (l === 0 && p === 0) return [];
+    const key = `${l}|${p}`;
+    if (step > 0 && dead.has(key)) return null;
+    const preferred = step === 0
+      ? (p > 0 ? OPENING.withPortrait : OPENING.landscape)
+      : [...(p > 0 ? LATER_PORTRAIT : []), ...LATER_LANDSCAPE[(step - 1) % LATER_LANDSCAPE.length]];
+    const candidates = [...new Set([...preferred, ...ALL_TEMPLATES])];
+    const tryOrder = [...candidates.filter((id) => id !== prev), ...candidates.filter((id) => id === prev)];
+    for (const id of tryOrder) {
+      const spec = TEMPLATES[id];
+      const nl = spec.filter(([slot]) => slot === 'L').length;
+      const np = spec.length - nl;
+      if (nl > l || np > p) continue;
+      const rest = go(l - nl, p - np, step + 1, id);
+      if (rest) return [id, ...rest];
+    }
+    if (step > 0) dead.add(key);
+    return null;
+  };
+  return go(landscapes, portraits, 0, '');
+};
+
+const toTile = async (pair: Pair, size: TileSize): Promise<Tile> => ({ ...pair, size, full: await fullSize(pair.img) });
+
+const layout = async (list: Pair[]): Promise<Tile[]> => {
+  const land = list.filter((x) => x.item.orientation !== 'portrait');
+  const port = list.filter((x) => x.item.orientation === 'portrait');
+  const ids = plan(land.length, port.length);
+  const sized: [Pair, TileSize][] = ids
+    ? ids.flatMap((id) => TEMPLATES[id].map(([slot, size]): [Pair, TileSize] => [(slot === 'L' ? land : port).shift()!, size]))
+    : list.map((x): [Pair, TileSize] => [x, 'n']);
+  return Promise.all(sized.map(([pair, size]) => toTile(pair, size)));
+};
+
+const TILE_WIDTHS: Record<TileSize, number[]> = {
+  lg: [480, 720, 1080, 1440],
+  wide: [480, 720, 1080, 1440],
+  tall: [320, 480, 720],
+  n: [320, 480, 720],
+};
+const TILE_SIZES: Record<TileSize, string> = {
+  lg: '(max-width: 760px) 100vw, (max-width: 1540px) 48vw, 720px',
+  wide: '(max-width: 760px) 100vw, (max-width: 1540px) 48vw, 720px',
+  tall: '(max-width: 760px) 50vw, (max-width: 1540px) 24vw, 360px',
+  n: '(max-width: 760px) 50vw, (max-width: 1540px) 24vw, 360px',
+};
+
+/** Category descriptions come from the old site's gallery page; nav labels match the film filters above. */
+const ARCHIVE: { id: string; cat: ProjectCategory; title: string; desc: string }[] = [
+  {
+    id: 'uslugowe',
+    cat: 'publiczne',
+    title: 'Budownictwo usługowe i użyteczności publicznej',
+    desc: 'Budynki usługowe, biurowe, administracji publicznej, kultury, oświaty, handlu, gastronomii, opieki zdrowotnej, kultu religijnego, turystyki i sportu.',
+  },
+  {
+    id: 'mieszkaniowe',
+    cat: 'mieszkaniowe',
+    title: 'Budownictwo mieszkaniowe',
+    desc: 'Osiedla oraz budynki mieszkalne jedno- i wielorodzinne, także mieszkalno-usługowe.',
+  },
+  {
+    id: 'zabytkowe',
+    cat: 'zabytki',
+    title: 'Obiekty zabytkowe',
+    desc: 'Wszelkie obiekty objęte szczególną ochroną konserwatorską.',
+  },
+  {
+    id: 'sportowe',
+    cat: 'sport',
+    title: 'Obiekty sportowe i rekreacyjne',
+    desc: 'Stadiony sportowe, hale sportowo-widowiskowe, boiska, ścieżki rowerowe, place zabaw, siłownie i inne obiekty sportu i rekreacji.',
+  },
+];
+
+/** Named photo sets (≥ 4 photos with the same title) get their own block with a wide lead image. */
+const setNotes: Record<string, string> = {
+  'Marina Osobowice, Wrocław': 'Przystań jachtowa na Odrze: pływające pomosty, nabrzeże i oświetlenie – za dnia, o zmierzchu i nocą.',
+};
+const restTitles: Record<string, string> = { sportowe: 'Hale sportowe, boiska i rekreacja' };
+
+const archive = await Promise.all(
+  ARCHIVE.map(async (cat, index) => {
+    const items: Pair[] = gallery
+      .filter((g) => g.category === cat.id)
+      .map((g) => ({ item: g, img: galleryImages['/src/assets/gallery/' + g.src]?.default }))
+      .filter((x): x is Pair => Boolean(x.img))
+      .sort((a, b) => b.item.quality - a.item.quality || a.item.id.localeCompare(b.item.id));
+
+    const byTitle = new Map<string, Pair[]>();
+    for (const x of items) if (x.item.title) byTitle.set(x.item.title, [...(byTitle.get(x.item.title) ?? []), x]);
+    const named = [...byTitle.entries()].find(([, list]) => list.length >= 4);
+    const setPairs = named ? named[1] : [];
+    const rest = items.filter((x) => !setPairs.includes(x));
+
+    let set: { name: string; place: string; note: string; hero: Tile; tiles: Tile[] } | null = null;
+    if (named && setPairs.length > 0) {
+      const [heroPair, ...others] = setPairs;
+      const [name, ...placeParts] = named[0].split(',').map((s) => s.trim());
+      set = {
+        name,
+        place: placeParts.join(', '),
+        note: setNotes[named[0]] ?? photos(setPairs.length),
+        hero: await toTile(heroPair, 'wide'),
+        tiles: await layout(others),
+      };
+    }
+
+    return {
+      ...cat,
+      short: catLabel(cat.cat) || cat.title,
+      num: String(index + 1).padStart(2, '0'),
+      count: items.length,
+      set,
+      restTitle: restTitles[cat.id] ?? 'Pozostałe obiekty',
+      tiles: await layout(rest),
+    };
+  }),
+);
+
+/* Instagram CTA – a profile-style row of reel covers, led by the two posts that are not in the grid above. */
+const IG_PICKS = ['laki-kwietne', 'woskowice-sklepienie', 'garaz-premium'];
+const igTiles = IG_PICKS.map((slug) => projects.find((p) => p.slug === slug)).filter((p): p is Project => Boolean(p));
+---
+<Base
+  title="Realizacje: zabytki, uczelnie, hale i osiedla"
+  description="Kościół św. Wojciecha, pałac w Woskowicach Małych, Uniwersytet Ekonomiczny we Wrocławiu i inne realizacje R2R – filmy z placu budowy i archiwum zdjęć."
+>
+  <PageHero
+    eyebrow="Portfolio"
+    title="Nasze realizacje <em>z bliska</em>"
+    lead="Kościoły i pałace, uczelnie, hale sportowe – najnowsze prace pokazujemy w krótkich filmach z placu budowy na @r2r_projekt. W archiwum fotografii są także szkoły, osiedla i obiekty rekreacyjne."
+    image={heroImg}
+    imageAlt="Marina Osobowice we Wrocławiu nocą – podświetlone pomosty i jachty odbite w Odrze, w tle rozświetlony most"
+    crumbs={[{ label: 'Realizacje' }]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold" href="#wybrane">Obejrzyj filmy <Icon name="arrow" /></a>
+      <a class="btn btn--ghost" href="#archiwum">Archiwum zdjęć</a>
+    </div>
+  </PageHero>
+
+  <!-- REALISATIONS ON FILM (Instagram reels) -------------------------------->
+  <section class="section" id="wybrane" aria-labelledby="projects-title">
+    <div class="container container--wide">
+      <div class="section-head reveal">
+        <p class="eyebrow"><span>Z placu budowy · <span class="handle">{social.instagram.handle}</span></span></p>
+        <h2 class="h2" id="projects-title">Wybrane realizacje <em>w ruchu</em></h2>
+        <p class="lead">
+          Krótkie filmy z budów, przy których pracowało R2R. Przy każdym obiekcie podajemy zakres naszej pracy
+          opisany we wpisie na Instagramie – kliknij film, aby obejrzeć go w powiększeniu.
+        </p>
+      </div>
+
+      <div class="filters-bar reveal">
+        <div class="filters" role="group" aria-label="Filtruj realizacje według rodzaju obiektu" data-filter-group="#projects-grid">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">
+            Wszystkie <span class="filter__count">{realisations.length}</span>
+          </button>
+          {filters.map((c) => (
+            <button class="filter" type="button" data-filter={c.id} aria-pressed="false">
+              {c.label} <span class="filter__count">{c.count}</span>
+            </button>
+          ))}
+        </div>
+        <a class="link-arrow link-arrow--lead filters-bar__ig" href={social.instagram.url} target="_blank" rel="noopener">
+          <Icon name="instagram" /><span class="handle">{social.instagram.handle}</span><span class="sr-only"> (otwiera się w nowej karcie)</span>
+        </a>
+      </div>
+      <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+      <div class="projects-grid" id="projects-grid">
+        {realisations.map((p, i) => {
+          const feature = i < FEATURES;
+          const service = serviceFor(p);
+          const quote = pullQuotes[p.slug];
+          return feature ? (
+            <article
+              class:list={['project project--feature reveal', { 'project--flip': i % 2 === 1 }]}
+              data-category={p.category}
+              aria-labelledby={`project-${p.slug}`}
+            >
+              <div class="project__media">
+                <div class="frame"><ReelCard slug={p.slug} /></div>
+              </div>
+              <div class="project__body">
+                <p class="project__kicker">
+                  <span class="project__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{catLabel(p.category)}</span>
+                </p>
+                <h3 class="project__title" id={`project-${p.slug}`}>{p.title}</h3>
+                <p class="lead project__summary">{p.summary}</p>
+                {p.points && p.points.length > 0 && (
+                  <ul class="dash-list project__points">
+                    {p.points.map((pt) => <li>{pt}</li>)}
+                  </ul>
+                )}
+                {quote && (
+                  <blockquote class="project__quote">
+                    <p>„{quote}”</p>
+                    <footer>z opisu realizacji na Instagramie</footer>
+                  </blockquote>
+                )}
+                <dl class="facts">
+                  <div>
+                    <dt>Lokalizacja</dt>
+                    <dd>{p.place}</dd>
+                  </div>
+                  <div>
+                    <dt>Rola R2R</dt>
+                    <dd><span class="tag tag--solid">{p.role}</span></dd>
+                  </div>
+                  {service && (
+                    <div>
+                      <dt>Powiązana usługa</dt>
+                      <dd><a href={`/oferta/#${service.id}`}>{service.title} <Icon name="arrow" /></a></dd>
+                    </div>
+                  )}
+                </dl>
+                <div class="btn-row project__actions">
+                  <button class="btn btn--ghost btn--sm" type="button" data-reel={p.slug} aria-haspopup="dialog">
+                    <Icon name="play" /> Obejrzyj film<span class="sr-only">: {p.title}</span>
+                  </button>
+                  <a class="link-arrow link-arrow--lead project__ig" href={p.instagram} target="_blank" rel="noopener">
+                    <Icon name="instagram" />Zobacz na Instagramie<span class="sr-only">: {p.title} (otwiera się w nowej karcie)</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ) : (
+            <article
+              class:list={['project project--card reveal', `reveal-delay-${(i - FEATURES) % 3}`]}
+              data-category={p.category}
+              aria-labelledby={`project-${p.slug}`}
+            >
+              <div class="project__media"><ReelCard slug={p.slug} /></div>
+              <div class="project__body">
+                <span class="tag project__role">{p.role}</span>
+                <h3 class="project__title" id={`project-${p.slug}`}>{p.title}</h3>
+                <p class="project__place"><Icon name="pin" /> <span>{[p.place, catLabel(p.category)].filter(Boolean).join(" · ")}</span></p>
+                <p class="project__summary">{p.summary}</p>
+                <a class="link-arrow link-arrow--lead project__ig" href={p.instagram} target="_blank" rel="noopener">
+                  <Icon name="instagram" />Zobacz na Instagramie<span class="sr-only">: {p.title} (otwiera się w nowej karcie)</span>
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLE INDEX (replaces the generic stats bar) ----------------------------->
+  {roleGroups.length > 0 && (
+    <section class="section section--alt section--bordered" aria-labelledby="roles-title">
+      <div class="container container--wide">
+        <div class="section-head reveal">
+          <p class="eyebrow">Zakres prac</p>
+          <h2 class="h2" id="roles-title">W jakiej roli <em>pracowaliśmy</em></h2>
+          <p class="lead">
+            Te same obiekty, uporządkowane według zakresu naszej pracy. Kliknij nazwę, aby obejrzeć film,
+            albo zapytaj o wycenę podobnego zakresu.
+          </p>
+        </div>
+        <ul class="roles">
+          {roleGroups.map((g) => (
+            <li class="role reveal">
+              <div class="role__head">
+                <span class="role__icon" aria-hidden="true"><Icon name={g.icon} /></span>
+                <h3 class="role__title">{g.title}</h3>
+                <p class="role__note">{g.note}</p>
+              </div>
+              <ul class="role__projects" aria-label={`Realizacje – ${g.title}`}>
+                {g.items.map((p) => (
+                  <li>
+                    <button class="role__project" type="button" data-reel={p.slug} aria-haspopup="dialog">
+                      <Icon name="play" /><span>{p.title}</span><span class="sr-only"> – obejrzyj film</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div class="role__actions">
+                {g.service && (
+                  <a class="link-arrow" href={`/oferta/#${g.service.id}`}>
+                    O usłudze<span class="sr-only">: {g.service.title}</span> <Icon name="arrow" />
+                  </a>
+                )}
+                <a
+                  class="btn btn--ghost btn--sm"
+                  href={g.service ? `/kontakt/?usluga=${g.service.id}#formularz` : '/kontakt/#formularz'}
+                >
+                  Zapytaj o wycenę<span class="sr-only">: {g.title}</span>
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- PHOTO ARCHIVE ---------------------------------------------------------->
+  <section class="section section--bordered archive" id="archiwum" aria-labelledby="archive-title">
+    <div class="container container--wide">
+      <div class="section-head section-head--row">
+        <div class="reveal">
+          <p class="eyebrow">Archiwum zdjęć</p>
+          <h2 class="h2" id="archive-title">Portfolio według <em>rodzaju obiektów</em></h2>
+          <p class="lead">
+            Szkoły, hale sportowe, osiedla, wnętrza i zabytki – wybrane fotografie z naszego portfolio
+            w czterech kategoriach. Kliknij zdjęcie, aby je powiększyć.
+          </p>
+        </div>
+        <p class="small muted archive__credit reveal">Fotografie: m.in. Grzegorz Gołębiowski</p>
+      </div>
+    </div>
+
+    <div class="archive__body">
+      <nav class="archive-nav" aria-label="Kategorie archiwum zdjęć">
+        <div class="container container--wide">
+          <ul>
+            {archive.map((cat) => (
+              <li>
+                <a href={`#${cat.id}`} data-archive-link={cat.id}>
+                  <span class="archive-nav__num" aria-hidden="true">{cat.num}</span>
+                  <span class="archive-nav__label">{cat.short}</span>
+                  <span class="archive-nav__count">{cat.count}<span class="sr-only"> {plural(cat.count, 'zdjęcie', 'zdjęcia', 'zdjęć')}</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+
+      {archive.map((cat) => (
+        <section class="archive-cat" id={cat.id} aria-labelledby={`${cat.id}-title`}>
+          <div class="container container--wide">
+            <header class="cat-head reveal">
+              <span class="cat-head__num" aria-hidden="true">{cat.num}</span>
+              <div>
+                <h3 class="cat-head__title" id={`${cat.id}-title`}>{cat.title}</h3>
+                <p class="cat-head__desc">{cat.desc}</p>
+              </div>
+              <p class="cat-head__count">{photos(cat.count)}</p>
+            </header>
+
+            {cat.set && (
+              <div class="set">
+                <figure class="set__hero reveal">
+                  <a
+                    class="tile"
+                    href={cat.set.hero.full}
+                    data-lightbox-item={cat.id}
+                    data-alt={cat.set.hero.item.alt}
+                    data-caption={cat.set.hero.item.title ?? cat.set.hero.item.alt}
+                  >
+                    <Image
+                      src={cat.set.hero.img}
+                      alt={cat.set.hero.item.alt}
+                      widths={[640, 960, 1280, 1600]}
+                      sizes="(max-width: 1540px) 100vw, 1440px"
+                    />
+                  </a>
+                  <figcaption class="set__caption">
+                    <span class="set__kicker">Seria zdjęć{cat.set.place && ` · ${cat.set.place}`}</span>
+                    <h4 class="set__title">{cat.set.name}</h4>
+                    <p>{cat.set.note}</p>
+                  </figcaption>
+                </figure>
+                {cat.set.tiles.length > 0 && (
+                  <div class="mosaic reveal">
+                    {cat.set.tiles.map((t) => (
+                      <a
+                        class:list={['tile', `tile--${t.size}`]}
+                        href={t.full}
+                        data-lightbox-item={cat.id}
+                        data-alt={t.item.alt}
+                        data-caption={t.item.title ?? t.item.alt}
+                      >
+                        <Image src={t.img} alt={t.item.alt} widths={TILE_WIDTHS[t.size]} sizes={TILE_SIZES[t.size]} />
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {cat.tiles.length > 0 && (
+              <>
+                {cat.set && (
+                  <div class="set-sub reveal">
+                    <h4 class="set-sub__title">{cat.restTitle}</h4>
+                    <span class="set-sub__count">{photos(cat.tiles.length)}</span>
+                  </div>
+                )}
+                <div class="mosaic reveal">
+                  {cat.tiles.map((t) => (
+                    <a
+                      class:list={['tile', `tile--${t.size}`]}
+                      href={t.full}
+                      data-lightbox-item={cat.id}
+                      data-alt={t.item.alt}
+                      data-caption={t.item.title ?? t.item.alt}
+                    >
+                      <Image src={t.img} alt={t.item.alt} widths={TILE_WIDTHS[t.size]} sizes={TILE_SIZES[t.size]} />
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <!-- GARAŻ PREMIUM (Instagram post + reel) ---------------------------------->
+  {garageProject && (
+    <section class="section section--alt section--bordered" aria-labelledby="garage-title">
+      <div class="container container--wide">
+        <div class="split split--5-7 garage">
+          <div class="reveal">
+            <p class="eyebrow">Z Instagrama</p>
+            <h2 class="h2" id="garage-title">Garaż premium – <em>detal</em> ma znaczenie</h2>
+            <p class="lead mt-2">
+              Beton architektoniczny, aluminium, szkło i drewno klejone tworzą minimalistyczną przestrzeń
+              o ponadczasowym charakterze. W takim obiekcie każde połączenie materiałów jest na widoku – dlatego
+              jakość wykonania trzeba kontrolować na każdym etapie.
+            </p>
+            <dl class="facts">
+              <div>
+                <dt>Materiały</dt>
+                <dd>beton architektoniczny, aluminium, szkło, drewno klejone</dd>
+              </div>
+              <div>
+                <dt>Wymiary</dt>
+                <dd>6,8 × 6,8 m (według wizualizacji)</dd>
+              </div>
+            </dl>
+            <div class="btn-row mt-3">
+              <button class="btn btn--gold btn--sm" type="button" data-reel={garageProject.slug} aria-haspopup="dialog">
+                <Icon name="play" /> Obejrzyj film<span class="sr-only">: {garageProject.title}</span>
+              </button>
+              <a class="link-arrow link-arrow--lead garage__ig" href={GARAGE_POST} target="_blank" rel="noopener">
+                <Icon name="instagram" />Wpis na Instagramie<span class="sr-only"> (otwiera się w nowej karcie)</span>
+              </a>
+            </div>
+            <p class="small muted mt-2">
+              Grafiki to wizualizacje garażu z wpisu na {social.instagram.handle}, film – nagranie gotowego obiektu.
+            </p>
+          </div>
+          <div class="garage-shots reveal reveal-delay-1">
+            {garageShots.map((g) => (
+              <div class:list={['garage-shot', { 'garage-shot--wide': g.wide }]} style={`--focus: ${g.focus}`}>
+                <Image
+                  src={g.img}
+                  alt={g.alt}
+                  widths={g.wide ? [640, 960, 1280, 1440] : [360, 540, 720, 1080]}
+                  sizes={g.wide ? '(max-width: 900px) 118vw, 66vw' : '(max-width: 900px) 58vw, 34vw'}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- INSTAGRAM CTA ---------------------------------------------------------->
+  <section class="section section--bordered ig-cta" aria-labelledby="ig-title">
+    <div class="container container--wide">
+      <div class="split">
+        <div class="reveal">
+          <div class="ig-profile">
+            <span class="ig-profile__avatar">
+              <Image src={founderImg} alt="Rafał Andrzejczak" widths={[96, 192]} sizes="80px" />
+            </span>
+            <span>
+              <span class="ig-profile__name">R2R Rafał Andrzejczak</span>
+              <span class="ig-profile__handle">{social.instagram.handle}</span>
+              <span class="ig-profile__bio">Inżynier · Przedsiębiorca · Inspektor nadzoru</span>
+            </span>
+          </div>
+          <p class="eyebrow">Instagram</p>
+          <h2 class="h2" id="ig-title">Więcej realizacji <em>na Instagramie</em></h2>
+          <p class="lead mt-2">
+            Na profilu {social.instagram.handle} Rafał Andrzejczak pokazuje swoją pracę z bliska: renowacje zabytków,
+            przebudowy obiektów publicznych, detale i efekty końcowe. Tam najszybciej zobaczysz nowe realizacje.
+          </p>
+          <div class="btn-row mt-3">
+            <a class="btn btn--gold" href={social.instagram.url} target="_blank" rel="noopener">
+              <Icon name="instagram" /> Obserwuj <span class="handle">{social.instagram.handle}</span><span class="sr-only"> (otwiera się w nowej karcie)</span>
+            </a>
+            <a class="btn btn--ghost" href={social.youtube.url} target="_blank" rel="noopener">
+              <Icon name="youtube" /> Kanał na YouTube<span class="sr-only"> (otwiera się w nowej karcie)</span>
+            </a>
+          </div>
+        </div>
+        <ul class="ig-grid reveal reveal-delay-1" aria-label="Wybrane filmy na Instagramie">
+          {igTiles.map((p) => (
+            <li>
+              <a class="ig-tile" href={p.instagram} target="_blank" rel="noopener">
+                <img src={`/media/video/reel-${p.slug}.jpg`} alt="" width="540" height="960" loading="lazy" decoding="async" />
+                <Icon name="instagram" class="ig-tile__icon" />
+                <span class="ig-tile__title">{p.title}<span class="sr-only"> – film na Instagramie (otwiera się w nowej karcie)</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Porozmawiajmy"
+    title="Twoja inwestycja może być <em>następna</em>"
+    text="Zabytek, obiekt publiczny, osiedle czy dom – opisz krótko swoją inwestycję. Pokażemy podobne obiekty, przy których pracowaliśmy, i zaproponujemy zakres nadzoru."
+  />
+</Base>
+
+<script>
+  // Announce the number of visible realisations after the generic filter (src/scripts/site.ts) runs.
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  const word = (n: number) => {
+    if (n === 1) return 'realizację';
+    const d = n % 10;
+    const h = n % 100;
+    return d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'realizacje' : 'realizacji';
+  };
+  document.querySelector('[data-filter-group="#projects-grid"]')?.addEventListener('click', (e) => {
+    if (!status || !(e.target as HTMLElement).closest('[data-filter]')) return;
+    window.setTimeout(() => {
+      const n = document.querySelectorAll('#projects-grid > [data-category]:not([hidden])').length;
+      status.textContent = `Pokazano ${n} ${word(n)}.`;
+    }, 0);
+  });
+
+  // Archive nav: highlight the category currently in view.
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-archive-link]'));
+  const sections = links
+    .map((a) => document.getElementById(a.dataset.archiveLink ?? ''))
+    .filter((s): s is HTMLElement => s !== null);
+  if (sections.length && 'IntersectionObserver' in window) {
+    const setActive = (id: string) =>
+      links.forEach((a) => (a.dataset.archiveLink === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>
+
+<style>
+  /* Hero photo: keep the lit pier and bridge in view on narrow screens. */
+  :global(.page-hero .video-bg img) { object-position: 62% 50%; }
+
+  /* Filters ---------------------------------------------------------- */
+  .filters-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px;
+    margin-bottom: clamp(40px, 5vw, 64px); padding-bottom: 24px; border-bottom: 1px solid var(--line);
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; }
+  :global(.no-js) .filters { display: none; }
+  .filter {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 10px 18px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    background: transparent; color: var(--text-2);
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .filter:hover { border-color: var(--gold); color: var(--gold-light); }
+  .filter[aria-pressed='true'] { background: var(--gold-grad); border-color: transparent; color: #17130d; }
+  .filter__count { font-weight: 500; letter-spacing: 0; opacity: 0.7; font-variant-numeric: tabular-nums; }
+  .filters-bar__ig, .project__ig, .garage__ig { display: inline-flex; align-items: center; min-height: 44px; }
+
+  @media (max-width: 760px) {
+    .filters-bar { display: block; padding-bottom: 14px; }
+    /* One swipeable row instead of five wrapped lines of chips. */
+    .filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: var(--gutter);
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 4px var(--gutter);
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .filters::after { content: ''; flex: 0 0 28px; }
+    .filter { flex: none; scroll-snap-align: start; padding: 10px 16px; }
+    .filters-bar__ig { margin-top: 6px; }
+  }
+
+  /* Projects --------------------------------------------------------- */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(40px, 4.5vw, 64px) clamp(20px, 2.2vw, 32px);
+  }
+  .projects-grid > [hidden] { display: none; }
+
+  .project { min-width: 0; }
+  /* Title and role sit next to / under the film, so the card's own caption overlay would only repeat them. */
+  .project__media :global(.reel__body) { display: none; }
+  .project__media :global(.reel::after) { background: linear-gradient(0deg, rgba(8, 8, 10, 0.4) 0%, rgba(8, 8, 10, 0) 35%); }
+  .project__body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .project .tag, .facts .tag { white-space: normal; line-height: 1.45; }
+  .project__title { font-size: 1.08rem; font-weight: 500; line-height: 1.3; color: var(--text); }
+  .project__place { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--text-3); }
+  .project__place :global(svg) { width: 15px; height: 15px; margin-top: 2px; color: var(--gold); flex: none; }
+  .project__summary { margin: 0; font-size: 0.9rem; line-height: 1.65; }
+
+  /* Compact card: vertical film beside the text */
+  .project--card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: clamp(16px, 1.6vw, 24px);
+    align-items: stretch;
+  }
+  .project--card .project__body { gap: 10px; }
+  .project--card .project__summary {
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .project--card .project__ig { margin-top: auto; }
+
+  /* Feature layout */
+  .project--feature {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(36px, 6vw, 110px);
+    align-items: center;
+    padding-bottom: clamp(48px, 5vw, 72px);
+    border-bottom: 1px solid var(--line);
+  }
+  .project--feature .project__media { width: 100%; max-width: 400px; justify-self: center; }
+  .project--feature .project__media :global(.reel) { aspect-ratio: 9 / 16; }
+  .project--flip .project__media { order: 2; }
+  .project__kicker {
+    display: flex; align-items: center; gap: 14px; margin: 0 0 18px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold);
+  }
+  .project__num { font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: 2rem; line-height: 1; letter-spacing: 0; color: var(--gold-light); }
+  .project--feature .project__title { font-size: clamp(1.7rem, 2.8vw, 2.6rem); font-weight: 300; line-height: 1.12; letter-spacing: -0.01em; }
+  .project--feature .project__summary { margin-top: 20px; font-size: clamp(1.02rem, 1.2vw, 1.12rem); }
+  .project__points { margin-top: 22px; font-size: 0.95rem; gap: 8px; }
+  .project__quote { margin: 26px 0 0; padding-left: 20px; border-left: 1px solid var(--gold); }
+  .project__quote p { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.4; color: var(--text); }
+  .project__quote footer { margin-top: 8px; font-size: 0.78rem; letter-spacing: 0.06em; color: var(--text-3); }
+  .project__actions { margin-top: 30px; gap: 14px 28px; }
+
+  /* Facts list (features + garage) */
+  .facts { width: 100%; margin: 28px 0 0; border-top: 1px solid var(--line); }
+  .facts > div {
+    display: grid; grid-template-columns: minmax(110px, 0.34fr) minmax(0, 1fr); gap: 6px 24px; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--line);
+  }
+  .facts dt { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
+  .facts dd { margin: 0; font-size: 0.95rem; line-height: 1.55; color: var(--text); }
+  .facts dd a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--gold-light); transition: color 0.3s var(--ease); }
+  .facts dd a:hover { color: var(--gold); }
+  .facts dd a :global(svg) { width: 16px; height: 16px; transition: transform 0.3s var(--ease); }
+  .facts dd a:hover :global(svg) { transform: translateX(4px); }
+
+  @media (max-width: 1279px) {
+    .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .project--feature { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .project--feature .project__media { max-width: 440px; justify-self: start; }
+    .project--feature .project__media :global(.reel) { aspect-ratio: 4 / 5; }
+    .project--flip .project__media { order: 0; }
+  }
+  /* Phones: two compact columns – film, role and title; the description is in the film's dialog. */
+  @media (max-width: 760px) {
+    .projects-grid { gap: 32px 12px; }
+    .project--card { display: flex; flex-direction: column; gap: 12px; }
+    .project--card .project__media :global(.reel) { aspect-ratio: 3 / 4; }
+    .project--card .project__media :global(.reel__play) { top: 10px; right: 10px; width: 34px; height: 34px; }
+    .project--card .project__body { gap: 6px; }
+    .project--card .project__role {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      padding: 0; border: 0; background: none;
+      font-size: 0.6rem; letter-spacing: 0.1em; color: var(--gold);
+    }
+    .project--card .project__title { font-size: 0.9rem; }
+    .project--card .project__place,
+    .project--card .project__summary,
+    .project--card .project__ig { display: none; }
+  }
+  @media (max-width: 560px) {
+    .project--feature .project__media { max-width: none; }
+    .facts > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+
+  /* Role index ------------------------------------------------------- */
+  .roles { list-style: none; border-top: 1px solid var(--line); }
+  .role {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) auto;
+    gap: 16px clamp(24px, 4vw, 64px);
+    align-items: center;
+    padding: clamp(22px, 2.6vw, 32px) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .role__head { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 16px; align-items: center; }
+  .role__icon {
+    grid-row: span 2;
+    width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line-strong); color: var(--gold);
+  }
+  .role__icon :global(svg) { width: 22px; height: 22px; }
+  .role__title { font-size: clamp(1.1rem, 1.5vw, 1.3rem); font-weight: 500; line-height: 1.3; letter-spacing: 0; }
+  .role__note { margin: 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.5; color: var(--text-3); }
+  .role__projects { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .role__project {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 8px 14px;
+    border: 1px solid var(--line-strong); border-radius: var(--radius);
+    background: transparent; color: var(--text);
+    font-size: 0.86rem; line-height: 1.35; text-align: left;
+    transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .role__project :global(svg) { width: 11px; height: 11px; color: var(--gold); flex: none; }
+  .role__project:hover { border-color: var(--gold); color: var(--gold-light); }
+  .role__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 24px; }
+  .role__actions .link-arrow { display: inline-block; padding-block: 12px; }
+  @media (max-width: 1100px) {
+    .role { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+    .role__actions { grid-column: 2; justify-content: flex-start; }
+  }
+  @media (max-width: 760px) {
+    .role { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .role__actions { grid-column: auto; }
+    .role__project { font-size: 0.82rem; padding: 8px 12px; }
+  }
+
+  /* Photo tiles (archive mosaic) ------------------------------------- */
+  .tile {
+    position: relative; display: block; overflow: hidden; isolation: isolate;
+    background: var(--surface); border-radius: var(--radius); cursor: zoom-in;
+  }
+  .tile :global(img) {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: transform 1.2s var(--ease);
+  }
+  .tile::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border: 1px solid transparent;
+    background: linear-gradient(0deg, rgba(10, 10, 12, 0.35), rgba(10, 10, 12, 0) 45%);
+    opacity: 0; transition: opacity 0.4s var(--ease), border-color 0.4s var(--ease);
+  }
+  .tile:hover :global(img) { transform: scale(1.04); }
+  .tile:hover::after, .tile:focus-visible::after { opacity: 1; border-color: rgba(210, 172, 108, 0.7); }
+  .tile--lg { grid-column: span 2; grid-row: span 2; }
+  .tile--wide { grid-column: span 2; }
+  .tile--tall { grid-row: span 2; }
+
+  /* Archive ------------------------------------------------------------ */
+  .archive__credit { margin: 0; }
+  .archive-nav {
+    position: sticky; top: 72px; z-index: 20;
+    background: rgba(14, 14, 17, 0.92);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-block: 1px solid var(--line);
+  }
+  /* Header (72px) + sticky category bar (60px): keep anchors and focused links clear of both. */
+  @media (min-width: 761px) {
+    :global(html:has(.archive-nav)) { scroll-padding-top: calc(var(--header-h) + 78px); }
+  }
+  .archive-nav ul { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .archive-nav li + li { border-left: 1px solid var(--line); }
+  .archive-nav a {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    min-height: 60px; padding: 10px clamp(12px, 2vw, 26px);
+    font-size: 0.86rem; font-weight: 500; color: var(--text-2);
+    transition: color 0.3s var(--ease);
+  }
+  .archive-nav li:first-child a { padding-left: 0; }
+  .archive-nav a::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--gold);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease);
+  }
+  .archive-nav a:hover, .archive-nav a[aria-current] { color: var(--gold-light); }
+  .archive-nav a:hover::after, .archive-nav a[aria-current]::after { transform: scaleX(1); }
+  .archive-nav__num { font-family: var(--font-serif); font-style: italic; font-size: 1.15rem; color: var(--gold); }
+  .archive-nav__label { flex: 1; min-width: 0; }
+  .archive-nav__count { font-size: 0.74rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+  .archive-cat { padding-top: clamp(56px, 7vw, 104px); }
+
+  .cat-head {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end;
+    gap: 10px clamp(20px, 3vw, 40px);
+    margin-bottom: clamp(28px, 3.5vw, 44px);
+  }
+  /* Fixed number width so the titles of all four categories start at the same x. */
+  .cat-head__num {
+    min-width: 1.3em;
+    font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: clamp(2.6rem, 5vw, 4.4rem);
+    line-height: 0.9; color: var(--gold); font-variant-numeric: tabular-nums;
+  }
+  .cat-head__title { font-size: clamp(1.45rem, 2.6vw, 2.25rem); font-weight: 300; line-height: 1.15; }
+  .cat-head__desc { margin: 10px 0 0; max-width: 72ch; font-size: 0.95rem; color: var(--text-3); }
+  .cat-head__count {
+    margin: 0; padding-bottom: 6px; white-space: nowrap;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3);
+  }
+
+  .mosaic {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(120px, 15.5vw, 228px);
+    gap: clamp(8px, 1vw, 14px);
+  }
+
+  .set { margin-bottom: clamp(48px, 6vw, 80px); }
+  .set__hero {
+    position: relative; margin: 0 0 clamp(8px, 1vw, 14px);
+    aspect-ratio: 21 / 9; overflow: hidden; border-radius: var(--radius);
+  }
+  .set__hero .tile { position: absolute; inset: 0; }
+  .set__hero .tile:focus-visible { outline-offset: -4px; }
+  .set__hero :global(img) { object-position: 50% 62%; }
+  .set__hero::before {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(0deg, rgba(10, 10, 12, 0.88) 0%, rgba(10, 10, 12, 0.25) 45%, rgba(10, 10, 12, 0) 70%);
+  }
+  .set__caption {
+    position: absolute; left: 0; bottom: 0; z-index: 3; max-width: 680px;
+    padding: clamp(20px, 3.2vw, 44px); pointer-events: none;
+  }
+  .set__kicker { display: block; margin-bottom: 10px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+  .set__title { font-size: clamp(1.6rem, 3.2vw, 2.8rem); font-weight: 300; line-height: 1.1; }
+  .set__caption p { margin: 10px 0 0; font-size: 0.95rem; color: var(--text-2); }
+
+  .set-sub {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px;
+    margin-bottom: 20px; padding-top: 22px; border-top: 1px solid var(--line);
+  }
+  .set-sub__title { font-size: 1.15rem; font-weight: 500; }
+  .set-sub__count { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
+
+  @media (max-width: 760px) {
+    .archive-nav { position: static; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; }
+    .archive-nav ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .archive-nav li + li { border-left: 0; }
+    .archive-nav a, .archive-nav li:first-child a {
+      min-height: 52px; padding: 10px 14px; gap: 10px;
+      border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 0.82rem;
+    }
+    .archive-nav a::after { display: none; }
+    .archive-cat { padding-top: 56px; }
+    .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(120px, 34vw, 240px); }
+    .set__hero { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 680px) {
+    .cat-head { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .cat-head__num { font-size: 2.4rem; }
+  }
+
+  /* Garage ------------------------------------------------------------- */
+  .garage-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1vw, 12px); }
+  .garage-shot { position: relative; overflow: hidden; aspect-ratio: 1; background: var(--surface); border-radius: var(--radius); }
+  .garage-shot--wide { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+  /* The Instagram slides frame each render with a dark border; zooming past it shows the render edge to edge. */
+  .garage-shot :global(img) {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: var(--focus, 50% 50%);
+    transform: scale(1.28);
+  }
+
+  /* Instagram CTA ---------------------------------------------------- */
+  .ig-cta { overflow: hidden; }
+  .ig-profile { display: flex; align-items: center; gap: 16px; margin-bottom: 36px; }
+  .ig-profile__avatar { width: 76px; height: 76px; flex: none; padding: 3px; border-radius: 50%; background: var(--gold-grad); }
+  .ig-profile__avatar :global(img) { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--bg); object-fit: cover; object-position: 50% 18%; }
+  .ig-profile__name { display: block; color: var(--text); font-weight: 600; line-height: 1.35; }
+  .ig-profile__handle { display: block; font-size: 0.88rem; color: var(--gold-light); line-height: 1.4; }
+  .ig-profile__bio { display: block; font-size: 0.82rem; color: var(--text-3); line-height: 1.4; }
+
+  .ig-grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ig-tile { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; background: var(--surface); isolation: isolate; }
+  .ig-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .ig-tile::after {
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(0deg, rgba(8, 8, 10, 0.85) 0%, rgba(8, 8, 10, 0.1) 55%, rgba(8, 8, 10, 0.25) 100%);
+    opacity: 0.55; transition: opacity 0.4s var(--ease);
+  }
+  .ig-tile :global(.ig-tile__icon) { position: absolute; top: 10px; right: 10px; z-index: 2; width: 20px; height: 20px; color: var(--text); }
+  .ig-tile__title {
+    position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 2;
+    font-size: 0.78rem; font-weight: 500; line-height: 1.35; color: var(--text);
+    opacity: 0; transform: translateY(6px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+  }
+  .ig-tile:hover img { transform: scale(1.05); }
+  .ig-tile:hover::after, .ig-tile:focus-visible::after { opacity: 1; }
+  .ig-tile:hover .ig-tile__title, .ig-tile:focus-visible .ig-tile__title { opacity: 1; transform: none; }
+  @media (max-width: 900px) {
+    .ig-grid { margin-top: 8px; }
+  }
+</style>

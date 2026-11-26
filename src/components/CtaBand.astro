@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+import VideoBg from './VideoBg.astro';
+import { company } from '../data/site';
+
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+  video?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+}
+const path = Astro.url.pathname;
+const onOffer = path.startsWith('/oferta');
+// Vary the background between pages so the same clip is not repeated everywhere.
+const defaultVideo =
+  path === '/' ? 'bg-school'
+  : path.startsWith('/o-nas') ? 'bg-estate'
+  : path.startsWith('/oferta') ? 'bg-street'
+  : path.startsWith('/realizacje') ? 'bg-school'
+  : path.startsWith('/warto-wiedziec') ? 'bg-estate'
+  : 'bg-street';
+const {
+  eyebrow = 'Porozmawiajmy',
+  title = 'Planujesz inwestycję? <em>Zacznijmy</em> od rozmowy.',
+  text = 'Możemy dołączyć na każdym etapie – także zanim powstanie projekt. Opisz krótko inwestycję, a doradzimy zakres nadzoru i przygotujemy wycenę.',
+  video = defaultVideo,
+  secondaryHref = onOffer ? '/realizacje/' : '/oferta/',
+  secondaryLabel = onOffer ? 'Zobacz realizacje' : 'Poznaj ofertę',
+} = Astro.props;
+---
+<section class="cta-band" aria-labelledby="cta-title">
+  <VideoBg name={video} toggle />
+  <div class="container container--wide">
+    <div class="cta-band__inner reveal">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 class="h2" id="cta-title" set:html={title} />
+      <p class="lead mt-2">{text}</p>
+      <div class="btn-row mt-3">
+        <a class="btn btn--gold" href="/kontakt/">Umów rozmowę <Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href={secondaryHref}>{secondaryLabel}</a>
+      </div>
+      <div class="cta-band__contacts">
+        <a href={company.phoneHref}><Icon name="phone" />{company.phone}</a>
+        <a href={`mailto:${company.email}`}><Icon name="mail" />{company.email}</a>
+      </div>
+    </div>
+  </div>
+</section>

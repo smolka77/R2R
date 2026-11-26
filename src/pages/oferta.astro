@@ -1,0 +1,823 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import ReelCard from '../components/ReelCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { galleryImage } from '../lib/images';
+import { company, services, specialties, buildingTypes, process } from '../data/site';
+
+// Object categories
+import publicImg from '../assets/gallery/uslugowe/p39.jpg';
+import housingImg from '../assets/gallery/mieszkaniowe/p08.jpg';
+import heritageImg from '../assets/gallery/zabytkowe/p46.jpg';
+import marinaImg from '../assets/gallery/sportowe/p26.jpg';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const quoteHref = (id?: string) => (id ? `/kontakt/?usluga=${id}#formularz` : '/kontakt/#formularz');
+
+/** Page-specific presentation for each service from site.ts (copy, reel, related article). */
+type Extra = {
+  /** h2 with one <em> */
+  html: string;
+  /** eyebrow above the heading */
+  kicker: string;
+  /** situation in which the service is the right choice (guide cards) */
+  when: string;
+  /** who the service is for */
+  who: string;
+  /** richer alt for the large section photo (falls back to services[].photoAlt) */
+  alt?: string;
+  /** slug of an Instagram reel from `projects` – only where the project matches the service */
+  reel?: string;
+  article?: { href: string; label: string };
+};
+
+const extras: Record<string, Extra> = {
+  'nadzor-inwestorski': {
+    html: 'Nadzór <em>inwestorski</em>',
+    kicker: 'Kontrola budowy',
+    when: 'Budujesz i chcesz mieć pewność, że wykonawca trzyma się projektu, umowy i przepisów.',
+    who: 'inwestorzy prywatni, deweloperzy, firmy i instytucje publiczne',
+    alt: 'Wnętrze hali sportowej z drewnianym parkietem, czerwonymi trybunami i stalową konstrukcją dachu',
+    reel: 'hala-kobierzyce',
+    article: { href: '/warto-wiedziec/inspektor-nadzoru/', label: 'Obowiązki inspektora nadzoru' },
+  },
+  'inwestorstwo-zastepcze': {
+    html: 'Inwestorstwo <em>zastępcze</em>',
+    kicker: 'Pełne zastępstwo inwestora',
+    when: 'Brakuje Ci czasu lub zespołu, by samodzielnie poprowadzić całą inwestycję.',
+    who: 'inwestorzy, którym brakuje czasu lub własnego zespołu – firmy, uczelnie i instytucje publiczne',
+    alt: 'Chodnik między białym skrzydłem szkoły z pomarańczowymi oknami a grafitową bryłą hali sportowej',
+    reel: 'ue-wroclaw',
+    article: { href: '/warto-wiedziec/inwestor-zastepczy/', label: 'Jak wybrać inwestora zastępczego' },
+  },
+  'nadzor-konserwatorski': {
+    html: 'Nadzór <em>konserwatorski</em>',
+    kicker: 'Prace przy zabytkach',
+    when: 'Planujesz remont lub prace konserwatorskie przy obiekcie wpisanym do rejestru zabytków.',
+    who: 'właściciele i zarządcy obiektów wpisanych do rejestru zabytków – m.in. pałaców, kościołów i zabytkowych gmachów',
+    alt: 'Symetryczna fasada odrestaurowanego pałacu z balkonem, cyprysami i ogrodem z żywopłotów',
+    reel: 'dominikanie',
+    article: { href: '/warto-wiedziec/nadzor-konserwatorski/', label: 'Wymagania przy zabytkach' },
+  },
+  'przeglady-okresowe': {
+    html: 'Kontrole i przeglądy <em>okresowe</em>',
+    kicker: 'Obiekty w użytkowaniu',
+    when: 'Jako właściciel lub zarządca musisz zlecać obowiązkowe kontrole stanu technicznego budynku.',
+    who: 'właściciele i zarządcy budynków mieszkalnych, usługowych i użyteczności publicznej',
+    alt: 'Osiedle wielorodzinne z czerwonymi dachami mansardowymi i balkonami, przed budynkami zielony trawnik',
+  },
+  'doradztwo-techniczne': {
+    html: 'Doradztwo i obsługa <em>inwestycji</em>',
+    kicker: 'Przygotowanie inwestycji',
+    when: 'Przed startem budowy chcesz sprawdzić dokumentację, budżet i harmonogram.',
+    who: 'inwestorzy na etapie planowania i przygotowania inwestycji',
+    alt: 'Przestronny salon domu jednorodzinnego z kominkiem obłożonym trawertynem i drewnianymi schodami na antresolę',
+  },
+};
+
+const items = services.map((s, i) => {
+  const x = extras[s.id];
+  if (!x) throw new Error(`Missing page extras for service: ${s.id}`);
+  return { ...s, ...x, img: galleryImage(s.photo), alt: x.alt ?? s.photoAlt, num: pad(i + 1) };
+});
+
+/** Object categories (descriptions from the old site's gallery page). Titles and anchors match /realizacje/. */
+const categories = [
+  {
+    id: 'uslugowe',
+    title: 'Budownictwo usługowe i użyteczności publicznej',
+    text: 'Budynki usługowe, biurowe, administracji publicznej, kultury, oświaty, handlu, gastronomii, opieki zdrowotnej, kultu religijnego, turystyki i sportu.',
+    img: publicImg,
+    alt: 'Wejście do szkolnego kompleksu sportowego z żółtą bryłą z napisem SPORT i kolorową przeszkloną elewacją',
+  },
+  {
+    id: 'mieszkaniowe',
+    title: 'Budownictwo mieszkaniowe',
+    text: 'Osiedla oraz budynki mieszkalne jedno- i wielorodzinne, także mieszkalno-usługowe.',
+    img: housingImg,
+    alt: 'Szeregowe domy z czerwonymi dachami i balkonami wzdłuż nowej ulicy osiedlowej',
+  },
+  {
+    id: 'zabytkowe',
+    title: 'Obiekty zabytkowe',
+    text: 'Wszelkie obiekty objęte szczególną ochroną konserwatorską.',
+    img: heritageImg,
+    alt: 'Odnowiona sala konferencyjna w zabytkowym pałacu z kryształowymi żyrandolami i owalnym stołem',
+  },
+  {
+    id: 'sportowe',
+    title: 'Obiekty sportowe i rekreacyjne',
+    text: 'Stadiony, hale sportowo-widowiskowe, boiska, ścieżki rowerowe, place zabaw, siłownie i inne obiekty sportu i rekreacji.',
+    img: marinaImg,
+    alt: 'Oświetlony pomost Mariny Osobowice o niebieskiej godzinie, w tle most wantowy',
+  },
+];
+
+/**
+ * FAQ – based on the articles from the old r2r.com.pl site (+ offer list), worded to match the
+ * statutes they cite: Prawo budowlane (art. 19, 25, 26, 62) and the heritage act (art. 36a, 37c).
+ */
+const faq = [
+  {
+    q: 'Kiedy ustanowienie inspektora nadzoru inwestorskiego jest obowiązkowe?',
+    a: 'Inwestor może ustanowić inspektora nadzoru z własnej inicjatywy, ale w części przypadków jest to obowiązkowe. Zgodnie z art. 19 Prawa budowlanego obowiązek może wynikać z przepisów – dla określonych rodzajów obiektów – albo z decyzji o pozwoleniu na budowę, w której nakłada go właściwy organ. Obowiązkowy jest też m.in. przy pracach przy zabytkach wpisanych do rejestru.',
+  },
+  {
+    q: 'Czy kierownik budowy może być jednocześnie inspektorem nadzoru?',
+    a: 'Nie na tej samej budowie. Choć obaj kontrolują przebieg inwestycji, Prawo budowlane nie pozwala łączyć funkcji inspektora nadzoru inwestorskiego z funkcją kierownika budowy lub kierownika robót. Kierownik budowy kieruje robotami, a inspektor reprezentuje inwestora i je kontroluje – może wydawać kierownikowi polecenia potwierdzone wpisem do dziennika budowy.',
+  },
+  {
+    q: 'Jakie uprawnienia ma inspektor nadzoru na budowie?',
+    a: 'Prawa inspektora określa art. 26 Prawa budowlanego. Inspektor może wydawać kierownikowi budowy lub kierownikowi robót polecenia potwierdzone wpisem do dziennika budowy – m.in. usunięcia nieprawidłowości lub zagrożeń, wykonania prób i badań czy przedstawienia dokumentów dopuszczających wyroby budowlane do stosowania. Może też żądać poprawienia lub ponownego wykonania wadliwych robót, a także wstrzymania dalszych prac, gdyby ich kontynuacja mogła wywołać zagrożenie albo niedopuszczalną niezgodność z projektem lub pozwoleniem na budowę. Gdy nadzór prowadzi kilku inspektorów różnych specjalności, inwestor wyznacza koordynatora ich czynności.',
+  },
+  {
+    q: 'Czym zajmuje się inwestor zastępczy?',
+    a: 'Działa w imieniu inwestora przy realizacji inwestycji, a zakres jego zadań określa umowa z inwestorem. Organizuje przetarg i wybór generalnego wykonawcy, przygotowuje dokumentację przetargową i umowę z wykonawcą, a w trakcie budowy pilnuje zgodności prac z projektem, pozwoleniem na budowę i umowami, jakości robót i materiałów, odbiorów, obiegu dokumentów, faktur, harmonogramu płatności i ubezpieczeń. Jego rola kończy się wraz z uzyskaniem pozwolenia na użytkowanie: reprezentuje inwestora w tym postępowaniu przed organami nadzoru budowlanego i uczestniczy w przekazaniu gotowego obiektu.',
+  },
+  {
+    q: 'Czym inwestor zastępczy różni się od inspektora nadzoru?',
+    a: 'Inspektor nadzoru inwestorskiego jest jednym z uczestników procesu budowlanego wskazanych w Prawie budowlanym, a jego obowiązki określa art. 25: reprezentuje inwestora na budowie, kontroluje zgodność robót z projektem, pozwoleniem na budowę, przepisami i zasadami wiedzy technicznej, sprawdza jakość robót i wyrobów budowlanych, dokonuje odbiorów, a na żądanie inwestora kontroluje też rozliczenia budowy. Inwestor zastępczy działa na podstawie umowy i ma szerszą rolę – prowadzi inwestycję w imieniu inwestora: organizuje wybór wykonawcy, przygotowuje umowy, koordynuje uczestników procesu, rozlicza inwestycję i reprezentuje inwestora w postępowaniu o pozwolenie na użytkowanie. Możemy pełnić każdą z tych funkcji osobno albo obie jednocześnie.',
+  },
+  {
+    q: 'Co obejmuje nadzór konserwatorski przy zabytku?',
+    a: 'To szczególna forma nadzoru inwestorskiego przy obiekcie wpisanym do rejestru zabytków. Prace konserwatorskie i restauratorskie, roboty budowlane, a także badania przy takim obiekcie wymagają pozwolenia Wojewódzkiego Konserwatora Zabytków, wydawanego w formie decyzji administracyjnej. Art. 36a ustawy o ochronie zabytków i opiece nad zabytkami zobowiązuje właściciela do zapewnienia, by pracami kierowały osoby spełniające wymagania ustawy, a nadzór inwestorski wykonywała osoba spełniająca wymagania art. 37c. Nadzór obejmuje kontrolę zgodności prac z pozwoleniami konserwatorskimi, uzgodnioną dokumentacją, programem prac konserwatorskich, projektem budowlanym i sztuką konserwatorską.',
+  },
+  {
+    q: 'Czym są kontrole okresowe obiektów budowlanych?',
+    a: 'To kontrole stanu technicznego obiektu w trakcie jego użytkowania, wynikające z art. 62 Prawa budowlanego. Obowiązek ich przeprowadzania spoczywa na właścicielu lub zarządcy. Kontrola co najmniej raz w roku obejmuje m.in. elementy narażone na wpływy atmosferyczne, instalacje gazowe i przewody kominowe, a kontrola co najmniej raz na 5 lat – stan techniczny i przydatność obiektu do użytkowania, jego estetykę oraz instalację elektryczną i piorunochronną. Przeprowadzamy kontrole roczne i pięcioletnie, sporządzamy protokoły z zaleceniami i prowadzimy książki obiektów budowlanych.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+<Base
+  title="Oferta – nadzór inwestorski i inwestorstwo zastępcze"
+  description="Nadzór inwestorski, inwestorstwo zastępcze, nadzór konserwatorski, przeglądy okresowe oraz doradztwo i obsługa inwestycji. Wrocław i Dolny Śląsk."
+>
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
+
+  <PageHero
+    eyebrow="Oferta"
+    title="Obsługa inwestycji <em>od A do Z</em>"
+    lead={`Nadzór inwestorski, inwestorstwo zastępcze, nadzór konserwatorski, kontrole i przeglądy okresowe oraz doradztwo i obsługa inwestycji. Od ${company.yearsLabel} kontrolujemy budowy pod kątem projektu, pozwoleń, przepisów i zasad wiedzy technicznej.`}
+    video="bg-school"
+    crumbs={[{ label: 'Oferta' }]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold" href="/kontakt/">Umów rozmowę <Icon name="arrow" /></a>
+      <a class="btn btn--ghost" href="/realizacje/">Zobacz realizacje</a>
+    </div>
+  </PageHero>
+
+  <!-- GUIDE: which service fits ---------------------------------------->
+  <section class="section section--alt section--tight" aria-labelledby="guide-title">
+    <div class="container container--wide">
+      <div class="section-head reveal">
+        <p class="eyebrow">Od czego zacząć</p>
+        <h2 class="h2" id="guide-title">Wybierz zakres <em>do swojej sytuacji</em></h2>
+        <p class="lead mt-2">
+          Pięć usług, jeden cel: inwestycja zrealizowana zgodnie z projektem, prawem i budżetem.
+          Wskaż sytuację najbliższą Twojej – przeniesiemy Cię do szczegółów.
+        </p>
+      </div>
+      <ul class="grid grid--3 guide" role="list">
+        {items.map((s, i) => (
+          <li class:list={['card card--link guide__item reveal', `reveal-delay-${i % 3}`]}>
+            <div class="guide__media">
+              <Image
+                src={s.img}
+                alt=""
+                widths={[160, 400, 640, 900]}
+                sizes="(max-width: 680px) 80px, (max-width: 1024px) 46vw, 30vw"
+              />
+              <span class="guide__icon" aria-hidden="true"><Icon name={s.icon} /></span>
+              <span class="guide__num" aria-hidden="true">{s.num}</span>
+            </div>
+            <div class="guide__body">
+              <h3 class="guide__title">
+                <a class="stretched-link" href={`#${s.id}`}>{s.title}<Icon name="arrow" /></a>
+              </h3>
+              <p class="guide__when">{s.when}</p>
+            </div>
+          </li>
+        ))}
+        <li class="card guide__cta reveal reveal-delay-2">
+          <p class="guide__cta-q">Nie wiesz, którego zakresu potrzebujesz?</p>
+          <p class="guide__note">
+            Opisz krótko obiekt i etap prac – zaproponujemy zakres: sam nadzór inwestorski,
+            pełne zastępstwo inwestycyjne albo połączenie obu.
+          </p>
+          <div class="guide__links">
+            <a class="btn btn--gold btn--sm" href={quoteHref()}>Zapytaj o wycenę <Icon name="arrow" /></a>
+            <a class="link-arrow link-arrow--lead tap" href={company.phoneHref}><Icon name="phone" />{company.phone}</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SERVICES (with sticky in-page navigation) ------------------------->
+  <div class="svc-wrap">
+    <nav class="svc-nav" aria-label="Usługi na tej stronie">
+      <div class="container container--wide svc-nav__inner">
+        <ul class="svc-nav__list" data-svc-nav>
+          {items.map((s) => (
+            <li>
+              <a href={`#${s.id}`}><span class="svc-nav__num" aria-hidden="true">{s.num}</span>{s.nav}</a>
+            </li>
+          ))}
+        </ul>
+        <a class="btn btn--gold btn--sm svc-nav__cta" href={quoteHref()} data-svc-cta>Zapytaj o wycenę <Icon name="arrow" /></a>
+      </div>
+    </nav>
+
+    {items.map((s, i) => (
+      <section
+        id={s.id}
+        class:list={['section svc', { 'section--alt section--bordered': i % 2 === 1, 'section--bordered': i > 0 && i % 2 === 0 }]}
+        aria-labelledby={`${s.id}-title`}
+      >
+        <div class="container container--wide">
+          <div class:list={['svc__grid', { 'svc__grid--flip': i % 2 === 1 }]}>
+            <div class="svc__head reveal">
+              <p class="eyebrow">{s.num} · {s.kicker}</p>
+              <h2 class="h2" id={`${s.id}-title`} set:html={s.html} />
+              <p class="lead svc__lead">{s.lead}</p>
+              <p class="svc__who">
+                <Icon name="users" />
+                <span><strong>Dla kogo:</strong> {s.who}</span>
+              </p>
+              {s.legal && (
+                <p class="svc__legal">
+                  <Icon name="document" />
+                  <span><span class="svc__legal-label">Podstawa prawna</span>{s.legal}</span>
+                </p>
+              )}
+            </div>
+
+            <div class:list={['svc__media reveal reveal-delay-1', s.reel ? 'svc__media--reel' : 'svc__media--photo']}>
+              <div class="frame svc__photo">
+                <Image
+                  src={s.img}
+                  alt={s.alt}
+                  widths={[480, 800, 1100]}
+                  sizes={s.reel ? '(max-width: 560px) 46vw, (max-width: 900px) 430px, 28vw' : '(max-width: 900px) 92vw, 38vw'}
+                />
+              </div>
+              {s.reel && (
+                <div class="svc__reel">
+                  <ReelCard slug={s.reel} />
+                </div>
+              )}
+            </div>
+
+            <div class="svc__body reveal">
+              <div class="svc__scope">
+                <h3 class="svc__label">Zakres usługi</h3>
+                <ul class="dash-list" role="list">
+                  {s.scope.map((item) => <li>{cap(item)}</li>)}
+                </ul>
+              </div>
+              <div class="svc__benefit">
+                <h3 class="svc__label">Co zyskujesz</h3>
+                <p>{s.benefit}</p>
+              </div>
+              <div class="btn-row svc__cta">
+                <a class="btn btn--gold btn--sm" href={quoteHref(s.id)}>Zapytaj o wycenę <Icon name="arrow" /></a>
+                {s.article && <a class="link-arrow tap" href={s.article.href}>{s.article.label}<Icon name="arrow" /></a>}
+              </div>
+            </div>
+          </div>
+
+          {s.id === 'nadzor-inwestorski' && (
+            <div class="spec reveal">
+              <div class="spec__head">
+                <h3 class="h3">Sześć specjalności nadzoru inwestorskiego</h3>
+                <p class="muted">
+                  Prowadzimy nadzór inwestorski zgodnie z art. 25 Prawa budowlanego w sześciu specjalnościach.
+                  Przy nadzorze pełnobranżowym masz jednego partnera dla wszystkich branż na budowie.
+                </p>
+              </div>
+              <ol class="spec__list" role="list">
+                {specialties.map((sp, j) => (
+                  <li>
+                    <span class="spec__num" aria-hidden="true">{pad(j + 1)}</span>
+                    <span class="spec__name">{sp.name}</span>
+                    <span class="spec__detail">{sp.detail}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <!-- OBJECTS ------------------------------------------------------------>
+  <section class="section section--alt section--bordered" aria-labelledby="objects-title">
+    <div class="container container--wide">
+      <div class="section-head section-head--row">
+        <div class="reveal">
+          <p class="eyebrow">Rodzaje obiektów</p>
+          <h2 class="h2" id="objects-title">Jakie obiekty <em>nadzorujemy</em></h2>
+          <p class="lead mt-2">
+            Budownictwo publiczne, mieszkaniowe, zabytkowe i sportowe – od szkół i osiedli
+            po kościoły, hale i drogi.
+          </p>
+        </div>
+        <a class="link-arrow tap reveal" href="/realizacje/">Zobacz realizacje<Icon name="arrow" /></a>
+      </div>
+
+      <div class="grid grid--4">
+        {categories.map((c, i) => (
+          <div class:list={['reveal', `reveal-delay-${i}`]}>
+            <article class="cat">
+              <div class="cat__img">
+                <Image src={c.img} alt={c.alt} widths={[400, 700, 1000]} sizes="(max-width: 680px) 92vw, (max-width: 1024px) 46vw, 24vw" />
+              </div>
+              <div class="cat__body">
+                <h3 class="h3"><a class="stretched-link" href={`/realizacje/#${c.id}`}>{c.title}</a></h3>
+                <p>{c.text}</p>
+                <span class="link-arrow cat__more" aria-hidden="true">Realizacje<Icon name="arrow" /></span>
+              </div>
+            </article>
+          </div>
+        ))}
+      </div>
+
+      <div class="types reveal">
+        <h3 class="types__title">Nadzorujemy m.in.</h3>
+        <ul class="types__list" role="list">
+          {buildingTypes.map((t) => (
+            <li><Icon name="check" />{cap(t)}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS ------------------------------------------------------------>
+  <section class="section section--bordered" aria-labelledby="process-title">
+    <div class="container container--wide">
+      <div class="section-head section-head--center text-center reveal">
+        <p class="eyebrow eyebrow--center">Jak pracujemy</p>
+        <h2 class="h2" id="process-title">Cztery etapy, <em>jeden partner</em></h2>
+        <p class="lead mt-2">
+          Możesz powierzyć nam całą inwestycję albo tylko jeden etap – na przykład wybór wykonawcy
+          albo sam nadzór na budowie.
+        </p>
+      </div>
+      <ol class="process" role="list">
+        {process.map((p, i) => (
+          <li class:list={['process__step reveal', `reveal-delay-${i}`]}>
+            <span class="process__num" aria-hidden="true">{p.step}</span>
+            <h3 class="h3">{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- FAQ ---------------------------------------------------------------->
+  <section class="section section--alt section--bordered" aria-labelledby="faq-title">
+    <div class="container container--wide">
+      <div class="split split--5-7 split--top">
+        <div class="faq__head reveal">
+          <p class="eyebrow">Pytania i odpowiedzi</p>
+          <h2 class="h2" id="faq-title">Najczęstsze <em>pytania</em> inwestorów</h2>
+          <p class="lead mt-2">Krótko o przepisach, które warto znać przed rozpoczęciem inwestycji. Szczegóły znajdziesz w naszych poradnikach.</p>
+          <div class="faq__links">
+            <a class="link-arrow tap" href="/warto-wiedziec/">Poradniki<Icon name="arrow" /></a>
+            <a class="link-arrow link-arrow--lead tap" href={company.phoneHref}><Icon name="phone" />{company.phone}</a>
+          </div>
+        </div>
+        <div class="accordion reveal reveal-delay-1">
+          {faq.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <div class="accordion__body"><p>{f.a}</p></div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Wycena"
+    title="Opisz inwestycję – <em>przygotujemy wycenę</em>"
+    text="Napisz lub zadzwoń: jaki to obiekt, gdzie powstaje, na jakim jest etapie i jakiego wsparcia potrzebujesz. Na tej podstawie zaproponujemy zakres usług i przygotujemy wycenę."
+  />
+</Base>
+
+<script>
+  // Highlight the service currently in view in the sticky in-page navigation
+  // and point its "Zapytaj o wycenę" button at that service in the contact form.
+  const list = document.querySelector<HTMLElement>('[data-svc-nav]');
+  const cta = document.querySelector<HTMLAnchorElement>('[data-svc-cta]');
+  if (list && 'IntersectionObserver' in window) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const links = Array.from(list.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+    const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a] as const));
+    let current: HTMLAnchorElement | undefined;
+    const setActive = (a: HTMLAnchorElement | undefined) => {
+      if (a === current) return;
+      current?.removeAttribute('aria-current');
+      current = a;
+      if (cta) {
+        const id = a ? decodeURIComponent(a.hash.slice(1)) : '';
+        cta.href = id ? `/kontakt/?usluga=${encodeURIComponent(id)}#formularz` : '/kontakt/#formularz';
+      }
+      if (!a) return;
+      a.setAttribute('aria-current', 'location');
+      if (list.scrollWidth > list.clientWidth) {
+        list.scrollTo({ left: Math.max(0, a.offsetLeft - 24), behavior: reduce ? 'auto' : 'smooth' });
+      }
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(byId.get(entry.target.id));
+          // Scrolled back above the first service: nothing is "current".
+          else if (entry.target.id === links[0]?.hash.slice(1) && entry.boundingClientRect.top > 0) setActive(undefined);
+        }
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    byId.forEach((_, id) => {
+      const section = document.getElementById(id);
+      if (section) io.observe(section);
+    });
+  }
+</script>
+
+<style>
+  /* Anchor jumps and keyboard focus land below the fixed header + sticky service nav
+     (72 + 60 px, 72 + 52 px on phones) – WCAG 2.4.11. */
+  :global(html) { scroll-padding-top: 150px; }
+  @media (max-width: 760px) { :global(html) { scroll-padding-top: 140px; } }
+
+  /* Inline link-arrows with a ≥ 44 px tap area (the arrow stays after the last word). */
+  .tap { display: inline-block; padding-block: 12px; }
+
+  /* Guide -------------------------------------------------------------- */
+  .guide { list-style: none; }
+  .guide__item { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .guide__item:focus-within { border-color: rgba(210, 172, 108, 0.45); }
+  .guide__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2); }
+  .guide__media :global(img) {
+    width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9);
+    transition: transform 1.2s var(--ease);
+  }
+  .guide__item:hover .guide__media :global(img) { transform: scale(1.04); }
+  .guide__media::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(25, 25, 30, 0.88) 0%, rgba(25, 25, 30, 0) 55%);
+  }
+  .guide__icon {
+    position: absolute; left: clamp(22px, 2.4vw, 32px); bottom: -1px; z-index: 1;
+    width: 48px; height: 48px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--line-strong); border-bottom: 0; color: var(--gold);
+  }
+  .guide__icon :global(svg) { width: 24px; height: 24px; }
+  .guide__num {
+    position: absolute; right: clamp(18px, 2vw, 26px); bottom: 12px; z-index: 1;
+    font-family: var(--font-serif); font-style: italic; font-size: 1.3rem; line-height: 1; color: var(--gold-light);
+  }
+  .guide__body { flex: 1; display: flex; flex-direction: column; padding: clamp(20px, 2.2vw, 28px) clamp(22px, 2.4vw, 32px) clamp(24px, 2.6vw, 34px); }
+  .guide__title { margin-bottom: 10px; font-size: 1.12rem; font-weight: 500; line-height: 1.35; letter-spacing: 0; color: var(--text); }
+  .guide__title a { transition: color 0.3s var(--ease); }
+  .guide__title :global(svg) {
+    display: inline-block; width: 16px; height: 16px; margin-left: 10px; vertical-align: -2px;
+    color: var(--gold); transition: transform 0.3s var(--ease);
+  }
+  .guide__item:hover .guide__title a { color: var(--gold-light); }
+  .guide__item:hover .guide__title :global(svg) { transform: translateX(4px); }
+  .guide__when { font-size: 0.95rem; line-height: 1.65; color: var(--text-2); }
+
+  .guide__cta {
+    display: flex; flex-direction: column; justify-content: center;
+    background: linear-gradient(160deg, rgba(210, 172, 108, 0.14), rgba(210, 172, 108, 0.02) 60%), var(--surface);
+    border-color: rgba(210, 172, 108, 0.35);
+  }
+  .guide__cta-q { margin-bottom: 12px; font-size: 1.2rem; font-weight: 500; line-height: 1.35; color: var(--text); }
+  .guide__note { margin-bottom: 22px; font-size: 0.92rem; }
+  .guide__links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+
+  /* Phones: a compact list – thumbnail, title, situation (3 lines) – instead of tall cards. */
+  @media (max-width: 680px) {
+    .guide { gap: 0; border-top: 1px solid var(--line); }
+    .guide__item {
+      flex-direction: row; align-items: center; gap: 16px;
+      padding: 14px 0;
+      background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+      overflow: visible;
+    }
+    .guide__item.card--link:hover { transform: none; }
+    .guide__media { flex: none; width: 76px; aspect-ratio: 1; }
+    .guide__media::after, .guide__icon, .guide__num { display: none; }
+    .guide__body { min-width: 0; padding: 0; }
+    .guide__title { margin-bottom: 4px; font-size: 0.98rem; }
+    .guide__title :global(svg) { width: 14px; height: 14px; margin-left: 8px; }
+    .guide__when {
+      font-size: 0.86rem; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .guide__cta { margin-top: 24px; padding: 20px; }
+    .guide__cta-q { font-size: 1.05rem; margin-bottom: 14px; }
+    .guide__note { display: none; }
+  }
+
+  /* Sticky service navigation ----------------------------------------- */
+  .svc-nav {
+    position: sticky;
+    top: 72px;
+    z-index: 40;
+    background: rgba(14, 14, 17, 0.9);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .svc-nav__inner { display: flex; align-items: center; gap: 24px; }
+  .svc-nav__list {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    list-style: none;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .svc-nav__list::-webkit-scrollbar { display: none; }
+  .svc-nav__list li { flex: none; }
+  .svc-nav__list a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 60px;
+    padding: 0 16px;
+    white-space: nowrap;
+    font-size: 0.84rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--text-2);
+    transition: color 0.3s var(--ease);
+  }
+  .svc-nav__list a:focus-visible { outline-offset: -3px; }
+  .svc-nav__list li:first-child a { padding-left: 0; }
+  .svc-nav__list a::after {
+    content: '';
+    position: absolute;
+    left: 16px; right: 16px; bottom: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+  }
+  .svc-nav__list li:first-child a::after { left: 0; }
+  .svc-nav__list a:hover,
+  .svc-nav__list a[aria-current] { color: var(--gold-light); }
+  .svc-nav__list a[aria-current]::after { transform: scaleX(1); }
+  .svc-nav__num { font-family: var(--font-serif); font-style: italic; font-size: 1rem; color: var(--gold); }
+  .svc-nav__cta { flex: none; }
+  @media (max-width: 760px) {
+    .svc-nav__cta { display: none; }
+    .svc-nav__list {
+      -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+      mask-image: linear-gradient(90deg, #000 82%, transparent);
+    }
+    .svc-nav__list a { min-height: 52px; padding: 0 12px; font-size: 0.8rem; }
+    .svc-nav__list a::after { left: 12px; right: 12px; }
+    .svc-nav__list li:last-child a { padding-right: 48px; }
+    .svc-nav__list li:last-child a::after { right: 48px; }
+  }
+
+  /* Service sections --------------------------------------------------- */
+  .svc__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'head media' 'body media';
+    gap: 0 clamp(40px, 6vw, 112px);
+    align-items: start;
+  }
+  .svc__grid--flip {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: 'media head' 'media body';
+  }
+  .svc__head { grid-area: head; }
+  .svc__body { grid-area: body; margin-top: 44px; }
+  .svc__media { grid-area: media; align-self: start; position: relative; }
+  /* Keep the media in view next to long text – only where it fits under header + service nav. */
+  @media (min-width: 901px) and (min-height: 880px) {
+    .svc__media { position: sticky; top: 168px; }
+  }
+
+  .svc__lead { margin-top: 24px; }
+  .svc__who {
+    display: flex; align-items: flex-start; gap: 12px;
+    margin-top: 24px; font-size: 0.94rem; color: var(--text-2);
+  }
+  .svc__who :global(svg) { width: 20px; height: 20px; color: var(--gold); flex: none; margin-top: 3px; }
+  .svc__legal {
+    display: inline-flex; align-items: flex-start; gap: 12px;
+    margin-top: 22px; padding: 12px 18px;
+    border: 1px solid rgba(210, 172, 108, 0.35);
+    background: rgba(210, 172, 108, 0.08);
+    border-radius: var(--radius);
+    font-size: 0.86rem; line-height: 1.5; color: var(--text);
+  }
+  .svc__legal :global(svg) { width: 20px; height: 20px; color: var(--gold); flex: none; margin-top: 2px; }
+  .svc__legal-label {
+    display: block; margin-bottom: 2px;
+    font-size: 0.64rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold);
+  }
+
+  .svc__label {
+    margin-bottom: 18px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+    line-height: 1.4; color: var(--gold);
+  }
+  .svc__scope .dash-list { color: var(--text-2); }
+  @media (min-width: 1200px) {
+    .svc__scope .dash-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 36px; }
+  }
+  .svc__benefit {
+    margin-top: 36px;
+    padding: 24px 28px;
+    border: 1px solid rgba(210, 172, 108, 0.3);
+    border-left: 2px solid var(--gold);
+    background: linear-gradient(160deg, rgba(210, 172, 108, 0.12), rgba(210, 172, 108, 0.02) 60%);
+  }
+  .svc__benefit .svc__label { margin-bottom: 10px; }
+  .svc__benefit p {
+    font-family: var(--font-serif); font-style: italic; font-weight: 500;
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.4; color: var(--text);
+  }
+  .svc__cta { margin-top: 32px; gap: 14px 28px; }
+
+  /* Media: photo + overlapping Instagram reel (the reel's text scales with its own width). */
+  .svc__photo { aspect-ratio: 4 / 5; }
+  .svc__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .svc__media--reel { padding-bottom: 14%; }
+  .svc__media--reel .svc__photo { width: 76%; }
+  .svc__grid--flip .svc__media--reel .svc__photo { margin-left: auto; }
+  .svc__reel {
+    position: absolute; right: 0; bottom: 0; z-index: 3;
+    width: 46%;
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+  }
+  .svc__grid--flip .svc__reel { right: auto; left: 0; }
+
+  @media (max-width: 900px) {
+    .svc__grid,
+    .svc__grid--flip {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas: 'head' 'media' 'body';
+    }
+    .svc__media { position: relative; top: auto; margin-top: 44px; }
+    .svc__media--reel { width: 100%; max-width: 560px; margin-inline: auto; }
+    .svc__media--photo .svc__photo { aspect-ratio: 4 / 3; margin-inline: 8px; }
+  }
+  @media (max-width: 560px) {
+    .svc__media--reel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+      padding-bottom: 0;
+      width: auto;
+      margin-inline: 8px;
+    }
+    .svc__media--reel .svc__photo,
+    .svc__grid--flip .svc__media--reel .svc__photo { width: auto; aspect-ratio: auto; margin: 0; }
+    .svc__media--reel .svc__photo :global(img) { position: absolute; inset: 0; }
+    .svc__reel { position: static; width: auto; box-shadow: none; }
+    .svc__benefit { padding: 20px; }
+  }
+
+  /* Specialties -------------------------------------------------------- */
+  .spec {
+    margin-top: clamp(72px, 9vw, 128px);
+    padding-top: clamp(40px, 5vw, 56px);
+    border-top: 1px solid var(--line);
+  }
+  .spec__head {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 12px 48px; margin-bottom: 28px;
+  }
+  .spec__head .h3 { font-weight: 400; font-size: clamp(1.35rem, 2vw, 1.7rem); }
+  .spec__head p { max-width: 56ch; font-size: 0.95rem; }
+  .spec__list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 36px;
+  }
+  .spec__list li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-content: start;
+    gap: 4px 14px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .spec__num {
+    grid-row: span 2;
+    font-family: var(--font-serif); font-style: italic; font-size: 1.4rem; line-height: 1.1; color: var(--gold-light);
+  }
+  .spec__name { color: var(--text); font-weight: 500; line-height: 1.45; }
+  .spec__detail { grid-column: 2; font-size: 0.88rem; line-height: 1.55; color: var(--text-3); }
+  @media (max-width: 1024px) { .spec__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .spec__list { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Object categories -------------------------------------------------- */
+  .cat {
+    position: relative;
+    height: 100%;
+    display: flex; flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.4s var(--ease), transform 0.4s var(--ease);
+  }
+  .cat:hover, .cat:focus-within { border-color: rgba(210, 172, 108, 0.45); }
+  .cat:hover { transform: translateY(-4px); }
+  .cat__img { aspect-ratio: 4 / 3; overflow: hidden; }
+  .cat__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .cat:hover .cat__img :global(img) { transform: scale(1.05); }
+  .cat__body { flex: 1; display: flex; flex-direction: column; padding: 24px 24px 26px; }
+  .cat__body .h3 { margin-bottom: 10px; font-size: 1.12rem; }
+  .cat__body p { flex: 1; font-size: 0.9rem; line-height: 1.65; }
+  .cat__more { margin-top: 18px; }
+
+  .types {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 20px 48px;
+    margin-top: clamp(48px, 6vw, 80px);
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+  .types__title {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+    line-height: 1.4; color: var(--gold);
+  }
+  .types__list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 32px; }
+  .types__list li { display: flex; align-items: flex-start; gap: 12px; color: var(--text); font-size: 0.95rem; line-height: 1.5; }
+  .types__list :global(svg) { width: 18px; height: 18px; color: var(--gold); flex: none; margin-top: 2px; }
+  @media (max-width: 1024px) { .types { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .types__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 460px) { .types__list { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Process (same styling as the home page) --------------------------- */
+  .process { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .process__step { position: relative; padding-top: 72px; }
+  .process__step::before { content: ''; position: absolute; top: 26px; left: 64px; right: -32px; height: 1px; background: linear-gradient(90deg, var(--gold), rgba(210, 172, 108, 0.1)); }
+  .process__step:last-child::before { display: none; }
+  .process__num {
+    position: absolute; top: 0; left: 0;
+    width: 52px; height: 52px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--gold); color: var(--gold-light);
+    font-family: var(--font-serif); font-style: italic; font-size: 1.25rem;
+  }
+  .process__step .h3 { margin-bottom: 12px; }
+  .process__step p { font-size: 0.95rem; }
+  @media (max-width: 1024px) {
+    .process { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
+    .process__step:nth-child(2)::before { display: none; }
+  }
+  @media (max-width: 600px) {
+    .process { grid-template-columns: minmax(0, 1fr); }
+    .process__step { padding: 0 0 0 76px; min-height: 52px; }
+    .process__step::before { display: block !important; top: 60px; bottom: -40px; left: 26px; right: auto; width: 1px; height: auto; background: linear-gradient(180deg, var(--gold), rgba(210, 172, 108, 0.1)); }
+    .process__step:last-child::before { display: none !important; }
+  }
+
+  /* FAQ ---------------------------------------------------------------- */
+  .faq__head { position: sticky; top: 112px; }
+  .faq__links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 16px; }
+  @media (max-width: 900px) { .faq__head { position: static; } }
+</style>

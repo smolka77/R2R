@@ -1,0 +1,26 @@
+# Permanent redirects from the old WordPress URLs (Apache hosting).
+# Astro also generates HTML redirect pages for hosts without .htaccess support.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^ofirmie/?$ /o-nas/ [R=301,L]
+  RewriteRule ^galeria/?$ /realizacje/ [R=301,L]
+  RewriteRule ^budownictwo-uslugowe-i-uzytecznosci-publicznej/?$ /realizacje/#uslugowe [R=301,NE,L]
+  RewriteRule ^budownictwo-mieszkaniowe/?$ /realizacje/#mieszkaniowe [R=301,NE,L]
+  RewriteRule ^obiekty-zabytkowe/?$ /realizacje/#zabytkowe [R=301,NE,L]
+  RewriteRule ^obiekty-sportowo-rekreacyjne/?$ /realizacje/#sportowe [R=301,NE,L]
+  RewriteRule ^inspektor-nadzoru/?$ /warto-wiedziec/inspektor-nadzoru/ [R=301,L]
+  RewriteRule ^inspektor-nadzoru-a-prawo-budowlane/?$ /warto-wiedziec/inspektor-nadzoru-a-prawo-budowlane/ [R=301,L]
+  RewriteRule ^inwestor-zastepczy/?$ /warto-wiedziec/inwestor-zastepczy/ [R=301,L]
+  RewriteRule ^nadzor-konserwatorski/?$ /warto-wiedziec/nadzor-konserwatorski/ [R=301,L]
+</IfModule>
+ErrorDocument 404 /404.html
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType video/mp4 "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+</IfModule>

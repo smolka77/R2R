@@ -1,0 +1,35 @@
+---
+/**
+ * Vertical Instagram reel card. A lazy poster image is shown first; a light 6-second preview
+ * (reel-<slug>-preview.mp4) plays muted while the card is well inside the viewport.
+ * Click opens the reel modal (src/components/ReelModal.astro) with the full film,
+ * description and a link to Instagram.
+ */
+import Icon from './Icon.astro';
+import { projects, projectCategories } from '../data/site';
+
+interface Props { slug: string; class?: string; showPlace?: boolean; eager?: boolean }
+const { slug, class: className, showPlace = true, eager = false } = Astro.props;
+const p = projects.find((x) => x.slug === slug);
+if (!p) throw new Error(`Unknown reel: ${slug}`);
+const cat = projectCategories.find((c) => c.id === p.category)?.label;
+---
+<button type="button" class:list={['reel', className]} data-reel={p.slug} aria-haspopup="dialog" aria-label={`${p.title} – obejrzyj film`}>
+  <img src={`/media/video/reel-${p.slug}.jpg`} alt="" width="540" height="960" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <video
+    muted
+    loop
+    playsinline
+    disablepictureinpicture
+    preload="none"
+    aria-hidden="true"
+    data-autoplay="card"
+    data-src={`/media/video/reel-${p.slug}-preview.mp4`}
+  ></video>
+  <span class="reel__play" aria-hidden="true"><Icon name="play" /></span>
+  <span class="reel__body" aria-hidden="true">
+    <span class="reel__tag">{p.role}</span>
+    <span class="reel__title">{p.title}</span>
+    {showPlace && <span class="reel__place">{[p.place, cat].filter(Boolean).join(" · ")}</span>}
+  </span>
+</button>

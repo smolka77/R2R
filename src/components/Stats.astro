@@ -1,0 +1,27 @@
+---
+/** Milestone counters. Values are thresholds reached ("1 000+"), animated once when visible. */
+import { stats } from '../data/site';
+interface Props { note?: boolean }
+const { note = true } = Astro.props;
+// Group thousands with a non-breaking space for every number ≥ 1000 (pl-PL leaves 4-digit numbers ungrouped).
+const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+---
+<div>
+  <ul class="stats" role="list">
+    {stats.map((s) => (
+      <li class="stat reveal">
+        <span class="sr-only">{s.sr}</span>
+        <span class="stat__value" aria-hidden="true">
+          <span class="stat__num">
+            <span data-count={!s.display && s.value >= 10 ? s.value : undefined}>{s.display ?? fmt(s.value)}</span><span class="stat__plus">+</span>
+          </span>
+          <span class="stat__unit">{s.unit}</span>
+        </span>
+        <span class="stat__label" aria-hidden="true">{s.label}</span>
+      </li>
+    ))}
+  </ul>
+  {note && (
+    <p class="stats-note">Dane łączne z inwestycji, przy których pracowaliśmy. „+” oznacza przekroczony próg.</p>
+  )}
+</div>

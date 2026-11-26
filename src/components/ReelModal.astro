@@ -1,0 +1,44 @@
+---
+/** Single shared <dialog> that plays any reel; filled by src/scripts/site.ts from the JSON below. */
+import Icon from './Icon.astro';
+import { projects, projectCategories, social } from '../data/site';
+const data = Object.fromEntries(
+  projects.map((p) => [
+    p.slug,
+    {
+      title: p.title,
+      place: p.place,
+      role: p.role,
+      category: projectCategories.find((c) => c.id === p.category)?.label ?? '',
+      summary: p.summary,
+      points: p.points ?? [],
+      instagram: p.instagram,
+    },
+  ]),
+);
+---
+<dialog class="modal reel-modal" data-reel-modal aria-labelledby="reel-modal-title">
+  <button class="modal__close" type="button" data-modal-close aria-label="Zamknij">
+    <Icon name="close" />
+  </button>
+  <div class="reel-modal__grid">
+    <div class="reel-modal__video">
+      <video controls muted playsinline loop preload="none" data-reel-video></video>
+    </div>
+    <div class="reel-modal__info">
+      <span class="tag tag--solid" data-reel-role></span>
+      <h2 class="h3" id="reel-modal-title" data-reel-title></h2>
+      <p class="reel-modal__meta" data-reel-meta></p>
+      <p data-reel-summary></p>
+      <ul class="dash-list" data-reel-points></ul>
+      <div class="btn-row">
+        <a class="btn btn--gold btn--sm" href={social.instagram.url} target="_blank" rel="noopener" data-reel-ig>
+          <Icon name="instagram" /> Zobacz na Instagramie<span class="sr-only"> (otwiera się w nowej karcie)</span>
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/kontakt/">Zapytaj o podobną inwestycję</a>
+      </div>
+      <p class="small muted">Film bez dźwięku. Pełna wersja z dźwiękiem na profilu <a class="gold" href={social.instagram.url} target="_blank" rel="noopener">{social.instagram.handle}<span class="sr-only"> (otwiera się w nowej karcie)</span></a>.</p>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="reel-data" set:html={JSON.stringify(data)} />

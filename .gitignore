@@ -1,0 +1,17 @@
+# dependencies & build
+node_modules/
+dist/
+.astro/
+
+# raw media sources are large – keep them locally, commit only processed outputs
+media-src/**/*.mp4
+media-src/**/*.webm
+media-src/**/*.jpg
+media-src/**/*.jpeg
+media-src/**/*.png
+
+# env & OS
+.env
+.env.*
+.DS_Store
+Thumbs.db

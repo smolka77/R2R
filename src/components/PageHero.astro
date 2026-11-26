@@ -1,0 +1,54 @@
+---
+/**
+ * Sub-page hero: ambient background video (with pause button) or a photo, title block anchored
+ * bottom-left. `title` accepts HTML so a word can be emphasised with <em> (serif italic gold).
+ * `image` may be an imported asset (responsive <Image>) or a URL string.
+ * `crumbLabel` shortens the last breadcrumb (e.g. long article titles).
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import VideoBg from './VideoBg.astro';
+
+interface Crumb { href?: string; label: string }
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  video?: string;
+  image?: ImageMetadata | string;
+  imageAlt?: string;
+  crumbs?: Crumb[];
+}
+const { eyebrow, title, lead, video = 'bg-estate', image, imageAlt = '', crumbs = [] } = Astro.props;
+const trail: Crumb[] = [{ href: '/', label: 'Strona główna' }, ...crumbs];
+---
+<section class="page-hero">
+  {image ? (
+    <div class="video-bg">
+      {typeof image === 'string' ? (
+        <img src={image} alt={imageAlt} loading="eager" fetchpriority="high" />
+      ) : (
+        <Image src={image} alt={imageAlt} widths={[640, 1024, 1600, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
+      )}
+    </div>
+  ) : (
+    <VideoBg name={video} eager toggle />
+  )}
+  <div class="container container--wide">
+    <div class="page-hero__content">
+      <nav class="breadcrumbs" aria-label="Okruszki">
+        <ol>
+          {trail.map((c, i) => (
+            <li>
+              {c.href && i < trail.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 class="display" set:html={title} />
+      {lead && <p class="lead">{lead}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

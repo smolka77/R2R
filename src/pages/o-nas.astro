@@ -1,0 +1,946 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import VideoBg from '../components/VideoBg.astro';
+import Stats from '../components/Stats.astro';
+import ReelCard from '../components/ReelCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import {
+  company, social, buildingTypes, scopeList, specialties, projects, founderQuote, youtubeVideos,
+} from '../data/site';
+
+import founderImg from '../assets/instagram/rafal-andrzejczak.jpg';
+import hallImg from '../assets/gallery/zabytkowe/p48.jpg';
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const bySlug = (slug: string) => {
+  const p = projects.find((x) => x.slug === slug);
+  if (!p) throw new Error(`Unknown project: ${slug}`);
+  return p;
+};
+
+/** Stages named by the founder: "od pierwszych analiz, poprzez etap projektowania, nadzór nad pracami budowlanymi, aż po finalne odbiory". */
+const journey = [
+  { title: 'Analizy', text: 'Audyt dokumentacji, budżet i harmonogram – zanim zapadną kluczowe decyzje.' },
+  { title: 'Projektowanie', text: 'Weryfikacja projektu oraz dobór materiałów i technologii.' },
+  { title: 'Budowa', text: 'Nadzór nad robotami, odbiory częściowe i kontrola kosztów.' },
+  { title: 'Odbiory', text: 'Odbiór końcowy, dokumentacja i oddanie obiektu do użytkowania.' },
+];
+
+const values = [
+  {
+    icon: 'users',
+    title: 'Odpowiedzialność',
+    text: 'Odpowiadamy imiennie: inżynier prowadzący nadzór podpisuje się pod odbiorami, wpisami w dzienniku budowy i rekomendacjami dla inwestora.',
+  },
+  {
+    icon: 'shield',
+    title: 'Bezpieczeństwo inwestycji',
+    text: 'Wychwytujemy błędy, zanim zamienią się w kosztowne wady, i pilnujemy zgodności robót z projektem, pozwoleniem na budowę i przepisami.',
+  },
+  {
+    icon: 'compass',
+    title: 'Dbałość o detal',
+    text: 'Od gotyckiej cegły po sztukaterię pałacowych sklepień. Sprawdzamy materiały i roboty zanikające, zanim zostaną zakryte – o trwałości decyduje detal.',
+  },
+  {
+    icon: 'clipboard',
+    title: 'Przejrzystość',
+    text: 'Rzetelne wpisy w dzienniku budowy, raporty z postępu prac i weryfikacja faktur. Realizacje pokazujemy otwarcie na Instagramie.',
+  },
+] as const;
+const numerals = ['I', 'II', 'III', 'IV'];
+
+/**
+ * Self-hosted YouTube thumbnails (public/media/youtube/<id>.jpg) carry black letterbox bars
+ * (-mw5xeZ8zyg: 1280×720, picture rows 49–670; oZT6MgfdXGw: 640×480, picture rows 94–385).
+ * The tiles use a 21:10 frame with object-fit: cover, which crops the bars; `zoom` removes what is left.
+ */
+const ytThumbs: Record<string, { w: number; h: number; zoom: number }> = {
+  '-mw5xeZ8zyg': { w: 1280, h: 720, zoom: 1.02 },
+  oZT6MgfdXGw: { w: 640, h: 480, zoom: 1.07 },
+};
+const ytThumb = (id: string) => ytThumbs[id] ?? { w: 1280, h: 720, zoom: 1 };
+
+const heritageSites = projects.filter((p) => p.category === 'zabytki' && p.slug !== 'woskowice-sklepienie');
+const trio = ['dominikanie', 'ue-wroclaw', 'hala-kobierzyce'].map(bySlug);
+const igTiles = ['palac-woskowice', 'laki-kwietne', 'garaz-premium', 'zus-pretficza', 'awf-witelona', 'lukasiewicz-port'].map(bySlug);
+const newTab = ' (otwiera się w nowej karcie)';
+---
+<Base
+  title="O nas – Rafał Andrzejczak | R2R – Biuro Obsługi Inwestycji"
+  description="Poznaj R2R – Biuro Obsługi Inwestycji Rafała Andrzejczaka: ponad 20 lat nadzoru inwestorskiego, inwestorstwa zastępczego i nadzoru konserwatorskiego."
+>
+  <!-- HERO (desktop: text + founder portrait side by side; mobile: title, portrait, text) -->
+  <section class="about-hero" aria-labelledby="about-title">
+    <div class="container container--wide about-hero__grid">
+      <nav class="breadcrumbs about-hero__crumbs" aria-label="Okruszki">
+        <ol>
+          <li><a href="/">Strona główna</a></li>
+          <li><span aria-current="page">O nas</span></li>
+        </ol>
+      </nav>
+
+      <div class="about-hero__head">
+        <p class="eyebrow">O nas</p>
+        <h1 class="display" id="about-title">Inżynier po <em>Twojej</em> stronie</h1>
+      </div>
+
+      <figure class="about-hero__portrait">
+        <Image
+          src={founderImg}
+          alt="Rafał Andrzejczak, inżynier i właściciel R2R, w granatowej marynarce, z białym kaskiem ochronnym w dłoniach"
+          widths={[480, 720, 960, 1200, 1440]}
+          sizes="(max-width: 900px) min(120vw, 680px), 40vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption>
+          <strong>{company.owner}</strong>
+          <span>{company.ownerRole}</span>
+        </figcaption>
+      </figure>
+
+      <div class="about-hero__body">
+        <p class="lead about-hero__lead">
+          Za R2R – Biurem Obsługi Inwestycji stoi Rafał Andrzejczak, inżynier i inspektor nadzoru.
+          Od {company.yearsLabel} kontrolujemy prace na budowach we Wrocławiu i w regionie – pod kątem
+          projektu, pozwolenia na budowę, przepisów i zasad wiedzy technicznej.
+        </p>
+        <ul class="about-hero__facts">
+          <li><Icon name="shield" /><span>Nadzór inwestorski – {specialties.length} specjalności w jednym biurze</span></li>
+          <li><Icon name="column" /><span>Nadzór konserwatorski przy zabytkach</span></li>
+          <li><Icon name="pin" /><span>Biuro w Kobierzycach pod Wrocławiem</span></li>
+        </ul>
+        <div class="btn-row about-hero__cta">
+          <a class="btn btn--gold" href="/kontakt/">Umów rozmowę <Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href="/realizacje/">Zobacz realizacje</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOUNDER STORY (ivory) ---------------------------------------------->
+  <section class="section section--ivory story" id="historia" aria-labelledby="story-title">
+    <div class="container container--wide">
+      <div class="split split--7-5 split--top">
+        <div class="reveal">
+          <p class="eyebrow">Założyciel</p>
+          <h2 class="h2" id="story-title">Wiedza techniczna i <em>praktyka rynkowa</em></h2>
+          <div class="prose story__text">
+            <p>
+              Nazywam się <strong>Rafał Andrzejczak</strong>. Jako inżynier i właściciel R2R – Biura Obsługi
+              Inwestycji łączę wiedzę techniczną z praktyką rynkową. Od lat wspieram inwestorów w realizacji
+              ich celów – od pierwszych analiz, przez etap projektowania i nadzór nad pracami budowlanymi,
+              aż po finalne odbiory i oddanie obiektu do użytkowania.
+            </p>
+            <p>
+              Na Instagramie pokazuję nie tylko efekty swojej pracy, ale i odrobinę życia prywatnego –
+              bo wierzę, że równowaga między pracą a pasjami jest kluczem do sukcesu.
+            </p>
+          </div>
+        </div>
+
+        <figure class="story__quote reveal reveal-delay-1">
+          <blockquote>
+            <p class="story__quote-lead">„{founderQuote.lead}”</p>
+            <p>{founderQuote.body}</p>
+          </blockquote>
+          <figcaption>
+            <strong>{founderQuote.author}</strong>
+            <span>{founderQuote.role}</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="journey reveal">
+        <h3 class="journey__title">Przy inwestycji na każdym etapie</h3>
+        <ol class="journey__list">
+          {journey.map((j, i) => (
+            <li class="journey__step">
+              <span class="journey__num" aria-hidden="true">0{i + 1}</span>
+              <strong class="journey__name">{j.title}</strong>
+              <span class="journey__text">{j.text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTAGRAM (right after the founder's story: portrait, story and profile read as one unit) -->
+  <section class="section ig-about" aria-labelledby="ig-title">
+    <div class="container container--wide">
+      <div class="split ig-about__grid">
+        <div class="reveal">
+          <p class="eyebrow">Instagram · <span class="handle">{social.instagram.handle}</span></p>
+          <h2 class="h2" id="ig-title">Instagram, czyli nasz <em>dziennik budowy</em></h2>
+          <p class="lead mt-2">
+            Najlepiej poznasz nas przy pracy. Na profilu {social.instagram.handle} Rafał Andrzejczak pokazuje,
+            jak wygląda nadzór w praktyce – nie tylko efekty, ale też drogę do nich.
+          </p>
+          <ul class="dash-list mt-3 ig-about__list" aria-label="Co znajdziesz na profilu">
+            <li>krótkie filmy z nadzorowanych budów i renowacji</li>
+            <li>odkrycia przy pracach konserwatorskich – jak sklepienie ze sztukaterią w Woskowicach Małych</li>
+            <li>gotowe obiekty – od budynków uczelni po halę sportową w Kobierzycach</li>
+            <li>komentarze z branży – na przykład o kwietnych łąkach w inwestycjach drogowych</li>
+          </ul>
+          <div class="btn-row mt-3">
+            <a class="btn btn--gold ig-about__follow" href={social.instagram.url} target="_blank" rel="noopener">
+              <Icon name="instagram" /> Obserwuj <span class="handle">{social.instagram.handle}</span><span class="sr-only">{newTab}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="igcard reveal reveal-delay-1">
+          <div class="igcard__head">
+            <span class="igcard__avatar">
+              <span class="igcard__avatar-inner">
+                <Image src={founderImg} alt="" widths={[160, 320]} sizes="142px" />
+              </span>
+            </span>
+            <div class="igcard__id">
+              <p class="igcard__handle">r2r_projekt</p>
+              <p class="igcard__name">R2R Rafał Andrzejczak</p>
+            </div>
+            <Icon name="instagram" class="igcard__logo" />
+          </div>
+          <p class="igcard__bio">
+            Inżynier · Przedsiębiorca · Inspektor nadzoru<br />
+            Właściciel R2R – Biura Obsługi Inwestycji
+          </p>
+          <ul class="igcard__grid">
+            {igTiles.map((p) => (
+              <li>
+                <button
+                  type="button"
+                  class="igcard__tile"
+                  data-reel={p.slug}
+                  aria-haspopup="dialog"
+                  aria-label={`${p.title} – obejrzyj film`}
+                >
+                  <img src={`/media/video/reel-${p.slug}.jpg`} alt="" width="540" height="960" loading="lazy" decoding="async" />
+                  <span class="igcard__play" aria-hidden="true"><Icon name="play" /></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <a class="link-arrow igcard__more" href={social.instagram.url} target="_blank" rel="noopener">
+            Zobacz cały profil <Icon name="arrow" /><span class="sr-only">{newTab}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -------------------------------------------------------------->
+  <section class="section section--tight section--bordered" aria-labelledby="stats-title">
+    <div class="container container--wide">
+      <div class="section-head section-head--row">
+        <div class="reveal">
+          <p class="eyebrow">R2R w liczbach</p>
+          <h2 class="h2" id="stats-title">Progi, które <em>już przekroczyliśmy</em></h2>
+        </div>
+        <p class="stats-intro reveal">
+          Łączne dane z {company.yearsLabel} pracy przy inwestycjach publicznych, mieszkaniowych, drogowych i zabytkowych.
+        </p>
+      </div>
+      <Stats note={false} />
+    </div>
+  </section>
+
+  <!-- VALUES (video background) ----------------------------------------->
+  <section class="section values" aria-labelledby="values-title">
+    <VideoBg name="bg-school" even toggle />
+    <div class="container container--wide">
+      <div class="section-head reveal">
+        <p class="eyebrow">Wartości</p>
+        <h2 class="h2" id="values-title">Cztery zasady <em>każdej</em> inwestycji</h2>
+        <p class="lead">
+          Wynikają wprost z tego, jak rozumiemy nadzór: to nie tylko formalność, ale ochrona Twojego kapitału,
+          czasu i spokoju.
+        </p>
+      </div>
+      <ul class="grid grid--4 values__list">
+        {values.map((v, i) => (
+          <li class:list={['values__item reveal', `reveal-delay-${i}`]}>
+            <span class="values__num" aria-hidden="true">{numerals[i]}</span>
+            <Icon name={v.icon} class="values__icon" />
+            <h3 class="h3">{v.title}</h3>
+            <p>{v.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- COMPETENCES -------------------------------------------------------->
+  <section class="section section--bordered" id="kompetencje" aria-labelledby="comp-title">
+    <div class="container container--wide">
+      <div class="section-head section-head--row">
+        <div class="reveal">
+          <p class="eyebrow">Kompetencje</p>
+          <h2 class="h2" id="comp-title">Nadzór pełnobranżowy – <em>jeden partner</em>, wszystkie branże</h2>
+          <p class="lead mt-2">
+            R2R – Biuro Obsługi Inwestycji prowadzi nadzór inwestorski zgodnie z art. 25 ustawy Prawo budowlane
+            w sześciu specjalnościach. Koordynujemy nadzór nad konstrukcją, drogami, mostami, hydrotechniką
+            i instalacjami – bez luk między branżami.
+          </p>
+        </div>
+        <a class="link-arrow reveal" href="/oferta/#nadzor-inwestorski">Nadzór inwestorski w ofercie <Icon name="arrow" /></a>
+      </div>
+
+      <ol class="specs">
+        {specialties.map((s, i) => (
+          <li class:list={['specs__item reveal', `reveal-delay-${i % 3}`]}>
+            <span class="specs__num" aria-hidden="true">0{i + 1}</span>
+            <h3 class="specs__title">{s.name}</h3>
+            <p>{cap(s.detail)}.</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="heritage">
+        <div class="heritage__body reveal">
+          <p class="eyebrow">Zabytki · art. 37c</p>
+          <h3 class="h2 heritage__title">Nadzór <em>konserwatorski</em></h3>
+          <p class="heritage__lead">
+            Gdy prowadzone są prace przy zabytku wpisanym do rejestru, ustanowienie inspektora nadzoru jest
+            obowiązkowe, a inspektor musi mieć uprawnienia wymagane ustawą o ochronie zabytków i opiece nad zabytkami.
+            Prowadzimy taki nadzór przy zabytkach nieruchomych wpisanych do rejestru zabytków lub inwentarza muzeum
+            będącego instytucją kultury.
+          </p>
+          <p>
+            Kontrolujemy zgodność prac konserwatorskich i robót budowlanych z pozwoleniem Wojewódzkiego
+            Konserwatora Zabytków, programem prac, projektem i sztuką konserwatorską – tak, by obiekt odzyskał
+            blask i zachował autentyczny charakter.
+          </p>
+          <p class="heritage__label">Wybrane prace przy obiektach historycznych</p>
+          <ul class="dash-list heritage__list">
+            {heritageSites.map((p) => (
+              <li><strong>{p.title}</strong> <span class="muted">· {p.place}</span></li>
+            ))}
+          </ul>
+          <div class="btn-row mt-3">
+            <a class="btn btn--ghost btn--sm" href="/oferta/#nadzor-konserwatorski">Szczegóły w ofercie <Icon name="arrow" /></a>
+            <a class="link-arrow" href="/warto-wiedziec/nadzor-konserwatorski/">Przeczytaj poradnik <Icon name="arrow" /></a>
+          </div>
+        </div>
+        <div class="heritage__reel reveal reveal-delay-1">
+          <ReelCard slug="woskowice-sklepienie" />
+          <p class="heritage__caption small muted">
+            Pałac w Woskowicach Małych: pod wtórnymi polichromiami odsłonięto oryginalne sklepienie ze sztukaterią.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCOPE + BUILDING TYPES -------------------------------------------->
+  <section class="section section--alt section--bordered" aria-labelledby="scope-title">
+    <div class="container container--wide">
+      <div class="split split--5-7 split--top">
+        <div>
+          <div class="reveal">
+            <p class="eyebrow">Zakres usług</p>
+            <h2 class="h2" id="scope-title">Od audytu projektu <em>po pozwolenie</em> na użytkowanie</h2>
+            <p class="lead mt-2">
+              Możesz zlecić nam pojedyncze zadanie – przegląd, odbiór czy kosztorys – albo powierzyć
+              kompleksową obsługę całej inwestycji.
+            </p>
+            <div class="btn-row mt-3">
+              <a class="btn btn--gold btn--sm" href="/oferta/">Zobacz ofertę <Icon name="arrow" /></a>
+              <a class="link-arrow" href="/kontakt/#formularz">Zapytaj o wycenę <Icon name="arrow" /></a>
+            </div>
+          </div>
+          <div class="frame scope__image reveal reveal-delay-1">
+            <Image
+              src={hallImg}
+              alt="Reprezentacyjna sala z kasetonowym drewnianym stropem, boazerią i stylowymi meblami"
+              widths={[480, 800, 1100]}
+              sizes="(max-width: 900px) 92vw, 36vw"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="reveal">
+            <h3 class="scope__title">Pełny zakres usług</h3>
+            <ul class="scope__list">
+              {scopeList.map((s) => <li>{cap(s)}</li>)}
+            </ul>
+          </div>
+          <div class="reveal mt-4">
+            <h3 class="scope__title">Rodzaje obiektów</h3>
+            <ul class="chips">
+              {buildingTypes.map((b) => <li>{cap(b)}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELECTED PROJECTS (reels) ----------------------------------------->
+  <section class="section section--bordered" aria-labelledby="work-title">
+    <div class="container container--wide">
+      <div class="split split--5-7 work">
+        <div class="reveal">
+          <p class="eyebrow">Wybrane realizacje</p>
+          <h2 class="h2" id="work-title">Trzy obiekty, <em>trzy role</em></h2>
+          <p class="lead mt-2">
+            Nadzór nad pracami konserwatorskimi przy gotyckich elewacjach kościoła Dominikanów, inwestorstwo
+            zastępcze i nadzór inwestorski przy nadbudowie budynku D Uniwersytetu Ekonomicznego oraz hala
+            sportowa w Kobierzycach, nadzorowana od fundamentów.
+          </p>
+          <p class="small muted mt-2">Kliknij film, aby zobaczyć opis realizacji.</p>
+          <div class="btn-row mt-3">
+            <a class="btn btn--ghost" href="/realizacje/">Wszystkie realizacje <Icon name="arrow" /></a>
+          </div>
+        </div>
+        <div class="trio">
+          {trio.map((p, i) => (
+            <div class:list={['reveal', `reveal-delay-${i}`]}><ReelCard slug={p.slug} /></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- YOUTUBE (click-to-load facades) ----------------------------------->
+  <section class="section section--tight section--bordered yt-section" aria-labelledby="yt-title">
+    <div class="container container--wide">
+      <div class="section-head section-head--row">
+        <div class="reveal">
+          <p class="eyebrow">Wideo</p>
+          <h2 class="h2" id="yt-title">R2R <em>na YouTube</em></h2>
+          <p class="lead mt-2">Wolisz dłuższy format? Zobacz filmy o biurze na naszym kanale.</p>
+        </div>
+        <a class="link-arrow link-arrow--lead reveal" href={social.youtube.url} target="_blank" rel="noopener">
+          <Icon name="youtube" /> Przejdź na kanał<span class="sr-only">{newTab}</span>
+        </a>
+      </div>
+      <div class="grid grid--2">
+        {youtubeVideos.map((v, i) => {
+          const t = ytThumb(v.id);
+          return (
+            <figure class:list={['yt-item reveal', `reveal-delay-${i}`]}>
+              <div class="yt" style={`--yt-zoom: ${t.zoom}`}>
+                <button
+                  type="button"
+                  class="yt__btn"
+                  data-yt={v.id}
+                  data-yt-title={`YouTube: ${v.title}`}
+                  aria-label={`Odtwórz film: ${v.title} (YouTube)`}
+                >
+                  <img src={`/media/youtube/${v.id}.jpg`} alt="" width={t.w} height={t.h} loading="lazy" decoding="async" />
+                  <span class="yt__play" aria-hidden="true"><Icon name="play" /></span>
+                </button>
+              </div>
+              <figcaption class="yt__caption"><Icon name="youtube" />{v.title}</figcaption>
+            </figure>
+          );
+        })}
+      </div>
+      <p class="small muted mt-2">
+        Odtwarzacz YouTube w trybie rozszerzonej prywatności wczytuje się dopiero po kliknięciu.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Kontakt"
+    title="Porozmawiajmy o Twojej <em>budowie</em>"
+    text="Opowiedz nam o swojej inwestycji – możemy dołączyć także wtedy, gdy projekt dopiero powstaje. Wspólnie ustalimy, jakie wsparcie jest potrzebne, i przygotujemy wycenę."
+  />
+</Base>
+
+<script>
+  // YouTube facades: nothing is loaded from YouTube's player until the visitor clicks.
+  document.querySelectorAll<HTMLButtonElement>('[data-yt]').forEach((btn) => {
+    const img = btn.querySelector('img');
+    if (img) {
+      const drop = () => img.remove();
+      if (img.complete && img.naturalWidth === 0) drop();
+      else img.addEventListener('error', drop, { once: true });
+    }
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.yt;
+      if (!id) return;
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+      iframe.title = btn.dataset.ytTitle ?? 'Film R2R w serwisie YouTube';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      // The facade is cropped to 21:10 (letterbox removed); the player itself needs 16:9.
+      btn.closest('.yt')?.classList.add('is-playing');
+      btn.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style>
+  /* Larger hit area for inline text links on this page (≥ 44 px) without changing the layout. */
+  .link-arrow { padding-block: 12px; margin-block: -12px; }
+
+  /* Hero ------------------------------------------------------------- */
+  .about-hero { position: relative; background: #000; overflow: hidden; isolation: isolate; }
+  .about-hero__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas:
+      '. photo'
+      'crumbs photo'
+      'head photo'
+      'body photo'
+      '. photo';
+    column-gap: clamp(24px, 4vw, 72px);
+    min-height: min(100svh, 1000px);
+  }
+  .about-hero__crumbs,
+  .about-hero__head,
+  .about-hero__body { position: relative; z-index: 2; max-width: 720px; }
+  .about-hero__crumbs { grid-area: crumbs; padding-top: calc(var(--header-h) + 48px); }
+  .about-hero__head { grid-area: head; }
+  .about-hero__body { grid-area: body; padding-bottom: clamp(56px, 7vw, 96px); }
+  .about-hero__head .display { font-size: clamp(2.4rem, 5.2vw, 4.6rem); }
+  .about-hero__lead { margin-top: 26px; color: #ddd5c8; }
+  .about-hero__facts {
+    list-style: none;
+    display: flex; flex-wrap: wrap; gap: 14px 32px;
+    margin-top: 34px; padding-top: 26px;
+    border-top: 1px solid var(--line);
+  }
+  .about-hero__facts li {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 0.9rem; font-weight: 500; line-height: 1.4; color: var(--text);
+  }
+  .about-hero__facts :global(svg) { width: 20px; height: 20px; color: var(--gold); flex: none; }
+  .about-hero__cta { margin-top: 36px; }
+
+  .about-hero__portrait {
+    grid-area: photo;
+    position: relative;
+    z-index: 0;
+    align-self: end;
+    margin: 0;
+    padding-top: calc(var(--header-h) + 8px);
+  }
+  .about-hero__portrait :global(img) {
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - var(--header-h) - 8px);
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  /* warm halo behind the head + fade into the section edge */
+  .about-hero__portrait::before {
+    content: '';
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(52% 40% at 50% 34%, rgba(210, 172, 108, 0.1), rgba(210, 172, 108, 0) 72%);
+    mix-blend-mode: screen;
+  }
+  .about-hero__portrait::after {
+    content: '';
+    position: absolute; inset: auto 0 0 0; height: 20%; z-index: 1; pointer-events: none;
+    background: linear-gradient(0deg, #000 10%, rgba(0, 0, 0, 0));
+  }
+  .about-hero__portrait figcaption {
+    position: absolute; left: 0; bottom: clamp(18px, 2.6vw, 34px); z-index: 2;
+    max-width: 80%;
+    display: flex; flex-direction: column; gap: 4px;
+    padding-left: 18px;
+    border-left: 1px solid var(--gold);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
+  }
+  .about-hero__portrait figcaption strong { font-size: 1.05rem; font-weight: 500; letter-spacing: 0.02em; }
+  .about-hero__portrait figcaption span {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.5; color: var(--gold);
+  }
+  /* Mobile: the founder is part of the first screen – title, then a head-and-shoulders crop, then the text. */
+  @media (max-width: 900px) {
+    .about-hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas: 'crumbs' 'head' 'photo' 'body';
+      min-height: 0;
+    }
+    .about-hero__crumbs { padding-top: calc(var(--header-h) + 28px); }
+    .about-hero__crumbs.breadcrumbs { margin-bottom: 20px; }
+    .about-hero__portrait {
+      align-self: start;
+      justify-self: center;
+      width: min(100%, 520px);
+      aspect-ratio: 1 / 1;
+      margin-top: 24px;
+      padding-top: 0;
+      overflow: hidden;
+    }
+    .about-hero__portrait :global(img) {
+      width: 130%;
+      max-width: none;
+      height: auto;
+      max-height: none;
+      margin: -3% 0 0 -15%;
+    }
+    /* soften the crop edges into the black section background */
+    .about-hero__portrait::before {
+      mix-blend-mode: normal;
+      background:
+        linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0) 14%),
+        linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0) 9%, rgba(0, 0, 0, 0) 91%, #000 100%);
+    }
+    .about-hero__portrait::after { height: 36%; }
+    .about-hero__portrait figcaption { bottom: 16px; }
+    .about-hero__body { padding-top: 28px; padding-bottom: 48px; }
+    .about-hero__lead { margin-top: 0; }
+  }
+
+  /* Story (ivory) ---------------------------------------------------- */
+  .story__text { margin-top: 28px; max-width: 62ch; }
+  .story__text p:first-child { font-size: 1.12rem; color: var(--ink); }
+  .story__quote {
+    margin: 0;
+    padding: clamp(28px, 3.5vw, 48px);
+    background: #fbf8f3;
+    border: 1px solid rgba(138, 93, 42, 0.22);
+    border-top: 2px solid var(--bronze);
+  }
+  .story__quote blockquote { margin: 0; }
+  .story__quote-lead {
+    font-family: var(--font-serif); font-style: italic; font-weight: 500;
+    font-size: clamp(1.45rem, 2.2vw, 1.95rem); line-height: 1.35;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  .story__quote figcaption {
+    margin-top: 28px; padding-top: 20px;
+    border-top: 1px solid rgba(138, 93, 42, 0.22);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .story__quote figcaption span {
+    font-size: 0.76rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bronze);
+  }
+
+  .journey {
+    margin-top: clamp(56px, 7vw, 96px);
+    padding-top: clamp(32px, 4vw, 48px);
+    border-top: 1px solid rgba(28, 26, 23, 0.12);
+  }
+  .journey__title {
+    margin-bottom: 32px;
+    font-size: 0.74rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; line-height: 1.4;
+    color: var(--bronze);
+  }
+  .journey__list {
+    list-style: none;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+    padding-top: 30px;
+  }
+  .journey__list::before {
+    content: '';
+    position: absolute; top: 4px; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, var(--bronze), rgba(138, 93, 42, 0.12));
+  }
+  .journey__step { position: relative; display: flex; flex-direction: column; gap: 6px; }
+  .journey__step::before {
+    content: '';
+    position: absolute; top: -30px; left: 0;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--ivory); border: 1px solid var(--bronze);
+  }
+  .journey__num { font-family: var(--font-serif); font-style: italic; font-size: 1.3rem; line-height: 1; color: var(--bronze); }
+  .journey__name { font-size: 1.12rem; font-weight: 500; }
+  .journey__text { font-size: 0.94rem; line-height: 1.6; color: var(--ink-2); }
+  @media (max-width: 900px) {
+    .journey__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+  }
+  @media (max-width: 560px) {
+    .journey__list { grid-template-columns: minmax(0, 1fr); row-gap: 28px; padding-top: 0; padding-left: 32px; }
+    .journey__list::before {
+      top: 6px; bottom: 6px; left: 4px; right: auto; width: 1px; height: auto;
+      background: linear-gradient(180deg, var(--bronze), rgba(138, 93, 42, 0.12));
+    }
+    .journey__step::before { top: 2px; left: -32px; }
+  }
+
+  /* Stats ------------------------------------------------------------ */
+  .stats-intro { max-width: 46ch; margin: 0; font-size: 0.95rem; color: var(--text-3); }
+
+  /* Values (video) --------------------------------------------------- */
+  .values { isolation: isolate; overflow: hidden; }
+  .values :global(.video-bg) { z-index: -1; }
+  .values__list { list-style: none; }
+  .values__item {
+    position: relative;
+    padding: clamp(26px, 2.6vw, 36px);
+    background: rgba(14, 14, 17, 0.62);
+    border: 1px solid var(--line);
+    border-top-color: rgba(210, 172, 108, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .values__num {
+    position: absolute; top: 22px; right: 26px;
+    font-family: var(--font-serif); font-style: italic; font-size: 1.3rem; line-height: 1; color: var(--gold-light);
+  }
+  .values__item :global(.values__icon) { width: 36px; height: 36px; color: var(--gold); margin-bottom: 26px; }
+  .values__item .h3 { margin-bottom: 12px; font-size: 1.2rem; }
+  .values__item p { font-size: 0.94rem; }
+
+  /* Competences ------------------------------------------------------ */
+  .specs {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 48px);
+  }
+  /* Fixed number column + rows that do not stretch, so titles and descriptions line up across items. */
+  .specs__item {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: start;
+    column-gap: 14px;
+    padding: 28px 0 34px;
+    border-top: 1px solid var(--line);
+  }
+  .specs__num {
+    grid-row: 1 / span 2;
+    font-family: var(--font-serif); font-style: italic; font-size: 1.5rem; line-height: 1.1; color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .specs__title { grid-column: 2; margin-bottom: 8px; font-size: 1.12rem; font-weight: 500; line-height: 1.35; }
+  .specs__item p { grid-column: 2; font-size: 0.94rem; line-height: 1.65; }
+  @media (max-width: 1024px) { .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .specs { grid-template-columns: minmax(0, 1fr); } }
+
+  .heritage {
+    margin-top: clamp(56px, 7vw, 96px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+    padding: clamp(28px, 4.5vw, 64px);
+    background: linear-gradient(150deg, rgba(210, 172, 108, 0.1), rgba(210, 172, 108, 0.01) 55%), var(--surface);
+    border: 1px solid rgba(210, 172, 108, 0.3);
+  }
+  .heritage__title { margin-bottom: 22px; }
+  .heritage__lead { font-size: 1.06rem; color: var(--text); }
+  .heritage__label {
+    margin: 28px 0 14px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3);
+  }
+  .heritage__list strong { font-weight: 500; }
+  .heritage__caption { margin-top: 14px; line-height: 1.6; }
+  @media (max-width: 860px) {
+    .heritage { grid-template-columns: minmax(0, 1fr); }
+    .heritage__reel { justify-self: center; width: min(100%, 300px); }
+  }
+
+  /* Scope ------------------------------------------------------------ */
+  .scope__image { margin-top: clamp(40px, 5vw, 64px); aspect-ratio: 4 / 3; }
+  .scope__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 900px) { .scope__image { aspect-ratio: 16 / 10; margin-inline: 8px; } }
+  .scope__title {
+    margin-bottom: 18px;
+    font-size: 0.74rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; line-height: 1.4;
+    color: var(--gold);
+  }
+  .scope__list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 48px);
+    border-top: 1px solid var(--line);
+  }
+  .scope__list li {
+    position: relative;
+    padding: 14px 0 14px 28px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.98rem; line-height: 1.5; color: var(--text);
+  }
+  .scope__list li::before {
+    content: '';
+    position: absolute; left: 0; top: calc(14px + 0.75em);
+    width: 14px; height: 1px; background: var(--gold);
+  }
+  @media (max-width: 600px) { .scope__list { grid-template-columns: minmax(0, 1fr); } }
+  /* square corners, like .tag */
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .chips li {
+    padding: 9px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    font-size: 0.9rem; line-height: 1.4; color: var(--text-2);
+  }
+
+  /* Selected projects ------------------------------------------------ */
+  /* Card text scales with the card itself (container queries in ReelCard / global.css). */
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 1.6vw, 20px);
+    align-items: start;
+  }
+  .trio > :nth-child(2) { margin-top: clamp(20px, 3vw, 44px); }
+  @media (max-width: 680px) {
+    .trio {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 64%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 0 var(--gutter) 14px;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold-dark) transparent;
+    }
+    .trio > * { scroll-snap-align: start; }
+    .trio > :nth-child(2) { margin-top: 0; }
+  }
+
+  /* Instagram -------------------------------------------------------- */
+  .ig-about { background: #000; overflow: hidden; }
+  .ig-about__list li { color: var(--text-2); }
+  @media (max-width: 680px) {
+    .ig-about__follow { width: 100%; }
+  }
+  .igcard {
+    justify-self: end;
+    width: 100%;
+    max-width: 500px;
+    padding: clamp(18px, 2.4vw, 28px);
+    background: var(--bg-2);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 40px 90px -40px rgba(210, 172, 108, 0.28);
+  }
+  .igcard__head { display: flex; align-items: center; gap: 16px; }
+  .igcard__avatar {
+    flex: none;
+    width: 72px; height: 72px;
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--gold-grad);
+  }
+  .igcard__avatar-inner {
+    position: relative;
+    display: block;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #000;
+    border: 2px solid var(--bg-2);
+  }
+  /* zoom into the face of the full-length portrait */
+  .igcard__avatar-inner :global(img) {
+    position: absolute;
+    width: 220%; max-width: none; height: auto;
+    left: -60%; top: -12%;
+  }
+  .igcard__id { flex: 1; min-width: 0; }
+  .igcard__handle { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text); }
+  .igcard__name { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--text-3); }
+  .igcard__head :global(.igcard__logo) { width: 26px; height: 26px; color: var(--gold); flex: none; }
+  .igcard__bio { margin: 18px 0 20px; font-size: 0.88rem; line-height: 1.6; color: var(--text-2); }
+  .igcard__grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+  .igcard__tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    border: 0;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .igcard__tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); }
+  .igcard__tile:hover img { transform: scale(1.06); }
+  .igcard__tile:focus-visible { outline-offset: -3px; }
+  .igcard__play {
+    position: absolute; top: 8px; right: 8px;
+    display: inline-flex;
+    color: #fff;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+  }
+  .igcard__play :global(svg) { width: 14px; height: 14px; }
+  .igcard__more { display: inline-block; margin-top: 10px; } /* + 12px hit-area padding = 22px to the text */
+  @media (max-width: 900px) { .igcard { justify-self: center; } }
+
+  /* YouTube ---------------------------------------------------------- */
+  .yt-section { background: #000; }
+  .yt-item { margin: 0; }
+  /* 21:10 frame crops the letterbox bars of the thumbnails (see ytThumbs); the player switches to 16:9. */
+  .yt {
+    --yt-zoom: 1;
+    position: relative;
+    aspect-ratio: 21 / 10;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .yt.is-playing { aspect-ratio: 16 / 9; background: #000; }
+  .yt__btn {
+    position: absolute; inset: 0;
+    display: block;
+    width: 100%; height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .yt__btn img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    transform: scale(var(--yt-zoom));
+    filter: saturate(0.9) brightness(0.92);
+    transition: transform 1s var(--ease), filter 0.4s var(--ease);
+  }
+  /* soft shade in the lower-left corner only, behind the play button – the centred logo stays clear */
+  .yt__btn::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(60% 75% at 0% 100%, rgba(8, 8, 10, 0.7), rgba(8, 8, 10, 0) 70%);
+    pointer-events: none;
+  }
+  .yt__play {
+    position: absolute; left: clamp(14px, 2vw, 24px); bottom: clamp(14px, 2vw, 24px); z-index: 1;
+    width: 64px; height: 64px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    background: rgba(10, 10, 12, 0.55);
+    color: var(--gold-light);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: background-color 0.35s var(--ease), color 0.35s var(--ease), transform 0.35s var(--ease);
+  }
+  .yt__play :global(svg) { width: 20px; height: 20px; margin-left: 3px; }
+  .yt__btn:hover img { transform: scale(calc(var(--yt-zoom) * 1.03)); filter: none; }
+  .yt__btn:hover .yt__play { background: var(--gold); color: #17130d; transform: scale(1.06); }
+  .yt__btn:focus-visible { outline-offset: -4px; }
+  .yt :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .yt__caption {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 14px;
+    font-size: 1rem; font-weight: 500; line-height: 1.4; color: var(--text);
+  }
+  .yt__caption :global(svg) { width: 20px; height: 20px; color: var(--gold); flex: none; }
+  @media (max-width: 480px) {
+    .yt__play { width: 48px; height: 48px; }
+    .yt__play :global(svg) { width: 16px; height: 16px; }
+    .yt__caption { font-size: 0.92rem; margin-top: 10px; }
+  }
+</style>

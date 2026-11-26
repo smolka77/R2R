@@ -1,0 +1,460 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import VideoBg from '../components/VideoBg.astro';
+import Stats from '../components/Stats.astro';
+import ReelCard from '../components/ReelCard.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { galleryImage } from '../lib/images';
+import { company, services, reasons, process, projects, founderQuote, social, notableSites } from '../data/site';
+
+import founderImg from '../assets/instagram/rafal-andrzejczak.jpg';
+import palaceImg from '../assets/gallery/zabytkowe/p43.jpg';
+import staircaseImg from '../assets/gallery/zabytkowe/p47.jpg';
+
+const featured = projects.filter((p) => p.featured);
+const more = projects.filter((p) => !p.featured);
+
+const articles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+---
+<Base
+  title="R2R – Biuro Obsługi Inwestycji | Nadzór inwestorski, Wrocław"
+  description="R2R – Biuro Obsługi Inwestycji Rafała Andrzejczaka. Od ponad 20 lat nadzór inwestorski, inwestorstwo zastępcze i nadzór konserwatorski – Kobierzyce, Wrocław i Dolny Śląsk."
+>
+  <!-- HERO ---------------------------------------------------------------->
+  <section class="hero" aria-labelledby="hero-title">
+    <VideoBg
+      src="/media/video/hero-720.mp4"
+      hd="/media/video/hero-1080.mp4"
+      mobile="/media/video/hero-mobile.mp4"
+      poster="/media/video/hero.jpg"
+      mobilePoster="/media/video/hero-mobile.jpg"
+      toggle
+      eager
+    />
+    <div class="container container--wide hero__inner">
+      <div class="hero__content">
+        <p class="hero__kicker">
+          <span class="hero__kicker-brand">R2R</span>
+          <span class="hero__kicker-sep" aria-hidden="true"></span>
+          <span>Rafał Andrzejczak · Kobierzyce / Wrocław</span>
+        </p>
+        <h1 class="display" id="hero-title">
+          Biuro Obsługi Inwestycji, które <em>chroni</em> Twój kapitał
+        </h1>
+        <p class="lead hero__lead">
+          <strong>Nadzór inwestorski, inwestorstwo zastępcze i nadzór konserwatorski.</strong>
+          Od {company.yearsLabel} reprezentujemy inwestorów na budowie – pilnujemy jakości, terminów,
+          budżetu i zgodności z prawem, aż po pozwolenie na użytkowanie.
+        </p>
+        <div class="btn-row hero__cta">
+          <a class="btn btn--gold" href="/kontakt/">Umów rozmowę <Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href="/realizacje/">Zobacz realizacje</a>
+        </div>
+        <p class="hero__contact">
+          <a href={company.phoneHref}><Icon name="phone" />{company.phone}</a>
+          <span aria-hidden="true">·</span>
+          <a href={social.instagram.url} target="_blank" rel="noopener"><Icon name="instagram" />{social.instagram.handle}<span class="sr-only"> (otwiera się w nowej karcie)</span></a>
+        </p>
+      </div>
+    </div>
+
+    <nav class="hero__services" aria-label="Nasze usługi">
+      <div class="container container--wide">
+        <ul>
+          {services.map((s) => (
+            <li>
+              <a href={`/oferta/#${s.id}`}>
+                <Icon name={s.icon} />
+                <span>{s.nav}</span>
+                <Icon name="arrow" class="hero__services-arrow" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  </section>
+
+  <!-- INTRO + STATS ------------------------------------------------------->
+  <section class="section" aria-labelledby="intro-title">
+    <div class="container container--wide">
+      <div class="split split--7-5 intro">
+        <div class="reveal">
+          <p class="eyebrow">Czym się zajmujemy</p>
+          <h2 class="h2" id="intro-title">Jesteśmy Twoim <em>przedstawicielem</em> na budowie</h2>
+          <p class="lead mt-2">
+            Biuro obsługi inwestycji to niezależny partner inwestora. Nie budujemy – <strong>kontrolujemy</strong>,
+            czy budowa jest prowadzona tak, jak powinna: zgodnie z projektem, pozwoleniem na budowę, przepisami
+            i zasadami wiedzy technicznej.
+          </p>
+          <p class="mt-2">
+            Pracujemy dla inwestorów prywatnych, firm i instytucji publicznych. Prowadzimy nadzór pełnobranżowy,
+            zastępujemy inwestora w całym procesie budowlanym i nadzorujemy prace przy zabytkach.
+          </p>
+          <div class="btn-row mt-3">
+            <a class="link-arrow" href="/o-nas/">Poznaj R2R <Icon name="arrow" /></a>
+          </div>
+        </div>
+        <div class="frame intro__image reveal reveal-delay-1">
+          <Image src={palaceImg} alt="Odrestaurowany zabytkowy pałac z brukowanym podjazdem i strzyżoną zielenią" widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 40vw" />
+        </div>
+      </div>
+      <div class="mt-4">
+        <Stats />
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES ----------------------------------------------------------->
+  <section class="section section--alt section--bordered" aria-labelledby="services-title">
+    <div class="container container--wide">
+      <div class="section-head section-head--row">
+        <div class="reveal">
+          <p class="eyebrow">Oferta</p>
+          <h2 class="h2" id="services-title">Kompleksowa obsługa inwestycji – <em>na każdym etapie</em></h2>
+        </div>
+        <a class="link-arrow reveal" href="/oferta/">Pełna oferta <Icon name="arrow" /></a>
+      </div>
+
+      <div class="grid grid--3 services">
+        {services.map((s, i) => (
+          <article class:list={['card card--link svc-card reveal', `reveal-delay-${i % 3}`]}>
+            <div class="svc-card__media">
+              <Image src={galleryImage(s.photo)} alt={s.photoAlt} widths={[400, 640, 900]} sizes="(max-width: 680px) 100vw, (max-width: 1024px) 50vw, 30vw" />
+              <span class="svc-card__icon"><Icon name={s.icon} /></span>
+            </div>
+            <div class="svc-card__body">
+              <span class="card__num" aria-hidden="true">0{i + 1}</span>
+              <h3 class="card__title"><a href={`/oferta/#${s.id}`} class="stretched-link">{s.title}</a></h3>
+              <p class="card__text">{s.short}</p>
+              <p class="svc-card__foot">{s.footnote}</p>
+            </div>
+          </article>
+        ))}
+        <article class="card services__cta reveal reveal-delay-2">
+          <p class="eyebrow eyebrow--plain">Nie wiesz, od czego zacząć?</p>
+          <h3 class="card__title">Podpowiemy, jakiego zakresu potrzebujesz</h3>
+          <p class="card__text">Opisz inwestycję – doradzimy, czy wystarczy inspektor nadzoru, czy lepiej sprawdzi się pełna obsługa jako inwestor zastępczy.</p>
+          <div class="card__footer">
+            <a class="btn btn--gold btn--sm" href="/kontakt/#formularz">Zapytaj o wycenę <Icon name="arrow" /></a>
+            <a class="link-arrow link-arrow--lead services__phone" href={company.phoneHref}><Icon name="phone" />{company.phone}</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- REALISATIONS FROM INSTAGRAM ---------------------------------------->
+  <section class="section ig" aria-labelledby="projects-title" data-rail>
+    <div class="container container--wide">
+      <div class="section-head section-head--row">
+        <div class="reveal">
+          <p class="eyebrow">Realizacje · <span class="handle">{social.instagram.handle}</span></p>
+          <h2 class="h2" id="projects-title">Obiekty, za które <em>ręczymy</em></h2>
+          <p class="lead mt-2">
+            Na Instagramie pokazujemy pracę na bieżąco – od odkrywek konserwatorskich po odbiory.
+            Kliknij film, aby zobaczyć opis realizacji.
+          </p>
+        </div>
+        <div class="ig__actions reveal">
+          <a class="btn btn--gold btn--sm" href={social.instagram.url} target="_blank" rel="noopener"><Icon name="instagram" /> Obserwuj <span class="handle">{social.instagram.handle}</span><span class="sr-only"> (otwiera się w nowej karcie)</span></a>
+          <a class="link-arrow" href="/realizacje/">Wszystkie realizacje <Icon name="arrow" /></a>
+        </div>
+      </div>
+
+      <div class="grid grid--4 featured">
+        {featured.map((p, i) => (
+          <div class:list={['reveal', `reveal-delay-${i}`]}><ReelCard slug={p.slug} /></div>
+        ))}
+      </div>
+
+      <div class="ig__more">
+        <div class="ig__more-head">
+          <h3 class="ig__more-title">Więcej z placu budowy</h3>
+          <div class="rail-controls">
+            <button class="rail-btn" type="button" data-rail-prev aria-label="Przewiń filmy w lewo"><Icon name="arrow-left" /></button>
+            <button class="rail-btn" type="button" data-rail-next aria-label="Przewiń filmy w prawo"><Icon name="arrow" /></button>
+          </div>
+        </div>
+        <div class="reel-rail" data-rail-track>
+          {more.map((p) => <ReelCard slug={p.slug} />)}
+        </div>
+      </div>
+
+      <div class="sites reveal">
+        <p class="sites__label">Wybrane obiekty i inwestorzy z naszego portfolio</p>
+        <ul>
+          {notableSites.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY R2R ------------------------------------------------------------>
+  <section class="section section--alt section--bordered" aria-labelledby="why-title">
+    <div class="container container--wide">
+      <div class="split split--5-7 split--top why">
+        <div class="why__media reveal">
+          <div class="frame">
+            <Image src={staircaseImg} alt="Zabytkowa klatka schodowa pałacu z rzeźbioną balustradą i malowanym plafonem" widths={[480, 800, 1100]} sizes="(max-width: 900px) 100vw, 38vw" />
+          </div>
+        </div>
+        <div class="why__content">
+          <div class="section-head reveal">
+            <p class="eyebrow">Dlaczego R2R</p>
+            <h2 class="h2" id="why-title">Doświadczenie, które <em>widać</em> na budowie</h2>
+          </div>
+          <div class="grid grid--2 why__list">
+            {reasons.map((r, i) => (
+              <div class:list={['why__item reveal', `reveal-delay-${i % 2}`]}>
+                <Icon name="check" class="why__icon" />
+                <h3 class="h3">{r.title}</h3>
+                <p>{r.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS ------------------------------------------------------------>
+  <section class="section" aria-labelledby="process-title">
+    <div class="container container--wide">
+      <div class="section-head section-head--center text-center reveal">
+        <p class="eyebrow eyebrow--center">Jak pracujemy</p>
+        <h2 class="h2" id="process-title">Od pierwszej analizy do <em>klucza w drzwiach</em></h2>
+      </div>
+      <ol class="process">
+        {process.map((p, i) => (
+          <li class:list={['process__step reveal', `reveal-delay-${i}`]}>
+            <span class="process__num">{p.step}</span>
+            <h3 class="h3">{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- FOUNDER ------------------------------------------------------------>
+  <section class="section section--bordered founder" aria-labelledby="founder-title">
+    <div class="container container--wide">
+      <div class="split split--5-7">
+        <div class="founder__photo reveal">
+          <Image src={founderImg} alt="Rafał Andrzejczak, inżynier i właściciel R2R, z białym kaskiem w dłoniach" widths={[420, 720, 1000]} sizes="(max-width: 900px) 90vw, 38vw" />
+        </div>
+        <div class="reveal reveal-delay-1">
+          <p class="eyebrow">Za każdą realizacją stoi konkretna osoba</p>
+          <h2 class="h2" id="founder-title">Ludzie, decyzje <em>i odpowiedzialność</em></h2>
+          <blockquote class="founder__quote">
+            <p class="founder__lead">„{founderQuote.lead}”</p>
+            <p>{founderQuote.body}</p>
+            <footer>
+              <strong>{founderQuote.author}</strong>
+              <span>{founderQuote.role}</span>
+            </footer>
+          </blockquote>
+          <div class="btn-row mt-3">
+            <a class="btn btn--ghost" href="/o-nas/">Poznaj nas bliżej <Icon name="arrow" /></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KNOWLEDGE ---------------------------------------------------------->
+  <section class="section section--alt section--bordered" aria-labelledby="kb-title">
+    <div class="container container--wide">
+      <div class="section-head section-head--row">
+        <div class="reveal">
+          <p class="eyebrow">Warto wiedzieć</p>
+          <h2 class="h2" id="kb-title">Zanim zaczniesz <em>budowę</em></h2>
+          <p class="lead mt-2">Krótkie poradniki o obowiązkach inspektora nadzoru, inwestorze zastępczym i pracach przy zabytkach.</p>
+        </div>
+        <a class="link-arrow reveal" href="/warto-wiedziec/">Wszystkie artykuły <Icon name="arrow" /></a>
+      </div>
+      <div class="grid grid--3">
+        {articles.map((a, i) => (
+          <div class:list={['reveal', `reveal-delay-${i}`]}><ArticleCard entry={a} /></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  /* Hero ------------------------------------------------------------- */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .hero :global(.video-bg) { z-index: -1; }
+  .hero__inner { padding-top: calc(var(--header-h) + 56px); padding-bottom: clamp(36px, 5vh, 64px); }
+  .hero__content { max-width: 800px; }
+  .hero__kicker {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+    margin: 0 0 24px;
+    font-size: 0.82rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-2);
+  }
+  .hero__kicker-brand { color: var(--gold-light); font-weight: 600; letter-spacing: 0.3em; }
+  .hero__kicker-sep { width: 36px; height: 1px; background: var(--gold); }
+  .hero .display { font-size: clamp(2.3rem, 5vw, 4.6rem); }
+  .hero__lead { margin-top: 26px; color: #ddd5c8; max-width: 66ch; }
+  .hero__lead strong { display: block; margin-bottom: 6px; color: var(--text); font-weight: 500; }
+  .hero__cta { margin-top: 34px; }
+  .hero__contact {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+    margin-top: 26px; font-size: 0.9rem; color: var(--text-3);
+  }
+  .hero__contact a { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-weight: 500; min-height: 44px; }
+  .hero__contact a:hover { color: var(--gold-light); }
+  .hero__contact :global(svg) { width: 16px; height: 16px; color: var(--gold); }
+  .hero :global(.video-toggle) { bottom: auto; top: calc(var(--header-h) + 20px); }
+
+  .hero__services { border-top: 1px solid var(--line); background: rgba(10, 10, 12, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .hero__services ul { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hero__services li + li { border-left: 1px solid var(--line); }
+  .hero__services a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 22px clamp(12px, 1.6vw, 24px);
+    color: var(--text); font-size: 0.9rem; font-weight: 500; line-height: 1.3;
+    transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+    min-height: 72px;
+  }
+  .hero__services li:first-child a { padding-left: 0; }
+  .hero__services a > :global(svg:first-child) { width: 26px; height: 26px; color: var(--gold); flex: none; }
+  .hero__services a span { flex: 1; }
+  .hero__services :global(.hero__services-arrow) { width: 16px; height: 16px; color: var(--gold); opacity: 0; transform: translateX(-6px); transition: opacity 0.35s, transform 0.35s var(--ease); flex: none; }
+  .hero__services a:hover { color: var(--gold-light); }
+  .hero__services a:hover :global(.hero__services-arrow) { opacity: 1; transform: none; }
+  @media (max-width: 1100px) {
+    .hero__services :global(.hero__services-arrow) { display: none; }
+  }
+  @media (max-width: 960px) {
+    .hero__services ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero__services li { border-left: 0 !important; border-top: 1px solid var(--line); }
+    .hero__services li:nth-child(-n + 2) { border-top: 0; }
+    .hero__services li:nth-child(even) { border-left: 1px solid var(--line) !important; }
+    .hero__services li:last-child { grid-column: 1 / -1; }
+    .hero__services li a, .hero__services li:first-child a { padding: 16px 14px; }
+    .hero__services li:nth-child(odd) a { padding-left: 0; }
+  }
+  @media (max-width: 560px) {
+    .hero__services a { font-size: 0.84rem; gap: 10px; min-height: 56px; }
+    .hero__services a > :global(svg:first-child) { width: 22px; height: 22px; }
+    .hero__kicker { font-size: 0.72rem; letter-spacing: 0.1em; margin-bottom: 18px; }
+  }
+
+  /* Intro ------------------------------------------------------------ */
+  .intro__image { aspect-ratio: 4 / 5; }
+  .intro__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 900px) { .intro__image { aspect-ratio: 4 / 3; margin-inline: 8px; } }
+
+  /* Services --------------------------------------------------------- */
+  .svc-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .svc-card__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2); }
+  .svc-card__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); filter: saturate(0.9); }
+  .svc-card:hover .svc-card__media :global(img) { transform: scale(1.04); }
+  .svc-card__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(25, 25, 30, 0.85) 0%, rgba(25, 25, 30, 0) 55%); }
+  .svc-card__icon {
+    position: absolute; left: clamp(22px, 2.6vw, 34px); bottom: -1px; z-index: 1;
+    width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--line-strong); border-bottom: 0; color: var(--gold);
+  }
+  .svc-card__icon :global(svg) { width: 26px; height: 26px; }
+  .svc-card__body { position: relative; padding: clamp(22px, 2.6vw, 34px); display: flex; flex-direction: column; flex: 1; }
+  .svc-card__body .card__num { top: 20px; right: 24px; }
+  .svc-card__foot {
+    margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3);
+  }
+  .svc-card .card__text { margin-bottom: 20px; }
+  .services__cta {
+    background: linear-gradient(160deg, rgba(210, 172, 108, 0.14), rgba(210, 172, 108, 0.02) 60%), var(--surface);
+    border-color: rgba(210, 172, 108, 0.35); display: flex; flex-direction: column;
+  }
+  .services__cta .eyebrow { margin-bottom: 14px; }
+  .services__cta .card__footer { margin-top: auto; padding-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+
+  /* Realisations / Instagram ---------------------------------------- */
+  .ig__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+  .ig__more { margin-top: clamp(48px, 6vw, 80px); }
+  .ig__more-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .ig__more-title { font-size: 1.1rem; font-weight: 500; color: var(--text); }
+  @media (max-width: 680px) {
+    .featured { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .ig__more-head .rail-controls { display: none; }
+  }
+  .sites { margin-top: clamp(48px, 6vw, 72px); padding-top: 28px; border-top: 1px solid var(--line); text-align: center; }
+  .sites__label { margin: 0 0 16px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+  .sites ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 0; }
+  .sites li { font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); padding: 0 20px; }
+  .sites li + li { border-left: 1px solid var(--line-strong); }
+  @media (max-width: 680px) {
+    .sites ul { flex-direction: column; align-items: center; gap: 10px; }
+    .sites li { padding: 0; font-size: 0.72rem; }
+    .sites li + li { border-left: 0; }
+  }
+
+  /* Why -------------------------------------------------------------- */
+  .why__media { position: sticky; top: calc(var(--header-h) + 32px); }
+  .why__media .frame { aspect-ratio: 3 / 4; }
+  .why__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 900px) {
+    .why__media { position: static; order: 2; }
+    .why__media .frame { aspect-ratio: 16 / 10; margin-inline: 8px; }
+  }
+  .why__list { gap: 40px 48px; }
+  .why__item { border-top: 1px solid var(--line); padding-top: 26px; }
+  .why__item :global(.why__icon) { width: 22px; height: 22px; color: var(--gold); margin-bottom: 16px; }
+  .why__item .h3 { margin-bottom: 12px; font-size: 1.15rem; }
+  .why__item p { font-size: 0.95rem; }
+
+  /* Process ---------------------------------------------------------- */
+  .process { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .process__step { position: relative; padding-top: 72px; }
+  .process__step::before { content: ''; position: absolute; top: 26px; left: 64px; right: -32px; height: 1px; background: linear-gradient(90deg, var(--gold), rgba(210, 172, 108, 0.1)); }
+  .process__step:last-child::before { display: none; }
+  .process__num {
+    position: absolute; top: 0; left: 0;
+    width: 52px; height: 52px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--gold); color: var(--gold-light);
+    font-family: var(--font-serif); font-style: italic; font-size: 1.25rem;
+  }
+  .process__step .h3 { margin-bottom: 12px; }
+  .process__step p { font-size: 0.95rem; }
+  @media (max-width: 1024px) {
+    .process { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
+    .process__step:nth-child(2)::before { display: none; }
+  }
+  @media (max-width: 600px) {
+    .process { grid-template-columns: minmax(0, 1fr); }
+    .process__step { padding: 0 0 0 76px; min-height: 52px; }
+    .process__step::before { display: block !important; top: 60px; bottom: -40px; left: 26px; right: auto; width: 1px; height: auto; background: linear-gradient(180deg, var(--gold), rgba(210, 172, 108, 0.1)); }
+    .process__step:last-child::before { display: none !important; }
+  }
+
+  /* Founder ---------------------------------------------------------- */
+  .founder { background: #000; overflow: hidden; }
+  .founder__photo { position: relative; }
+  .founder__photo :global(img) { width: 100%; max-width: 520px; margin-inline: auto; }
+  .founder__photo::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(0deg, #000, transparent); }
+  @media (max-width: 900px) { .founder__photo :global(img) { max-width: 360px; } }
+  .founder__quote { margin: 32px 0 0; padding: 0; }
+  .founder__lead { font-family: var(--font-serif); font-style: italic; font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.35; color: var(--text); margin-bottom: 20px; }
+  .founder__quote footer { margin-top: 26px; display: flex; flex-direction: column; gap: 2px; }
+  .founder__quote footer span { font-size: 0.85rem; color: var(--gold); letter-spacing: 0.06em; }
+</style>

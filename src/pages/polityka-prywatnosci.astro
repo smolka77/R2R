@@ -1,0 +1,219 @@
+---
+/*
+ * TODO before launch (owner + lawyer) – this text is a template for a company site with a contact form:
+ *  - registered business name and legal form, NIP and REGON of the administrator (section 1),
+ *  - the actual hosting and e-mail providers (and a form service, if company.formEndpoint gets set),
+ *  - confirm data-processing agreements and where the providers process data (section 4),
+ *  - effective date ("Obowiązuje od …") under section 8.
+ * Not rendered: the note lives only in the source file. See also README.md.
+ */
+import Base from '../layouts/Base.astro';
+import { company, social } from '../data/site';
+
+const address = `${company.street}, ${company.postalCode} ${company.city}`;
+const newTab = ' (otwiera się w nowej karcie)';
+---
+<Base
+  title="Polityka prywatności"
+  description="Polityka prywatności strony R2R – Biura Obsługi Inwestycji: kto przetwarza dane z formularza, w jakim celu, jakie masz prawa i jak działają pliki cookies."
+  solidHeader
+>
+  <section class="section legal" aria-labelledby="pp-title">
+    <div class="container container--narrow">
+      <nav class="breadcrumbs" aria-label="Okruszki">
+        <ol>
+          <li><a href="/">Strona główna</a></li>
+          <li><span aria-current="page">Polityka prywatności</span></li>
+        </ol>
+      </nav>
+      <p class="eyebrow">Informacje prawne</p>
+      <h1 class="display legal__title" id="pp-title">Polityka prywatności</h1>
+      <p class="lead legal__lead">
+        Szanujemy Twoją prywatność. Poniżej wyjaśniamy, jakie dane zbieramy przez tę stronę, po co
+        i jak długo je przechowujemy oraz jakie prawa Ci przysługują.
+      </p>
+
+      <div class="prose legal__body">
+        <h2 id="administrator">1. Administrator danych</h2>
+        <p>
+          Administratorem Twoich danych osobowych jest {company.owner}, właściciel
+          {' '}<strong>R2R – Biura Obsługi Inwestycji</strong>, {address} (dalej: „Administrator”, „my”).
+        </p>
+        <p>
+          W sprawach dotyczących danych osobowych możesz kontaktować się z nami e-mailowo:
+          {' '}<a href={`mailto:${company.email}`}>{company.email}</a>, telefonicznie:
+          {' '}<a href={company.phoneHref}>{company.phone}</a> lub pisemnie na adres biura.
+        </p>
+
+        <h2 id="zakres">2. Jakie dane przetwarzamy</h2>
+        <ul>
+          <li>
+            <strong>Dane z formularza kontaktowego</strong> – imię i nazwisko, adres e-mail, opcjonalnie numer
+            telefonu, informacje o inwestycji (rodzaj, interesująca Cię usługa) oraz treść wiadomości.
+          </li>
+          <li>
+            <strong>Dane z korespondencji</strong> – informacje, które przekazujesz nam e-mailem lub telefonicznie.
+          </li>
+          <li>
+            <strong>Dane techniczne</strong> – adres IP, data i godzina wizyty, typ przeglądarki i systemu, które
+            serwer hostingowy zapisuje automatycznie w logach.
+          </li>
+        </ul>
+        <p>
+          Jeżeli formularz otwiera Twój program pocztowy, wiadomość wysyłasz bezpośrednio ze swojej skrzynki –
+          trafia ona do nas jak zwykły e-mail. Podanie danych jest dobrowolne, ale bez imienia i nazwiska oraz
+          adresu e-mail nie będziemy mogli odpowiedzieć na zapytanie.
+        </p>
+
+        <h2 id="cele">3. Cele i podstawy prawne przetwarzania</h2>
+        <ul>
+          <li>
+            <strong>Odpowiedź na zapytanie, przygotowanie oferty lub wyceny</strong> – art. 6 ust. 1 lit. b RODO
+            (działania na Twoje żądanie przed zawarciem umowy), a gdy zapytanie nie dotyczy zawarcia umowy –
+            art. 6 ust. 1 lit. f RODO (nasz prawnie uzasadniony interes, czyli prowadzenie korespondencji).
+          </li>
+          <li>
+            <strong>Realizacja umowy</strong>, jeśli ją zawrzemy – art. 6 ust. 1 lit. b RODO, oraz wypełnienie
+            obowiązków prawnych, np. podatkowych i rachunkowych – art. 6 ust. 1 lit. c RODO.
+          </li>
+          <li>
+            <strong>Ustalenie, dochodzenie lub obrona roszczeń</strong> – art. 6 ust. 1 lit. f RODO.
+          </li>
+          <li>
+            <strong>Bezpieczeństwo i prawidłowe działanie strony</strong> (logi serwera) – art. 6 ust. 1 lit. f RODO.
+          </li>
+        </ul>
+        <p>Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany i nie profilujemy Twoich danych.</p>
+
+        <h2 id="odbiorcy">4. Komu przekazujemy dane</h2>
+        <p>Twoje dane mogą otrzymać wyłącznie podmioty, które pomagają nam prowadzić stronę i biuro:</p>
+        <ul>
+          <li>dostawca hostingu, na którego serwerach działa strona,</li>
+          <li>dostawca poczty elektronicznej, przez którego odbieramy i wysyłamy wiadomości,</li>
+          <li>dostawca usługi obsługi formularza – jeżeli formularz wysyła wiadomości przez zewnętrzny serwis,</li>
+          <li>podmioty świadczące nam usługi księgowe, prawne i informatyczne – w niezbędnym zakresie,</li>
+          <li>organy publiczne – gdy wymagają tego przepisy prawa.</li>
+        </ul>
+        <p>
+          Korzystamy z usług dostawcy hostingu i poczty e-mail – mają oni dostęp do danych tylko w zakresie
+          potrzebnym do świadczenia tych usług. Nie sprzedajemy danych ani nie udostępniamy ich w celach
+          marketingowych.
+        </p>
+        <p>
+          Jeżeli któryś z dostawców (np. Google przy mapie dojazdu lub odtwarzaczu YouTube) przetwarza dane poza
+          Europejskim Obszarem Gospodarczym, odbywa się to na podstawie mechanizmów przewidzianych w RODO, takich
+          jak decyzja Komisji Europejskiej stwierdzająca odpowiedni stopień ochrony lub standardowe klauzule umowne.
+        </p>
+
+        <h2 id="okres">5. Jak długo przechowujemy dane</h2>
+        <ul>
+          <li>
+            <strong>Zapytania i korespondencja</strong> – przez czas potrzebny do udzielenia odpowiedzi i prowadzenia
+            rozmów, a następnie do upływu okresu przedawnienia ewentualnych roszczeń.
+          </li>
+          <li>
+            <strong>Dane związane z umową</strong> – przez czas jej realizacji, a potem przez okres wymagany przepisami
+            (m.in. podatkowymi i rachunkowymi).
+          </li>
+          <li>
+            <strong>Logi serwera</strong> – przez okres ustalony przez dostawcę hostingu, nie dłużej, niż jest to
+            potrzebne do zapewnienia bezpieczeństwa strony.
+          </li>
+        </ul>
+
+        <h2 id="prawa">6. Twoje prawa</h2>
+        <p>W związku z przetwarzaniem danych masz prawo do:</p>
+        <ul>
+          <li>dostępu do swoich danych i otrzymania ich kopii,</li>
+          <li>sprostowania (poprawienia) danych,</li>
+          <li>usunięcia danych,</li>
+          <li>ograniczenia przetwarzania,</li>
+          <li>przenoszenia danych,</li>
+          <li>sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie (art. 6 ust. 1 lit. f RODO),</li>
+          <li>
+            wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa,
+            {' '}<a href="https://uodo.gov.pl" target="_blank" rel="noopener">uodo.gov.pl<span class="sr-only">{newTab}</span></a>), jeśli uznasz, że
+            przetwarzamy dane niezgodnie z prawem.
+          </li>
+        </ul>
+        <p>
+          Aby skorzystać z tych praw, napisz na <a href={`mailto:${company.email}`}>{company.email}</a>.
+        </p>
+
+        <h2 id="cookies">7. Pliki cookies</h2>
+        <p>
+          Strona nie korzysta z narzędzi analitycznych ani reklamowych i sama nie zapisuje na Twoim urządzeniu plików
+          cookies służących śledzeniu. Czcionki, filmy z realizacji oraz miniatury filmów z YouTube są serwowane
+          z naszego serwera – ich wyświetlanie nie łączy Cię z serwisami Google ani Instagram.
+        </p>
+        <p>
+          Ustawienia plików cookies możesz w każdej chwili zmienić w swojej przeglądarce, w tym zablokować je lub
+          usunąć.
+        </p>
+
+        <h3 id="uslugi-zewnetrzne">Usługi zewnętrzne</h3>
+        <ul>
+          <li>
+            <strong>Mapa Google</strong> – mapa dojazdu na stronie <a href="/kontakt/">Kontakt</a> wczytuje się dopiero
+            po kliknięciu przycisku „Pokaż mapę”. Dopiero wtedy przeglądarka łączy się z serwerami Google, które mogą
+            przetwarzać Twoje dane (np. adres IP) i zapisywać pliki cookies zgodnie z
+            {' '}<a href="https://policies.google.com/privacy?hl=pl" target="_blank" rel="noopener">polityką prywatności Google<span class="sr-only">{newTab}</span></a>.
+          </li>
+          <li>
+            <strong>YouTube</strong> – miniatury filmów na stronie <a href="/o-nas/">O nas</a> są zapisane na naszym
+            serwerze, więc do czasu kliknięcia przeglądarka nie wysyła żadnego zapytania do Google. Dopiero po
+            kliknięciu filmu wczytuje się odtwarzacz YouTube w trybie rozszerzonej prywatności
+            (youtube-nocookie.com) – od tego momentu zastosowanie ma polityka prywatności Google (operatora serwisu
+            YouTube).
+          </li>
+          <li>
+            <strong>Instagram i YouTube</strong> – linki do naszych profili w serwisach Instagram
+            ({social.instagram.handle}) i YouTube prowadzą do zewnętrznych serwisów. Po przejściu na nie obowiązują
+            zasady ich operatorów (Meta Platforms i Google).
+          </li>
+        </ul>
+
+        <h2 id="zmiany">8. Zmiany polityki prywatności</h2>
+        <p>
+          Polityka może być aktualizowana, np. w związku ze zmianą przepisów lub funkcji strony. Aktualna wersja jest
+          zawsze dostępna na tej stronie.
+        </p>
+      </div>
+
+      <aside class="legal__contact" aria-labelledby="pp-contact-title">
+        <h2 class="h3" id="pp-contact-title">Pytania o dane osobowe?</h2>
+        <p>
+          Napisz na <a href={`mailto:${company.email}`}>{company.email}</a> lub zadzwoń:
+          {' '}<a href={company.phoneHref}>{company.phone}</a>.
+        </p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal { padding-top: calc(var(--header-h) + clamp(48px, 6vw, 88px)); }
+  .legal__title { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+  .legal__lead { margin-top: 24px; }
+  .legal__body { margin-top: clamp(16px, 2vw, 24px); }
+  .legal__body h2 { scroll-margin-top: calc(var(--header-h) + 24px); }
+  .legal__body h3 { scroll-margin-top: calc(var(--header-h) + 24px); }
+  .legal__body a { overflow-wrap: anywhere; }
+  /* Dash markers, like .dash-list and article lists elsewhere on the site. */
+  .legal__body ul { list-style: none; padding-left: 0; }
+  .legal__body li { position: relative; padding-left: 28px; }
+  .legal__body li::before {
+    content: ''; position: absolute; left: 0; top: 0.92em;
+    width: 14px; height: 1px; background: var(--gold);
+  }
+  .legal__contact {
+    margin-top: clamp(48px, 6vw, 72px);
+    padding: clamp(24px, 3vw, 36px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--gold);
+  }
+  .legal__contact .h3 { margin-bottom: 10px; }
+  .legal__contact a { color: var(--gold-light); white-space: nowrap; }
+  .legal__contact a:hover { text-decoration: underline; text-underline-offset: 3px; }
+</style>

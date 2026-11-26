@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+import VideoBg from '../components/VideoBg.astro';
+import Icon from '../components/Icon.astro';
+import { company } from '../data/site';
+
+/*
+ * Outline icons in the style of Icon.astro (24×24, 1.25 stroke). "home" and an outline "play" are drawn
+ * here because the shared set has no house, its compass already means "Doradztwo" and its play icon is filled.
+ */
+const localIcons = {
+  home: '<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.4V20h12V9.4"/><path d="M10 20v-5.5h4V20"/>',
+  film: '<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.9v6.2l5-3.1z"/>',
+} as const;
+
+const links = [
+  { href: '/', label: 'Strona główna', text: 'Kim jesteśmy i jak pracujemy – w skrócie.', local: 'home' },
+  { href: '/oferta/', label: 'Oferta', text: 'Nadzór inwestorski i konserwatorski, inwestorstwo zastępcze, przeglądy, doradztwo.', icon: 'shield' },
+  { href: '/realizacje/', label: 'Realizacje', text: 'Zabytki, uczelnie, obiekty sportowe – zobacz filmy z budów.', local: 'film' },
+  { href: '/kontakt/', label: 'Kontakt', text: 'Formularz, telefon, e-mail i dojazd do biura.', icon: 'mail' },
+] as const;
+---
+<Base
+  title="Nie znaleziono strony"
+  description="Strona, której szukasz, nie istnieje lub zmieniła adres. Przejdź do oferty lub realizacji albo skontaktuj się z R2R – Biurem Obsługi Inwestycji."
+  noindex
+>
+  <section class="nf" aria-labelledby="nf-title">
+    <VideoBg name="bg-street" even toggle />
+    <div class="container container--wide nf__inner">
+      <p class="nf__code" aria-hidden="true">404</p>
+      <p class="eyebrow">Błąd 404</p>
+      <h1 class="display nf__title" id="nf-title">Ta strona <em>nie istnieje</em></h1>
+      <p class="lead nf__lead">
+        Adres mógł się zmienić po przebudowie serwisu albo zawiera literówkę. Wybierz, dokąd chcesz przejść –
+        albo po prostu zadzwoń.
+      </p>
+
+      <nav class="nf__nav" aria-label="Przydatne strony">
+        <ul class="nf__links" role="list">
+          {links.map((l) => (
+            <li>
+              <a class="nf__link" href={l.href}>
+                {'local' in l ? (
+                  <svg
+                    class="nf__icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.25"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                    set:html={localIcons[l.local]}
+                  />
+                ) : (
+                  <Icon name={l.icon} class="nf__icon" />
+                )}
+                <span class="nf__label">{l.label}</span>
+                <span class="nf__text">{l.text}</span>
+                <Icon name="arrow" class="nf__arrow" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <p class="nf__contact">
+        <span>Wolisz zapytać?</span>
+        <a href={company.phoneHref}><Icon name="phone" />{company.phone}</a>
+        <a href={`mailto:${company.email}`}><Icon name="mail" />{company.email}</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--header-h) + clamp(32px, 6vh, 72px)) 0 clamp(72px, 10vh, 112px);
+  }
+  .nf :global(.video-bg) { z-index: -1; }
+  .nf__inner { position: relative; }
+
+  .nf__code {
+    margin: 0 0 8px;
+    font-size: clamp(6rem, 20vw, 15rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(210, 172, 108, 0.7);
+    background: linear-gradient(135deg, rgba(241, 220, 174, 0.18), rgba(167, 122, 62, 0.04));
+    -webkit-background-clip: text;
+    background-clip: text;
+    user-select: none;
+  }
+  .nf__title { max-width: 14ch; }
+  .nf__lead { margin-top: 24px; color: #ddd5c8; }
+
+  .nf__nav { margin-top: clamp(36px, 5vw, 56px); }
+  .nf__links {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+    background: rgba(10, 10, 12, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .nf__links li + li { border-left: 1px solid var(--line); }
+  .nf__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'icon label' 'icon text';
+    gap: 4px 16px;
+    height: 100%;
+    min-height: 44px;
+    padding: 24px 48px 24px clamp(16px, 2vw, 28px);
+    color: var(--text);
+    transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+  }
+  .nf__link:hover { background: rgba(210, 172, 108, 0.08); }
+  .nf__link:hover .nf__label { color: var(--gold-light); }
+  .nf__link :global(.nf__icon) { grid-area: icon; width: 26px; height: 26px; color: var(--gold); margin-top: 2px; }
+  .nf__label { grid-area: label; font-size: 1rem; font-weight: 500; line-height: 1.4; transition: color 0.3s var(--ease); }
+  /* --text-2: the descriptions sit over a moving video, so they need more contrast than --text-3. */
+  .nf__text { grid-area: text; font-size: 0.84rem; line-height: 1.55; color: var(--text-2); }
+  .nf__link :global(.nf__arrow) {
+    position: absolute; top: 28px; right: 18px;
+    width: 16px; height: 16px; color: var(--gold);
+    transition: transform 0.35s var(--ease);
+  }
+  .nf__link:hover :global(.nf__arrow) { transform: translateX(4px); }
+
+  .nf__contact {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px;
+    margin-top: 28px; font-size: 0.95rem; color: var(--text-2);
+  }
+  .nf__contact a {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+    color: var(--text); font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .nf__contact a:hover { color: var(--gold-light); }
+  .nf__contact :global(svg) { width: 16px; height: 16px; color: var(--gold); flex: none; }
+
+  @media (max-width: 1024px) {
+    .nf__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nf__links li:nth-child(3) { border-left: 0; }
+    .nf__links li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    /* Keep the dark panel on phones: the street video is brightest in the middle of the screen. */
+    .nf__links { grid-template-columns: minmax(0, 1fr); background: rgba(10, 10, 12, 0.66); }
+    .nf__links li + li { border-left: 0; border-top: 1px solid var(--line); }
+    .nf__link { padding: 18px 44px 18px 16px; gap: 4px 14px; }
+    .nf__link :global(.nf__arrow) { top: 22px; right: 16px; }
+  }
+</style>

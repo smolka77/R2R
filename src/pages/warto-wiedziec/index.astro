@@ -1,0 +1,224 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ReelCard from '../../components/ReelCard.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { company, services, projects, social } from '../../data/site';
+
+const articles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const totalMinutes = articles.reduce((sum, a) => sum + a.data.readingMinutes, 0);
+
+/**
+ * One film per article topic (supervision, substitute investor, heritage) – deliberately different from
+ * the home page's featured reels, and only projects whose R2R role is stated in the sources.
+ */
+const reelSlugs = ['hala-kobierzyce', 'ue-wroclaw', 'woskowice-sklepienie', 'awf-witelona'];
+const reels = reelSlugs.filter((slug) => projects.some((p) => p.slug === slug));
+
+const plural = (n: number, one: string, few: string, many: string) => {
+  if (n === 1) return one;
+  const d = n % 10;
+  const dd = n % 100;
+  return d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? few : many;
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Warto wiedzieć – baza wiedzy R2R',
+  url: new URL('/warto-wiedziec/', Astro.site).toString(),
+  inLanguage: 'pl-PL',
+  publisher: { '@type': 'Organization', name: company.name },
+  hasPart: articles.map((a) => ({
+    '@type': 'Article',
+    headline: a.data.title,
+    description: a.data.description,
+    url: new URL(`/warto-wiedziec/${a.id}/`, Astro.site).toString(),
+  })),
+};
+---
+<Base
+  title="Warto wiedzieć – poradniki o nadzorze inwestorskim"
+  description="Baza wiedzy R2R: obowiązki inspektora nadzoru, inspektor a Prawo budowlane, inwestor zastępczy i nadzór konserwatorski – z odwołaniem do przepisów."
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <PageHero
+    eyebrow="Warto wiedzieć"
+    title="Przepisy budowlane – <em>po ludzku</em>"
+    lead="Kto na budowie za co odpowiada? Wyjaśniamy obowiązki inspektora nadzoru i inwestora zastępczego oraz zasady nadzoru nad pracami przy zabytkach – z odwołaniem do przepisów."
+    video="bg-street"
+    crumbs={[{ label: 'Warto wiedzieć' }]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold" href="#artykuly">Przejdź do artykułów <Icon name="arrow" /></a>
+      <p class="hero-meta">
+        <Icon name="document" />
+        {articles.length} {plural(articles.length, 'artykuł', 'artykuły', 'artykułów')} · łącznie ok. {totalMinutes} min lektury
+      </p>
+    </div>
+  </PageHero>
+
+  <!-- ARTICLES ---------------------------------------------------------->
+  <section class="section" id="artykuly" aria-labelledby="articles-title">
+    <div class="container container--wide">
+      <div class="section-head reveal">
+        <p class="eyebrow">Baza wiedzy</p>
+        <h2 class="h2" id="articles-title">Poradniki dla <em>inwestorów</em></h2>
+        <p class="lead">
+          Czego możesz wymagać od nadzoru, jakie obowiązki nakłada prawo i o czym pamiętać przed pracami
+          przy zabytku – w kilka minut lektury.
+        </p>
+      </div>
+
+      <div class="kb-grid">
+        {articles.map((a, i) => (
+          <div class:list={['reveal', `reveal-delay-${i % 3}`, { 'kb-grid__item--wide': i === 0 }]}>
+            <ArticleCard entry={a} index={i} feature={i === 0} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FROM KNOWLEDGE TO PRACTICE ---------------------------------------->
+  <section class="section section--alt section--bordered" aria-labelledby="practice-title">
+    <div class="container container--wide">
+      <div class="split split--5-7 split--top practice">
+        <div class="reveal">
+          <p class="eyebrow">Od wiedzy do działania</p>
+          <h2 class="h2" id="practice-title">Przepisy znamy. Na budowie <em>pilnujemy</em> ich za Ciebie.</h2>
+          <p class="lead mt-2">
+            Obowiązki opisane w artykułach to nasza codzienna praca od {company.yearsLabel}. Pełnimy funkcję
+            inspektora nadzoru i inwestora zastępczego, prowadzimy też nadzór konserwatorski przy zabytkach –
+            z biura w Kobierzycach pod Wrocławiem.
+          </p>
+          <div class="btn-row mt-3">
+            <a class="btn btn--gold" href="/oferta/">Poznaj ofertę <Icon name="arrow" /></a>
+            <a class="btn btn--ghost" href="/kontakt/#formularz">Zapytaj o wycenę</a>
+          </div>
+        </div>
+
+        <ul class="svc-list reveal reveal-delay-1" aria-label="Nasze usługi">
+          {services.map((s) => (
+            <li>
+              <a href={`/oferta/#${s.id}`}>
+                <Icon name={s.icon} class="svc-list__icon" />
+                <span class="svc-list__text">
+                  <span class="svc-list__title">{s.title}</span>
+                  <span class="svc-list__short">{s.short}</span>
+                </span>
+                <Icon name="arrow" class="svc-list__arrow" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTAGRAM REELS ---------------------------------------------------->
+  {reels.length > 0 && (
+    <section class="section" aria-labelledby="reels-title">
+      <div class="container container--wide">
+        <div class="section-head section-head--row">
+          <div class="reveal">
+            <p class="eyebrow">Z placu budowy · <span class="handle">{social.instagram.handle}</span></p>
+            <h2 class="h2" id="reels-title">Teoria, którą widać <em>w praktyce</em></h2>
+            <p class="lead mt-2">
+              Nadzór inwestorski, inwestorstwo zastępcze i prace przy zabytkach – na filmach z budów,
+              przy których pracowaliśmy. Kliknij film, aby zobaczyć opis realizacji.
+            </p>
+          </div>
+          <div class="reels-actions reveal">
+            <a class="link-arrow" href="/realizacje/">Wszystkie realizacje <Icon name="arrow" /></a>
+            <a class="btn btn--gold btn--sm" href={social.instagram.url} target="_blank" rel="noopener">
+              <Icon name="instagram" /> Obserwuj <span class="handle">{social.instagram.handle}</span><span class="sr-only"> (otwiera się w nowej karcie)</span>
+            </a>
+          </div>
+        </div>
+        <div class="grid grid--4 reels">
+          {reels.map((slug, i) => (
+            <div class:list={['reveal', `reveal-delay-${i % 4}`]}><ReelCard slug={slug} /></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand
+    eyebrow="Porozmawiajmy"
+    title="Masz pytanie o <em>swoją</em> inwestycję?"
+    text="Poradnik wyjaśni zasady, ale każda budowa ma własne ryzyka. Opisz nam swoją inwestycję – podpowiemy, od czego zacząć i jakiego wsparcia potrzebujesz."
+    secondaryHref="/realizacje/"
+    secondaryLabel="Zobacz realizacje"
+  />
+</Base>
+
+<style>
+  /* Hero ------------------------------------------------------------- */
+  .hero-meta {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin: 0; font-size: 0.86rem; color: var(--text-2);
+  }
+  .hero-meta :global(svg) { width: 18px; height: 18px; color: var(--gold); flex: none; }
+
+  /* Article cards (ArticleCard) --------------------------------------
+     Wide screens: feature card + 3 columns. Tablets: a list of horizontal cards.
+     Phones: stacked. The reading time sits on its own line under the tag, so long
+     service tags never push titles out of line or get truncated. */
+  .kb-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(20px, 2.5vw, 32px);
+  }
+  .kb-grid :global(.kb-card__meta) { flex-wrap: wrap; row-gap: 8px; }
+  .kb-grid :global(.kb-card__time) { flex-basis: 100%; margin-left: 0; }
+  @media (min-width: 1200px) {
+    .kb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kb-grid__item--wide { grid-column: 1 / -1; }
+  }
+  @media (min-width: 701px) and (max-width: 1199px) {
+    .kb-grid :global(.kb-card:not(.kb-card--feature)) { flex-direction: row; }
+    .kb-grid :global(.kb-card:not(.kb-card--feature) .kb-card__media) { flex: 0 0 40%; aspect-ratio: auto; min-height: 240px; }
+  }
+
+  /* Practice block --------------------------------------------------- */
+  .svc-list { list-style: none; border-top: 1px solid var(--line); }
+  .svc-list li { border-bottom: 1px solid var(--line); }
+  .svc-list a {
+    display: flex; align-items: center; gap: clamp(16px, 2vw, 28px);
+    padding: 24px 4px;
+    min-height: 64px;
+    transition: background-color 0.35s var(--ease), padding 0.35s var(--ease);
+  }
+  .svc-list a:hover { background: rgba(210, 172, 108, 0.05); padding-left: 14px; }
+  .svc-list :global(.svc-list__icon) { width: 34px; height: 34px; color: var(--gold); flex: none; }
+  .svc-list__text { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .svc-list__title { font-size: 1.08rem; font-weight: 500; color: var(--text); transition: color 0.3s var(--ease); }
+  .svc-list__short { font-size: 0.9rem; line-height: 1.6; color: var(--text-3); }
+  .svc-list a:hover .svc-list__title { color: var(--gold-light); }
+  .svc-list :global(.svc-list__arrow) {
+    width: 18px; height: 18px; color: var(--gold); flex: none;
+    transition: transform 0.35s var(--ease);
+  }
+  .svc-list a:hover :global(.svc-list__arrow) { transform: translateX(4px); }
+  @media (max-width: 560px) {
+    .svc-list a { padding: 20px 0; align-items: flex-start; }
+    .svc-list a:hover { padding-left: 0; }
+    .svc-list :global(.svc-list__icon) { width: 26px; height: 26px; margin-top: 2px; }
+    .svc-list :global(.svc-list__arrow) { display: none; }
+  }
+
+  /* Reels ------------------------------------------------------------ */
+  .reels-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+  .reels-actions .link-arrow { display: inline-block; padding-block: 12px; } /* ≥ 44px touch target */
+  @media (max-width: 680px) {
+    .reels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+</style>

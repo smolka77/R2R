@@ -1,0 +1,81 @@
+---
+/**
+ * Knowledge-base article card (cover, category, reading time, title, excerpt).
+ * Used on the home page, /warto-wiedziec/ and in "Czytaj także" under articles.
+ *   <ArticleCard entry={article} index={0} feature />
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  index?: number;
+  feature?: boolean;
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+const { entry, index, feature = false, headingLevel = 'h3', class: className } = Astro.props;
+const H = headingLevel;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<article class:list={['card card--link kb-card', { 'kb-card--feature': feature }, className]}>
+  <div class="kb-card__media">
+    <Image
+      src={entry.data.cover}
+      alt={entry.data.coverAlt}
+      widths={feature ? [640, 960, 1280] : [480, 720, 960]}
+      sizes={feature
+        ? '(max-width: 620px) 100vw, (max-width: 1024px) 40vw, 56vw'
+        : '(max-width: 620px) 100vw, (max-width: 1024px) 45vw, 30vw'}
+    />
+  </div>
+  <div class="kb-card__body">
+    <div class="kb-card__meta">
+      {index !== undefined && <span class="kb-card__num" aria-hidden="true">{pad(index + 1)}</span>}
+      <span class="tag tag--solid">{entry.data.category}</span>
+      <span class="kb-card__time"><Icon name="clock" /> {entry.data.readingMinutes} min</span>
+    </div>
+    <H class="kb-card__title">
+      <a href={`/warto-wiedziec/${entry.id}/`} class="stretched-link">{entry.data.title}</a>
+    </H>
+    <p class="kb-card__excerpt">{entry.data.excerpt}</p>
+    <span class="link-arrow kb-card__more" aria-hidden="true">Czytaj artykuł <Icon name="arrow" /></span>
+  </div>
+</article>
+
+<style>
+  .kb-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 100%; }
+  .kb-card:focus-within { border-color: rgba(210, 172, 108, 0.6); }
+  .kb-card__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--surface-2); }
+  .kb-card__media :global(img) {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: transform 1.2s var(--ease);
+  }
+  .kb-card:hover .kb-card__media :global(img) { transform: scale(1.04); }
+  .kb-card__body { display: flex; flex-direction: column; gap: 14px; padding: clamp(22px, 2.4vw, 30px); flex: 1; }
+  .kb-card__meta { display: flex; align-items: center; gap: 10px 14px; min-height: 30px; }
+  .kb-card__meta .tag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-width: 0; }
+  .kb-card__num { font-family: var(--font-serif); font-style: italic; font-size: 1.25rem; line-height: 1; color: var(--gold); }
+  .kb-card__time { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-3); white-space: nowrap; margin-left: auto; }
+  .kb-card__time :global(svg) { width: 16px; height: 16px; color: var(--gold); }
+  .kb-card__title { font-size: 1.2rem; font-weight: 500; line-height: 1.35; color: var(--text); transition: color 0.3s var(--ease); }
+  .kb-card:hover .kb-card__title { color: var(--gold-light); }
+  .kb-card__excerpt { margin: 0; font-size: 0.95rem; line-height: 1.7; color: var(--text-2); }
+  .kb-card__more { margin-top: auto; padding-top: 8px; }
+
+  .kb-card--feature { grid-column: 1 / -1; flex-direction: row; }
+  .kb-card--feature .kb-card__media { flex: 0 0 56%; aspect-ratio: auto; min-height: 420px; }
+  .kb-card--feature .kb-card__body { justify-content: center; padding: clamp(32px, 4vw, 64px); gap: 20px; }
+  .kb-card--feature .kb-card__title { font-size: clamp(1.5rem, 2.3vw, 2.1rem); font-weight: 400; line-height: 1.2; }
+  .kb-card--feature .kb-card__excerpt { font-size: 1.02rem; }
+  .kb-card--feature .kb-card__more { margin-top: 8px; }
+  @media (max-width: 1024px) {
+    .kb-card--feature .kb-card__media { flex: 0 0 44%; min-height: 320px; }
+  }
+  @media (max-width: 700px) {
+    .kb-card--feature { flex-direction: column; }
+    .kb-card--feature .kb-card__media { flex: none; aspect-ratio: 16 / 10; min-height: 0; }
+    .kb-card--feature .kb-card__title { font-size: 1.35rem; }
+  }
+</style>

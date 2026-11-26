@@ -1,0 +1,13 @@
+# Netlify / Cloudflare Pages: permanent redirects from the old WordPress URLs
+/ofirmie/*   /o-nas/   301
+/ofirmie     /o-nas/   301
+/galeria/*   /realizacje/   301
+/galeria     /realizacje/   301
+/budownictwo-uslugowe-i-uzytecznosci-publicznej/*   /realizacje/#uslugowe   301
+/budownictwo-mieszkaniowe/*   /realizacje/#mieszkaniowe   301
+/obiekty-zabytkowe/*   /realizacje/#zabytkowe   301
+/obiekty-sportowo-rekreacyjne/*   /realizacje/#sportowe   301
+/inspektor-nadzoru/*   /warto-wiedziec/inspektor-nadzoru/   301
+/inspektor-nadzoru-a-prawo-budowlane/*   /warto-wiedziec/inspektor-nadzoru-a-prawo-budowlane/   301
+/inwestor-zastepczy/*   /warto-wiedziec/inwestor-zastepczy/   301
+/nadzor-konserwatorski/*   /warto-wiedziec/nadzor-konserwatorski/   301

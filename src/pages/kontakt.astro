@@ -1,0 +1,681 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ReelCard from '../components/ReelCard.astro';
+import Icon from '../components/Icon.astro';
+import { company, services, social } from '../data/site';
+
+import founderImg from '../assets/instagram/rafal-andrzejczak.jpg';
+
+/** Empty endpoint → the form opens the visitor's e-mail app (see src/scripts/contact-form.ts). */
+const formEndpoint: string = company.formEndpoint;
+const formAction = formEndpoint || `mailto:${company.email}`;
+
+const investmentTypes = [
+  'Dom jednorodzinny',
+  'Budynek wielorodzinny',
+  'Obiekt usługowy / komercyjny',
+  'Obiekt użyteczności publicznej',
+  'Obiekt zabytkowy',
+  'Infrastruktura / drogi',
+  'Inny',
+];
+const unsureOption = 'Nie wiem – pomóżcie dobrać zakres';
+
+const prepare = [
+  { icon: 'pin', title: 'Rodzaj i lokalizacja inwestycji', text: 'Co powstaje lub jest remontowane i gdzie – dom, budynek usługowy, obiekt zabytkowy, droga.' },
+  { icon: 'document', title: 'Etap', text: 'Koncepcja, projekt, pozwolenie na budowę czy trwająca już budowa.' },
+  { icon: 'shield', title: 'Zakres wsparcia', text: 'Nadzór inwestorski, inwestorstwo zastępcze, nadzór konserwatorski – albo pytanie, czego potrzebujesz.' },
+  { icon: 'clock', title: 'Planowany termin', text: 'Kiedy mają ruszyć prace i ile mniej więcej mają potrwać.' },
+] as const;
+
+/* Different reels than the "Trzy obiekty" trio on /o-nas/ and the featured four on the home page. */
+const igReels = ['hala-kobierzyce', 'awf-witelona', 'woskowice-sklepienie'];
+const newTab = ' (otwiera się w nowej karcie)';
+/** Non-breaking spaces: on narrow screens the button may wrap after "Zadzwoń:", never inside the number. */
+const phoneNoBreak = company.phone.replace(/ /g, ' ');
+---
+<Base
+  title="Kontakt – nadzór inwestorski i inwestorstwo zastępcze"
+  description={`Kontakt z R2R – Biurem Obsługi Inwestycji: tel. ${company.phone}, ${company.email}, ${company.street}, ${company.city}. Zapytaj o nadzór i wycenę.`}
+>
+  <PageHero
+    eyebrow="Kontakt"
+    title="Porozmawiajmy o <em>Twojej</em> inwestycji"
+    lead="Koncepcja, projekt czy trwająca budowa – na każdym etapie ustalimy z Tobą, jakiego wsparcia potrzebuje inwestycja, i przygotujemy wycenę."
+    video="bg-estate"
+    crumbs={[{ label: 'Kontakt' }]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold" href="#formularz">Zapytaj o wycenę <Icon name="arrow" /></a>
+      <a class="btn btn--ghost" href={company.phoneHref}><Icon name="phone" /> {company.phone}</a>
+    </div>
+  </PageHero>
+
+  <!-- CONTACT DETAILS + FORM ----------------------------------------------->
+  <section class="section contact-wrap" aria-labelledby="contact-title">
+    <div class="container container--wide">
+      <div class="section-head reveal">
+        <p class="eyebrow">Kontakt bezpośredni</p>
+        <h2 class="h2" id="contact-title">Krótka droga do <em>konkretów</em></h2>
+      </div>
+
+      <div class="contact">
+        <div class="contact__side">
+          <ul class="contact-cards" role="list">
+            <li class="card contact-card reveal">
+              <span class="contact-card__icon"><Icon name="phone" /></span>
+              <div>
+                <h3 class="contact-card__label">Telefon</h3>
+                <a class="contact-card__value stretched-link" href={company.phoneHref}>{company.phone}</a>
+                <p class="contact-card__hint">Szybkie pytania i umawianie spotkań.</p>
+              </div>
+            </li>
+            <li class="card contact-card reveal reveal-delay-1">
+              <span class="contact-card__icon"><Icon name="mail" /></span>
+              <div>
+                <h3 class="contact-card__label">E-mail</h3>
+                <a class="contact-card__value stretched-link" href={`mailto:${company.email}`}>{company.email}</a>
+                <p class="contact-card__hint">Możesz od razu dołączyć projekt lub opis inwestycji.</p>
+              </div>
+            </li>
+            <li class="card contact-card reveal">
+              <span class="contact-card__icon"><Icon name="pin" /></span>
+              <div>
+                <h3 class="contact-card__label">Biuro</h3>
+                <address class="contact-card__address">
+                  {company.street}<br />{company.postalCode} {company.city}
+                </address>
+                <a class="link-arrow contact-card__link" href={company.mapsUrl} target="_blank" rel="noopener">
+                  Wyznacz trasę <Icon name="arrow" /><span class="sr-only"> (Google Maps, otwiera się w nowej karcie)</span>
+                </a>
+              </div>
+            </li>
+            <li class="card contact-card reveal reveal-delay-1">
+              <span class="contact-card__icon"><Icon name="instagram" /></span>
+              <div>
+                <h3 class="contact-card__label">Instagram i YouTube</h3>
+                <ul class="contact-card__social" role="list">
+                  <li>
+                    <a href={social.instagram.url} target="_blank" rel="noopener">
+                      <Icon name="instagram" />{social.instagram.handle}<span class="sr-only"> – Instagram{newTab}</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href={social.youtube.url} target="_blank" rel="noopener">
+                      <Icon name="youtube" />{social.youtube.handle}<span class="sr-only">{newTab}</span>
+                    </a>
+                  </li>
+                </ul>
+                <p class="contact-card__hint">Filmy z nadzorowanych budów i renowacji.</p>
+              </div>
+            </li>
+          </ul>
+
+          <div class="contact__block reveal">
+            <h3 class="h3 contact__block-title">Co warto przygotować przed rozmową</h3>
+            <p class="contact__block-lead">Im więcej wiemy na starcie, tym trafniej dobierzemy zakres nadzoru i wycenę.</p>
+            <ol class="prep">
+              {prepare.map((item) => (
+                <li>
+                  <span class="prep__icon"><Icon name={item.icon} /></span>
+                  <span>
+                    <strong>{item.title}</strong>
+                    <span class="prep__text">{item.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p class="contact__block-note">
+              Nie masz jeszcze wszystkich odpowiedzi? Nic nie szkodzi – uporządkujemy je razem podczas pierwszej rozmowy.
+            </p>
+          </div>
+        </div>
+
+        <div class="contact__form form-panel" id="formularz">
+          <div class="form-panel__head">
+            <p class="eyebrow">Formularz zapytania</p>
+            <h3 class="h2 form-panel__title" id="form-title">Opisz swoją <em>inwestycję</em></h3>
+            <p class="form-panel__intro">
+              Kilka zdań wystarczy. Pola oznaczone <span class="req" aria-hidden="true">*</span><span class="sr-only">gwiazdką</span> są wymagane.
+            </p>
+          </div>
+
+          <form
+            class="form"
+            action={formAction}
+            method="post"
+            enctype={formEndpoint ? undefined : 'text/plain'}
+            data-contact-form
+            data-endpoint={formEndpoint}
+            data-email={company.email}
+            aria-labelledby="form-title"
+          >
+            <fieldset>
+              <legend>Dane kontaktowe</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="f-imie">Imię i nazwisko <span class="req" aria-hidden="true">*</span></label>
+                  <input id="f-imie" name="imie" type="text" autocomplete="name" required maxlength="120" aria-describedby="f-imie-err" data-validate />
+                  <p class="field__error" id="f-imie-err" data-error-for="imie" hidden></p>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="f-email">E-mail <span class="req" aria-hidden="true">*</span></label>
+                    <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required maxlength="160" aria-describedby="f-email-err" data-validate />
+                    <p class="field__error" id="f-email-err" data-error-for="email" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="f-telefon">Telefon</label>
+                    <input id="f-telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" aria-describedby="f-telefon-hint f-telefon-err" data-validate />
+                    <p class="field__hint" id="f-telefon-hint">Opcjonalnie – jeśli wolisz, żebyśmy oddzwonili.</p>
+                    <p class="field__error" id="f-telefon-err" data-error-for="telefon" hidden></p>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Inwestycja</legend>
+              <div class="form-grid">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="f-rodzaj">Rodzaj inwestycji</label>
+                    <select id="f-rodzaj" name="rodzaj">
+                      <option value="">Wybierz…</option>
+                      {investmentTypes.map((t) => <option value={t}>{t}</option>)}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="f-usluga">Usługa</label>
+                    <select id="f-usluga" name="usluga">
+                      <option value="">Wybierz…</option>
+                      {services.map((s) => <option value={s.title} data-id={s.id}>{s.title}</option>)}
+                      <option value={unsureOption} data-id="nie-wiem">{unsureOption}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-wiadomosc">Wiadomość <span class="req" aria-hidden="true">*</span></label>
+                  <textarea
+                    id="f-wiadomosc"
+                    name="wiadomosc"
+                    rows="6"
+                    required
+                    minlength="10"
+                    maxlength="4000"
+                    placeholder="Rodzaj i lokalizacja inwestycji, etap (projekt, pozwolenie, budowa), planowany termin – wszystko, co pomoże nam przygotować odpowiedź."
+                    aria-describedby="f-wiadomosc-err"
+                    data-validate
+                  ></textarea>
+                  <p class="field__error" id="f-wiadomosc-err" data-error-for="wiadomosc" hidden></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Honeypot: hidden from people, tempting for bots -->
+            <div class="form-hp" aria-hidden="true">
+              <label for="f-gotcha">Zostaw to pole puste</label>
+              <input id="f-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" data-honeypot />
+            </div>
+
+            <div class="consent">
+              <div class="field field--check">
+                <input id="f-zgoda" name="zgoda" type="checkbox" value="tak" required aria-describedby="f-zgoda-err" data-validate />
+                <label for="f-zgoda">
+                  Akceptuję przetwarzanie podanych danych w celu odpowiedzi na zapytanie, zgodnie
+                  z <a href="/polityka-prywatnosci/">polityką prywatności</a>. <span class="req" aria-hidden="true">*</span>
+                </label>
+              </div>
+              <p class="field__error" id="f-zgoda-err" data-error-for="zgoda" hidden></p>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn--gold" type="submit"><span data-submit-label>Wyślij zapytanie</span> <Icon name="arrow" /></button>
+              <p>Wolisz porozmawiać? <a href={company.phoneHref}>{company.phone}</a></p>
+            </div>
+
+            <div class="form-feedback">
+              <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+              <div class="form-fallback" data-form-fallback hidden>
+                <p data-form-fallback-text>Program pocztowy się nie otworzył? Napisz bezpośrednio na adres:</p>
+                <div class="form-fallback__row">
+                  <a class="form-fallback__mail" href={`mailto:${company.email}`}>{company.email}</a>
+                  <span class="form-fallback__actions">
+                    <button class="btn btn--ghost btn--sm" type="button" data-copy-email>Kopiuj adres</button>
+                    <button class="btn btn--ghost btn--sm" type="button" data-copy-message hidden>Kopiuj treść</button>
+                  </span>
+                </div>
+                <p class="form-fallback__phone">lub zadzwoń: <a href={company.phoneHref}>{company.phone}</a></p>
+                <p class="sr-only" aria-live="polite" data-copy-status></p>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="founder-strip reveal">
+          <div class="founder-strip__photo">
+            <Image
+              src={founderImg}
+              alt="Rafał Andrzejczak – inżynier i właściciel R2R"
+              widths={[320, 480]}
+              sizes="(max-width: 560px) 140px, 220px"
+            />
+          </div>
+          <div class="founder-strip__body">
+            <p class="eyebrow">Z kim rozmawiasz</p>
+            <h3 class="h3 founder-strip__name">{company.owner}</h3>
+            <p class="founder-strip__role">{company.ownerRole}</p>
+            <p class="founder-strip__text">
+              Łączy wiedzę techniczną z praktyką rynkową i od lat wspiera inwestorów w realizacji ich celów.
+              To z nim omówisz zakres wsparcia, terminy i wycenę.
+            </p>
+          </div>
+          <a class="link-arrow founder-strip__more" href="/o-nas/">Poznaj R2R bliżej <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP ------------------------------------------------------------------->
+  <section class="section section--alt section--bordered" aria-labelledby="map-title">
+    <div class="container container--wide">
+      <div class="split split--5-7 location">
+        <div class="reveal">
+          <p class="eyebrow">Dojazd</p>
+          <h2 class="h2" id="map-title">Biuro w <em>Kobierzycach</em></h2>
+          <p class="lead mt-2">
+            Biuro mieści się w Kobierzycach pod Wrocławiem. Realizacje prowadzimy we Wrocławiu, na Dolnym Śląsku
+            i w regionie.
+          </p>
+          <address class="location__address">
+            <strong>{company.name}</strong>
+            <span>{company.street}</span>
+            <span>{company.postalCode} {company.city}</span>
+          </address>
+          <p class="muted">Spotkanie w biurze najlepiej umówić wcześniej – telefonicznie lub e-mailem.</p>
+          <div class="btn-row mt-3">
+            <a class="btn btn--gold" href={company.mapsUrl} target="_blank" rel="noopener">
+              Wyznacz trasę <Icon name="external" /><span class="sr-only"> w Google Maps{newTab}</span>
+            </a>
+            <a class="btn btn--ghost" href={company.phoneHref}><Icon name="phone" /> Zadzwoń: {phoneNoBreak}</a>
+          </div>
+        </div>
+
+        <div class="map reveal reveal-delay-1" data-map-facade data-map-src={company.mapsEmbed}>
+          <div class="map__stage" data-map-stage>
+            <div class="map__placeholder">
+              <span class="map__pin"><Icon name="pin" /></span>
+              <p class="map__address">
+                <strong>{company.street}</strong><br />{company.postalCode} {company.city}
+              </p>
+              <button class="btn btn--ghost btn--sm" type="button" data-map-load>Pokaż mapę</button>
+              <p class="map__note">
+                Mapa Google wczyta się dopiero po kliknięciu – wtedy Google może przetwarzać Twoje dane
+                (np. adres IP) i zapisać pliki cookies. <a href="/polityka-prywatnosci/#uslugi-zewnetrzne">Szczegóły</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTAGRAM STRIP ------------------------------------------------------->
+  <section class="section section--bordered ig-strip" aria-labelledby="ig-title">
+    <div class="container container--wide">
+      <div class="ig-strip__grid">
+        <div class="ig-strip__intro reveal">
+          <p class="eyebrow">Instagram · <span class="handle">{social.instagram.handle}</span></p>
+          <h2 class="h2" id="ig-title">Zobacz nas <em>przy pracy</em></h2>
+          <p class="lead mt-2">
+            Krótkie filmy z budów i renowacji, które nadzorujemy, publikujemy na bieżąco na Instagramie.
+            Kliknij kartę, aby przeczytać opis realizacji.
+          </p>
+          <div class="btn-row mt-3">
+            <a class="btn btn--gold" href={social.instagram.url} target="_blank" rel="noopener">
+              <Icon name="instagram" /> Obserwuj <span class="handle">{social.instagram.handle}</span><span class="sr-only">{newTab}</span>
+            </a>
+            <a class="link-arrow ig-strip__more" href="/realizacje/">Wszystkie realizacje <Icon name="arrow" /></a>
+          </div>
+        </div>
+        <div class="ig-strip__reels">
+          {igReels.map((slug, i) => (
+            <div class:list={['reveal', `reveal-delay-${i + 1}`]}><ReelCard slug={slug} /></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/contact-form.ts';
+
+  // Privacy-friendly map facade: Google Maps loads only after an explicit click.
+  document.querySelectorAll<HTMLElement>('[data-map-facade]').forEach((wrap) => {
+    const btn = wrap.querySelector<HTMLButtonElement>('[data-map-load]');
+    const stage = wrap.querySelector<HTMLElement>('[data-map-stage]');
+    const src = wrap.dataset.mapSrc;
+    if (!btn || !stage || !src) return;
+    btn.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = src;
+      iframe.title = 'Mapa dojazdu – R2R';
+      iframe.setAttribute('loading', 'lazy');
+      iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+      iframe.setAttribute('allowfullscreen', '');
+      stage.replaceChildren(iframe);
+      wrap.classList.add('is-loaded');
+      iframe.focus();
+    });
+  });
+</script>
+
+<style>
+  /* Shorter hero: on the contact page the details matter more than the film. */
+  :global(.page-hero) { min-height: clamp(460px, 64vh, 660px); }
+
+  /* Layout ------------------------------------------------------------------ */
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(48px, 6vw, 96px);
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .contact { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Contact cards ----------------------------------------------------------- */
+  .contact-cards { list-style: none; display: grid; gap: 14px; }
+  @media (min-width: 681px) and (max-width: 1024px) {
+    .contact-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .contact-card {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    padding: 22px 24px;
+  }
+  .contact-card__icon {
+    width: 52px; height: 52px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(210, 172, 108, 0.4);
+    color: var(--gold);
+    background: rgba(210, 172, 108, 0.06);
+  }
+  .contact-card__icon :global(svg) { width: 20px; height: 20px; }
+  .contact-card__label {
+    margin: 2px 0 6px;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--text-3); line-height: 1.4;
+  }
+  .contact-card__value {
+    display: inline-block;
+    font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    transition: color 0.3s var(--ease);
+  }
+  .contact-card:hover .contact-card__value, .contact-card__value:focus-visible { color: var(--gold-light); }
+  .contact-card__hint { margin-top: 6px; font-size: 0.86rem; line-height: 1.55; color: var(--text-3); }
+  .contact-card__address { font-style: normal; color: var(--text); font-size: 1.05rem; line-height: 1.55; }
+  /* Inline link (arrow stays after the last word) with a 44px tall hit area. */
+  .contact-card__link { display: inline-block; padding-block: 12px; margin-bottom: -10px; }
+  .contact-card__social { list-style: none; display: flex; flex-wrap: wrap; gap: 0 22px; }
+  .contact-card__social a {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+    color: var(--text); font-size: 0.98rem; transition: color 0.3s var(--ease);
+  }
+  .contact-card__social a:hover { color: var(--gold-light); }
+  .contact-card__social :global(svg) { width: 18px; height: 18px; color: var(--gold); }
+  .contact-card__social + .contact-card__hint { margin-top: 2px; }
+  @media (max-width: 420px) {
+    .contact-card { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 20px 18px; }
+    .contact-card__icon { width: 44px; height: 44px; }
+  }
+
+  /* Side blocks ------------------------------------------------------------ */
+  .contact__block {
+    margin-top: clamp(48px, 5vw, 64px);
+    padding-top: clamp(36px, 4vw, 52px);
+    border-top: 1px solid var(--line);
+  }
+  .contact__block-title { margin-bottom: 22px; }
+  .contact__block-lead { margin: -8px 0 0; font-size: 0.95rem; }
+  .contact__block-note { margin-top: 20px; font-size: 0.9rem; color: var(--text-3); }
+
+  .prep {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 24px;
+    margin-top: 26px;
+  }
+  .prep li { padding-top: 18px; border-top: 1px solid var(--line); }
+  .prep__icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+    border: 1px solid rgba(210, 172, 108, 0.35);
+    color: var(--gold);
+  }
+  .prep__icon :global(svg) { width: 18px; height: 18px; }
+  .prep strong { display: block; font-weight: 500; font-size: 0.98rem; line-height: 1.4; margin-bottom: 6px; }
+  .prep__text { display: block; font-size: 0.88rem; line-height: 1.6; color: var(--text-3); }
+  @media (min-width: 681px) and (max-width: 1024px) {
+    .prep { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 420px) {
+    .prep { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .prep li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding: 18px 0; }
+    .prep li:last-child { border-bottom: 1px solid var(--line); }
+    .prep__icon { margin-bottom: 0; }
+  }
+
+  /* Founder strip (full width under form + details) ----------------------- */
+  .founder-strip {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr) auto;
+    gap: 28px clamp(32px, 4vw, 64px);
+    align-items: center;
+    padding-top: clamp(40px, 5vw, 64px);
+    border-top: 1px solid var(--line);
+  }
+  .founder-strip__photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid var(--line-strong);
+  }
+  /* Head-and-shoulders crop of the Instagram portrait. */
+  .founder-strip__photo :global(img) {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(1.45);
+    transform-origin: 50% 14%;
+  }
+  .founder-strip__body .eyebrow { margin-bottom: 14px; }
+  .founder-strip__name { font-size: clamp(1.3rem, 2vw, 1.6rem); font-weight: 400; }
+  .founder-strip__role { margin: 6px 0 14px; color: var(--gold); font-size: 0.82rem; letter-spacing: 0.05em; line-height: 1.5; }
+  .founder-strip__text { font-size: 0.95rem; line-height: 1.7; max-width: 62ch; }
+  .founder-strip__more { display: inline-block; padding-block: 12px; justify-self: end; }
+  @media (max-width: 1024px) {
+    .founder-strip { grid-template-columns: 150px minmax(0, 1fr); row-gap: 0; }
+    .founder-strip__photo { grid-row: 1 / span 2; }
+    .founder-strip__body { align-self: end; }
+    .founder-strip__more { grid-column: 2; justify-self: start; align-self: start; margin-top: 4px; }
+  }
+  @media (max-width: 560px) {
+    /* Text flows around a small portrait. */
+    .founder-strip { display: block; }
+    .founder-strip__photo { float: left; width: 104px; margin: 4px 18px 10px 0; }
+    .founder-strip__body .eyebrow { display: flex; }
+    .founder-strip__body .eyebrow::before { display: none; }
+    .founder-strip__more { margin-top: 6px; }
+    .founder-strip::after { content: ''; display: block; clear: both; }
+  }
+
+  /* Form panel ------------------------------------------------------------- */
+  .form-panel {
+    position: relative;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: clamp(26px, 4vw, 56px);
+  }
+  .form-panel::before {
+    content: '';
+    position: absolute; top: -1px; left: -1px; right: -1px; height: 2px;
+    background: var(--gold-grad);
+  }
+  .form-panel__head { margin-bottom: clamp(28px, 3vw, 40px); }
+  .form-panel__title { font-size: clamp(1.7rem, 2.8vw, 2.5rem); }
+  .form-panel__intro { margin-top: 16px; font-size: 0.95rem; color: var(--text-3); }
+  .form-panel .form { gap: 30px; }
+  .form-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .form-panel legend {
+    float: left; width: 100%;
+    padding: 0 0 12px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .form-grid { clear: both; display: grid; gap: 22px; }
+  .form-panel .field { align-content: start; }
+  .req { color: var(--gold); }
+  .field__hint { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--text-3); }
+  .field__error { margin: 0; font-size: 0.84rem; line-height: 1.5; color: #f0a39a; }
+  .form-panel input[aria-invalid='true'],
+  .form-panel select[aria-invalid='true'],
+  .form-panel textarea[aria-invalid='true'] { border-color: #d98a7f; }
+  .form-panel select option { background: var(--surface); color: var(--text); }
+  .consent { display: grid; gap: 8px; }
+  .consent .field--check label { cursor: pointer; }
+
+  .form-hp {
+    position: absolute !important;
+    left: -10000px; top: auto;
+    width: 1px; height: 1px; overflow: hidden;
+  }
+
+  .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+  .form-actions p { margin: 0; font-size: 0.88rem; color: var(--text-3); }
+  .form-actions p a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); white-space: nowrap; }
+  .form-actions p a:hover { color: var(--gold-light); }
+  .form-feedback { display: grid; gap: 14px; margin-top: -12px; }
+  .form-panel .form-status { margin: 0; }
+  /* Stays in the accessibility tree (live region) but takes no space while empty. */
+  .form-panel .form-status:empty { min-height: 0; }
+
+  .form-fallback {
+    padding: 18px 20px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    font-size: 0.92rem;
+  }
+  .form-fallback__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 10px 0 12px; }
+  .form-fallback__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .form-fallback__mail {
+    color: var(--gold-light); font-size: 1.1rem;
+    text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+    overflow-wrap: anywhere;
+  }
+  .form-fallback__phone { font-size: 0.86rem; color: var(--text-3); }
+  .form-fallback__phone a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); white-space: nowrap; }
+
+  /* Map -------------------------------------------------------------------- */
+  .location__address {
+    display: grid; gap: 2px;
+    margin: 28px 0 18px; padding-left: 20px;
+    border-left: 1px solid var(--gold);
+    font-style: normal; color: var(--text); font-size: 1.05rem; line-height: 1.6;
+  }
+  .location__address strong { font-weight: 500; }
+
+  .map {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 16 / 11;
+    min-height: 360px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: #0b0b0e;
+  }
+  /* Decorative "street grid" – suggests a map without loading anything. */
+  .map::before {
+    content: '';
+    position: absolute; inset: -30%; z-index: -1;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 1px), rgba(210, 172, 108, 0.16) calc(50% - 1px), rgba(210, 172, 108, 0.16) calc(50% + 1px), transparent calc(50% + 1px)),
+      linear-gradient(0deg, transparent calc(58% - 1px), rgba(236, 222, 196, 0.1) calc(58% - 1px), rgba(236, 222, 196, 0.1) calc(58% + 1px), transparent calc(58% + 1px)),
+      repeating-linear-gradient(0deg, rgba(236, 222, 196, 0.07) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(90deg, rgba(236, 222, 196, 0.07) 0 1px, transparent 1px 44px);
+    transform: rotate(-14deg);
+  }
+  .map::after {
+    content: '';
+    position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(circle at 50% 46%, rgba(210, 172, 108, 0.16) 0, rgba(11, 11, 14, 0) 42%),
+      radial-gradient(ellipse at center, rgba(11, 11, 14, 0) 40%, rgba(11, 11, 14, 0.85) 100%);
+  }
+  .map.is-loaded::before, .map.is-loaded::after { display: none; }
+  .map__stage { position: absolute; inset: 0; }
+  .map__stage :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .map__placeholder {
+    height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px;
+    padding: 28px clamp(20px, 4vw, 48px);
+    text-align: center;
+  }
+  .map__pin {
+    width: 64px; height: 64px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--gold-grad); color: #17130d;
+    box-shadow: 0 0 0 10px rgba(210, 172, 108, 0.12), 0 14px 40px -12px rgba(210, 172, 108, 0.6);
+  }
+  .map__pin :global(svg) { width: 26px; height: 26px; }
+  .map__address { margin: 6px 0 0; color: var(--text); line-height: 1.5; }
+  .map__address strong { font-weight: 500; }
+  .map__note { max-width: 46ch; margin: 0; font-size: 0.78rem; line-height: 1.6; color: var(--text-3); }
+  .map__note a { display: inline-block; padding-block: 12px; margin-block: -12px; color: var(--gold-light); text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 900px) {
+    .map { aspect-ratio: auto; min-height: 380px; }
+  }
+
+  /* Instagram strip -------------------------------------------------------- */
+  .ig-strip__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(40px, 6vw, 96px);
+    align-items: center;
+  }
+  .ig-strip__reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .ig-strip__more { display: inline-block; padding-block: 12px; }
+  @media (max-width: 1024px) {
+    .ig-strip__grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Same swipe rail as the shared .reel-rail: bleeds to the screen edges, cards snap to the gutter. */
+  @media (max-width: 680px) {
+    .ig-strip__reels {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 64%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 4px var(--gutter) 16px;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold-dark) transparent;
+    }
+    .ig-strip__reels > * { scroll-snap-align: start; }
+  }
+</style>

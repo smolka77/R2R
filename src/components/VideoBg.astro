@@ -1,0 +1,54 @@
+---
+/**
+ * Full-bleed, muted background video with a dark gradient overlay.
+ * Sources are lazy: src/scripts/site.ts assigns the right file when the video scrolls into view
+ * (mobile portrait / HD / default) and respects prefers-reduced-motion and data saver.
+ *
+ *   <VideoBg name="bg-estate" toggle />               → /media/video/bg-estate.mp4 + .jpg
+ *   <VideoBg src="/media/video/hero-720.mp4" hd="…" mobile="…" poster="…" mobilePoster="…" toggle />
+ *
+ * `toggle` renders a pause/play button (WCAG 2.2.2); the parent must be position:relative.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  name?: string;
+  src?: string;
+  hd?: string;
+  mobile?: string;
+  mobilePoster?: string;
+  poster?: string;
+  even?: boolean;
+  toggle?: boolean;
+  eager?: boolean;
+}
+const { name, src, hd, mobile, mobilePoster, poster, even = false, toggle = false, eager = false } = Astro.props;
+const base = name ? `/media/video/${name}` : undefined;
+const videoSrc = src ?? `${base}.mp4`;
+const posterSrc = poster ?? `${base}.jpg`;
+---
+<div class:list={['video-bg', { 'video-bg--even': even }]}>
+  <picture>
+    {mobilePoster && <source media="(max-width: 760px) and (orientation: portrait)" srcset={mobilePoster} />}
+    <img src={posterSrc} alt="" aria-hidden="true" fetchpriority={eager ? 'high' : undefined} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </picture>
+  <video
+    muted
+    loop
+    playsinline
+    disablepictureinpicture
+    preload="none"
+    aria-hidden="true"
+    data-autoplay="bg"
+    data-bg
+    data-src={videoSrc}
+    data-src-hd={hd}
+    data-src-mobile={mobile}
+  ></video>
+</div>
+{toggle && (
+  <button class="video-toggle" type="button" aria-pressed="false" aria-label="Wstrzymaj film w tle" data-video-toggle>
+    <Icon name="pause" class="icon-pause" />
+    <Icon name="play" class="icon-play" />
+  </button>
+)}

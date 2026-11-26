@@ -1,0 +1,16 @@
+---
+/**
+ * Shared photo lightbox. Any <a data-lightbox-item="group" href="full.jpg" data-alt="…" data-caption="…">
+ * opens it; arrows / swipe / ←→ navigate within the group. Logic: src/scripts/site.ts
+ */
+import Icon from './Icon.astro';
+---
+<dialog class="modal lightbox" data-lightbox aria-label="Podgląd zdjęcia">
+  <button class="modal__close" type="button" data-modal-close aria-label="Zamknij"><Icon name="close" /></button>
+  <figure>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" />
+    <button class="lightbox__nav lightbox__prev" type="button" data-lightbox-prev aria-label="Poprzednie zdjęcie"><Icon name="arrow-left" /></button>
+    <button class="lightbox__nav lightbox__next" type="button" data-lightbox-next aria-label="Następne zdjęcie"><Icon name="arrow" /></button>
+    <figcaption><span data-lightbox-caption></span><span class="muted" data-lightbox-counter></span></figcaption>
+  </figure>
+</dialog>
