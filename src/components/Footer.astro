@@ -20,7 +20,7 @@ const year = new Date().getFullYear();
       <div>
         <p class="footer-title">Oferta</p>
         <ul class="footer-links">
-          {services.map((s) => <li><a href={`/oferta/#${s.id}`}>{s.title}</a></li>)}
+          {services.map((s) => <li><a href={`/oferta/${s.id}/`}>{s.title}</a></li>)}
         </ul>
       </div>
 

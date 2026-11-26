@@ -26,7 +26,7 @@ const related = (await getCollection('articles'))
 const reels = data.reels.filter((slug) => projects.some((p) => p.slug === slug));
 
 const service = services.find((s) => s.id === data.service);
-const serviceHref = service ? `/oferta/#${service.id}` : '/oferta/';
+const serviceHref = service ? `/oferta/${service.id}/` : '/oferta/';
 const quoteHref = `/kontakt/?usluga=${data.service}#formularz`;
 const asideTitles: Partial<Record<typeof data.service, string>> = {
   'nadzor-inwestorski': 'Potrzebujesz inspektora nadzoru?',
@@ -60,15 +60,6 @@ const jsonLd = [
     about: service?.title,
     author: organization,
     publisher: organization,
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Strona główna', item: new URL('/', Astro.site).toString() },
-      { '@type': 'ListItem', position: 2, name: 'Warto wiedzieć', item: new URL('/warto-wiedziec/', Astro.site).toString() },
-      { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
-    ],
   },
 ];
 ---

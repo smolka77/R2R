@@ -22,8 +22,14 @@ const articles = (await getCollection('articles')).sort((a, b) => a.data.order -
 ---
 <Base
   title="R2R – Biuro Obsługi Inwestycji | Nadzór inwestorski, Wrocław"
-  description="R2R – Biuro Obsługi Inwestycji Rafała Andrzejczaka. Od ponad 20 lat nadzór inwestorski, inwestorstwo zastępcze i nadzór konserwatorski – Kobierzyce, Wrocław i Dolny Śląsk."
+  description="Biuro Obsługi Inwestycji Rafała Andrzejczaka: od ponad 20 lat nadzór inwestorski, inwestorstwo zastępcze i nadzór konserwatorski. Kobierzyce i Wrocław."
+  image="/og/home.jpg"
 >
+  <Fragment slot="head">
+    <!-- LCP: hero poster (portrait phones get the vertical one) -->
+    <link rel="preload" as="image" href="/media/video/hero-mobile.jpg" media="(max-width: 760px) and (orientation: portrait)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/media/video/hero.jpg" media="not all and (max-width: 760px) and (orientation: portrait)" fetchpriority="high" />
+  </Fragment>
   <!-- HERO ---------------------------------------------------------------->
   <section class="hero" aria-labelledby="hero-title">
     <VideoBg
@@ -67,7 +73,7 @@ const articles = (await getCollection('articles')).sort((a, b) => a.data.order -
         <ul>
           {services.map((s) => (
             <li>
-              <a href={`/oferta/#${s.id}`}>
+              <a href={`/oferta/${s.id}/`}>
                 <Icon name={s.icon} />
                 <span>{s.nav}</span>
                 <Icon name="arrow" class="hero__services-arrow" />
@@ -129,7 +135,7 @@ const articles = (await getCollection('articles')).sort((a, b) => a.data.order -
             </div>
             <div class="svc-card__body">
               <span class="card__num" aria-hidden="true">0{i + 1}</span>
-              <h3 class="card__title"><a href={`/oferta/#${s.id}`} class="stretched-link">{s.title}</a></h3>
+              <h3 class="card__title"><a href={`/oferta/${s.id}/`} class="stretched-link">{s.title}</a></h3>
               <p class="card__text">{s.short}</p>
               <p class="svc-card__foot">{s.footnote}</p>
             </div>

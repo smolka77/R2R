@@ -9,7 +9,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-/** Keep in sync with `services[].id` in src/data/site.ts (used for /oferta/#<id> and /kontakt/?usluga=<id> links). */
+/** Keep in sync with `services[].id` in src/data/site.ts (used for /oferta/<id>/ and /kontakt/?usluga=<id> links). */
 const serviceIds = [
   'nadzor-inwestorski',
   'inwestorstwo-zastepcze',
@@ -39,7 +39,7 @@ const articles = defineCollection({
       category: z.string(),
       order: z.number().int(),
       readingMinutes: z.number().int().positive(),
-      /** Related service (src/data/site.ts) – drives the service box, /oferta/#<id> and the quote form preset. */
+      /** Related service (src/data/site.ts) – drives the service box, /oferta/<id>/ and the quote form preset. */
       service: z.enum(serviceIds),
       /** Cover photo, path relative to the .md file (e.g. ../../assets/gallery/zabytkowe/p44.jpg). */
       cover: image(),

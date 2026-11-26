@@ -25,7 +25,8 @@ Stare adresy WordPressa (`/ofirmie/`, `/galeria/`, `/inspektor-nadzoru/` …) pr
 
 | Ścieżka | Zawartość |
 |---|---|
-| `src/pages/` | Strony: `/`, `/o-nas/`, `/oferta/`, `/realizacje/`, `/warto-wiedziec/` (+ artykuły), `/kontakt/`, `/polityka-prywatnosci/`, 404 |
+| `src/pages/` | Strony: `/`, `/o-nas/`, `/oferta/` + osobna strona każdej usługi (`/oferta/<usługa>/`), `/realizacje/`, `/warto-wiedziec/` (+ artykuły), `/kontakt/`, `/polityka-prywatnosci/`, 404, `sitemap.xml` |
+| `src/data/services-content.ts` | Treści i SEO stron usług (nagłówki, tytuły, opisy, FAQ, powiązane realizacje) |
 | `src/content/articles/` | Artykuły „Warto wiedzieć” (Markdown) |
 | `src/data/site.ts` | **Dane firmy i treści** – kontakt, usługi, statystyki, realizacje z Instagrama |
 | `src/data/gallery.json` | Opisy i kategorie zdjęć z galerii |
@@ -36,11 +37,20 @@ Stare adresy WordPressa (`/ofirmie/`, `/galeria/`, `/inspektor-nadzoru/` …) pr
 | `scripts/` | Przetwarzanie mediów, logo, galerii, zrzuty ekranu do QA |
 | `media-src/` | Oryginalne materiały (stara strona + Instagram) – duże pliki nie trafiają do repozytorium |
 
+## SEO
+
+- Każda usługa ma własną stronę z unikalnym tytułem, opisem, FAQ i danymi strukturalnymi (`Service`, `FAQPage`).
+- Dane strukturalne JSON-LD: firma (`ProfessionalService` z katalogiem usług), `WebSite`, `WebPage`, okruszki (`BreadcrumbList`), artykuły (`Article`), filmy z realizacji (`VideoObject`), `AboutPage`/`Person`.
+- `sitemap.xml` (z datą i obrazami), `robots.txt`, kanoniczne adresy, Open Graph i Twitter z obrazkami 1200×630 (`npm run og`), favicon 48 px i manifest.
+- `npm run verify` – sprawdzenie typów, budowa, linki/kotwice i audyt SEO (długości tytułów i opisów, duplikaty, h1, tagi, sitemap).
+- Po publikacji: dodaj stronę do Google Search Console i zgłoś `https://r2r.com.pl/sitemap.xml`; uzupełnij profil firmy w Google (Google Business Profile) tym samym adresem i telefonem.
+
 ## Najczęstsze zmiany
 
 - **Telefon / e-mail / adres** – `src/data/site.ts` → `company`.
 - **Nowa realizacja z Instagrama** – pobierz rolkę do `media-src/instagram/`, dopisz ją w `REELS` w
-  `scripts/process-media.mjs`, uruchom `npm run media`, a potem dodaj wpis do `projects` w `src/data/site.ts`.
+  `scripts/process-media.mjs`, uruchom `npm run media`, a potem dodaj wpis do `projects` w `src/data/site.ts`
+  (z datą posta `posted` i długością filmu `duration` – trafiają do danych strukturalnych wideo).
 - **Formularz kontaktowy** – domyślnie otwiera program pocztowy z gotową wiadomością. Aby wysyłał wiadomości
   bezpośrednio, ustaw `company.formEndpoint` (np. adres formularza Formspree/Basin lub własny skrypt PHP).
 

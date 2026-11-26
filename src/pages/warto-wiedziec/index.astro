@@ -43,6 +43,7 @@ const jsonLd = {
 <Base
   title="Warto wiedzieć – poradniki o nadzorze inwestorskim"
   description="Baza wiedzy R2R: obowiązki inspektora nadzoru, inspektor a Prawo budowlane, inwestor zastępczy i nadzór konserwatorski – z odwołaniem do przepisów."
+  image="/og/warto-wiedziec.jpg"
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -107,7 +108,7 @@ const jsonLd = {
         <ul class="svc-list reveal reveal-delay-1" aria-label="Nasze usługi">
           {services.map((s) => (
             <li>
-              <a href={`/oferta/#${s.id}`}>
+              <a href={`/oferta/${s.id}/`}>
                 <Icon name={s.icon} class="svc-list__icon" />
                 <span class="svc-list__text">
                   <span class="svc-list__title">{s.title}</span>

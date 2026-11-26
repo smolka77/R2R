@@ -5,47 +5,113 @@ import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
 import '../styles/global.css';
+// Fonts used above the fold (H1 = 300, body = 400; Polish diacritics live in the latin-ext subset).
+import fontLatin300 from '@fontsource/montserrat/files/montserrat-latin-300-normal.woff2?url';
+import fontLatinExt300 from '@fontsource/montserrat/files/montserrat-latin-ext-300-normal.woff2?url';
+import fontLatin400 from '@fontsource/montserrat/files/montserrat-latin-400-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ReelModal from '../components/ReelModal.astro';
 import Lightbox from '../components/Lightbox.astro';
-import { company, social } from '../data/site';
+import { company, social, services } from '../data/site';
 
 interface Props {
   title: string;
   description: string;
+  /** Social share image (absolute path). Pages in public/og/ are 1200×630. */
   image?: string;
+  imageAlt?: string;
   solidHeader?: boolean;
   noindex?: boolean;
   ogType?: 'website' | 'article';
 }
-const { title, description, image = '/brand/og-default.jpg', solidHeader = false, noindex = false, ogType = 'website' } = Astro.props;
+const {
+  title,
+  description,
+  image = '/og/home.jpg',
+  imageAlt,
+  solidHeader = false,
+  noindex = false,
+  ogType = 'website',
+} = Astro.props;
 const fullTitle = title.includes('R2R') ? title : `${title} | R2R`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(image, Astro.site);
+const site = Astro.site ?? new URL('https://r2r.com.pl');
+const abs = (p: string) => new URL(p, site).toString();
+const canonical = abs(Astro.url.pathname);
+const ogImage = abs(image);
+const knownSize = image.startsWith('/og/') || image.startsWith('/brand/og-');
 
+/**
+ * Site-wide structured data as one graph: the business (ProfessionalService with its service
+ * catalogue), the website and the current web page. Pages add their own nodes (Service, FAQPage,
+ * Article, BreadcrumbList, VideoObject) that reference the organisation by @id.
+ */
+const orgId = abs('/#organization');
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: company.name,
-  alternateName: 'R2R Biuro Obsługi Inwestycji Rafał Andrzejczak',
-  url: Astro.site?.toString(),
-  logo: new URL('/brand/icon-512.png', Astro.site).toString(),
-  image: new URL('/brand/og-default.jpg', Astro.site).toString(),
-  telephone: company.phone,
-  email: company.email,
-  founder: { '@type': 'Person', name: company.owner, jobTitle: 'Inżynier, inspektor nadzoru' },
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: company.street,
-    postalCode: company.postalCode,
-    addressLocality: company.city,
-    addressRegion: 'dolnośląskie',
-    addressCountry: 'PL',
-  },
-  areaServed: ['Wrocław', 'Dolny Śląsk'],
-  sameAs: [social.instagram.url, social.youtube.url],
-  knowsAbout: ['nadzór inwestorski', 'inspektor nadzoru budowlanego', 'inwestorstwo zastępcze', 'nadzór konserwatorski', 'przeglądy okresowe budynków'],
+  '@graph': [
+    {
+      '@type': 'ProfessionalService',
+      '@id': orgId,
+      name: company.name,
+      alternateName: ['R2R', 'R2R Biuro Obsługi Inwestycji Rafał Andrzejczak'],
+      description:
+        'Biuro obsługi inwestycji: nadzór inwestorski, inwestorstwo zastępcze, nadzór konserwatorski, kontrole okresowe obiektów budowlanych i doradztwo techniczne.',
+      url: abs('/'),
+      logo: { '@type': 'ImageObject', url: abs('/brand/icon-512.png'), width: 512, height: 512 },
+      image: abs('/og/home.jpg'),
+      telephone: company.phone,
+      email: company.email,
+      founder: {
+        '@type': 'Person',
+        name: company.owner,
+        jobTitle: 'Inżynier, inspektor nadzoru',
+        sameAs: [social.instagram.url],
+      },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: company.street,
+        postalCode: company.postalCode,
+        addressLocality: company.city,
+        addressRegion: 'dolnośląskie',
+        addressCountry: 'PL',
+      },
+      hasMap: company.mapsUrl,
+      areaServed: [
+        { '@type': 'City', name: 'Wrocław' },
+        { '@type': 'AdministrativeArea', name: 'Dolny Śląsk' },
+      ],
+      sameAs: [social.instagram.url, social.youtube.url],
+      knowsAbout: ['nadzór inwestorski', 'inspektor nadzoru budowlanego', 'inwestorstwo zastępcze', 'nadzór konserwatorski', 'przeglądy okresowe budynków', 'kosztorysowanie'],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Usługi R2R – Biura Obsługi Inwestycji',
+        itemListElement: services.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.title, url: abs(`/oferta/${s.id}/`) },
+        })),
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': abs('/#website'),
+      url: abs('/'),
+      name: company.name,
+      inLanguage: 'pl-PL',
+      publisher: { '@id': orgId },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: fullTitle,
+      description,
+      inLanguage: 'pl-PL',
+      isPartOf: { '@id': abs('/#website') },
+      about: { '@id': orgId },
+      primaryImageOfPage: { '@type': 'ImageObject', url: ogImage },
+    },
+  ],
 };
 ---
 <!doctype html>
@@ -56,11 +122,22 @@ const jsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+    <meta name="author" content={`${company.owner}, ${company.name}`} />
+    <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#0e0e11" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/brand/icon-32.png" />
+
+    <link rel="preload" href={fontLatin300} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontLatinExt300} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontLatin400} as="font" type="font/woff2" crossorigin />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/brand/icon-48.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png" />
     <link rel="apple-touch-icon" href="/brand/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="pl_PL" />
     <meta property="og:site_name" content={company.name} />
@@ -68,7 +145,14 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    {knownSize && <meta property="og:image:width" content="1200" />}
+    {knownSize && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={imageAlt ?? `${title} – ${company.name}`} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <slot name="head" />

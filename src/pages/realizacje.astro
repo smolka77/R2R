@@ -284,11 +284,37 @@ const archive = await Promise.all(
 /* Instagram CTA – a profile-style row of reel covers, led by the two posts that are not in the grid above. */
 const IG_PICKS = ['laki-kwietne', 'woskowice-sklepienie', 'garaz-premium'];
 const igTiles = IG_PICKS.map((slug) => projects.find((p) => p.slug === slug)).filter((p): p is Project => Boolean(p));
+
+/** Instagram films as VideoObjects (Google video results). uploadDate = Instagram post date. */
+const siteUrl = Astro.site ?? new URL('https://r2r.com.pl');
+const videoLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Realizacje R2R – filmy z placu budowy',
+  itemListElement: projects.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'VideoObject',
+      name: p.title,
+      description: `${p.role}: ${p.summary}`,
+      thumbnailUrl: new URL(`/media/video/reel-${p.slug}.jpg`, siteUrl).toString(),
+      contentUrl: new URL(`/media/video/reel-${p.slug}.mp4`, siteUrl).toString(),
+      uploadDate: `${p.posted}T12:00:00+01:00`,
+      duration: `PT${p.duration}S`,
+      inLanguage: 'pl-PL',
+      publisher: { '@id': new URL('/#organization', siteUrl).toString() },
+      sameAs: p.instagram,
+    },
+  })),
+};
 ---
 <Base
   title="Realizacje: zabytki, uczelnie, hale i osiedla"
   description="Kościół św. Wojciecha, pałac w Woskowicach Małych, Uniwersytet Ekonomiczny we Wrocławiu i inne realizacje R2R – filmy z placu budowy i archiwum zdjęć."
+  image="/og/realizacje.jpg"
 >
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(videoLd)} />
   <PageHero
     eyebrow="Portfolio"
     title="Nasze realizacje <em>z bliska</em>"
@@ -376,7 +402,7 @@ const igTiles = IG_PICKS.map((slug) => projects.find((p) => p.slug === slug)).fi
                   {service && (
                     <div>
                       <dt>Powiązana usługa</dt>
-                      <dd><a href={`/oferta/#${service.id}`}>{service.title} <Icon name="arrow" /></a></dd>
+                      <dd><a href={`/oferta/${service.id}/`}>{service.title} <Icon name="arrow" /></a></dd>
                     </div>
                   )}
                 </dl>
@@ -444,7 +470,7 @@ const igTiles = IG_PICKS.map((slug) => projects.find((p) => p.slug === slug)).fi
               </ul>
               <div class="role__actions">
                 {g.service && (
-                  <a class="link-arrow" href={`/oferta/#${g.service.id}`}>
+                  <a class="link-arrow" href={`/oferta/${g.service.id}/`}>
                     O usłudze<span class="sr-only">: {g.service.title}</span> <Icon name="arrow" />
                   </a>
                 )}

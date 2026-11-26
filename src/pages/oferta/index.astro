@@ -1,87 +1,27 @@
 ---
 import { Image } from 'astro:assets';
-import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
-import Icon from '../components/Icon.astro';
-import ReelCard from '../components/ReelCard.astro';
-import CtaBand from '../components/CtaBand.astro';
-import { galleryImage } from '../lib/images';
-import { company, services, specialties, buildingTypes, process } from '../data/site';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import ReelCard from '../../components/ReelCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { galleryImage } from '../../lib/images';
+import { company, services, specialties, buildingTypes, process } from '../../data/site';
+import { serviceContent, faq } from '../../data/services-content';
 
 // Object categories
-import publicImg from '../assets/gallery/uslugowe/p39.jpg';
-import housingImg from '../assets/gallery/mieszkaniowe/p08.jpg';
-import heritageImg from '../assets/gallery/zabytkowe/p46.jpg';
-import marinaImg from '../assets/gallery/sportowe/p26.jpg';
+import publicImg from '../../assets/gallery/uslugowe/p39.jpg';
+import housingImg from '../../assets/gallery/mieszkaniowe/p08.jpg';
+import heritageImg from '../../assets/gallery/zabytkowe/p46.jpg';
+import marinaImg from '../../assets/gallery/sportowe/p26.jpg';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const quoteHref = (id?: string) => (id ? `/kontakt/?usluga=${id}#formularz` : '/kontakt/#formularz');
 
-/** Page-specific presentation for each service from site.ts (copy, reel, related article). */
-type Extra = {
-  /** h2 with one <em> */
-  html: string;
-  /** eyebrow above the heading */
-  kicker: string;
-  /** situation in which the service is the right choice (guide cards) */
-  when: string;
-  /** who the service is for */
-  who: string;
-  /** richer alt for the large section photo (falls back to services[].photoAlt) */
-  alt?: string;
-  /** slug of an Instagram reel from `projects` – only where the project matches the service */
-  reel?: string;
-  article?: { href: string; label: string };
-};
-
-const extras: Record<string, Extra> = {
-  'nadzor-inwestorski': {
-    html: 'Nadzór <em>inwestorski</em>',
-    kicker: 'Kontrola budowy',
-    when: 'Budujesz i chcesz mieć pewność, że wykonawca trzyma się projektu, umowy i przepisów.',
-    who: 'inwestorzy prywatni, deweloperzy, firmy i instytucje publiczne',
-    alt: 'Wnętrze hali sportowej z drewnianym parkietem, czerwonymi trybunami i stalową konstrukcją dachu',
-    reel: 'hala-kobierzyce',
-    article: { href: '/warto-wiedziec/inspektor-nadzoru/', label: 'Obowiązki inspektora nadzoru' },
-  },
-  'inwestorstwo-zastepcze': {
-    html: 'Inwestorstwo <em>zastępcze</em>',
-    kicker: 'Pełne zastępstwo inwestora',
-    when: 'Brakuje Ci czasu lub zespołu, by samodzielnie poprowadzić całą inwestycję.',
-    who: 'inwestorzy, którym brakuje czasu lub własnego zespołu – firmy, uczelnie i instytucje publiczne',
-    alt: 'Chodnik między białym skrzydłem szkoły z pomarańczowymi oknami a grafitową bryłą hali sportowej',
-    reel: 'ue-wroclaw',
-    article: { href: '/warto-wiedziec/inwestor-zastepczy/', label: 'Jak wybrać inwestora zastępczego' },
-  },
-  'nadzor-konserwatorski': {
-    html: 'Nadzór <em>konserwatorski</em>',
-    kicker: 'Prace przy zabytkach',
-    when: 'Planujesz remont lub prace konserwatorskie przy obiekcie wpisanym do rejestru zabytków.',
-    who: 'właściciele i zarządcy obiektów wpisanych do rejestru zabytków – m.in. pałaców, kościołów i zabytkowych gmachów',
-    alt: 'Symetryczna fasada odrestaurowanego pałacu z balkonem, cyprysami i ogrodem z żywopłotów',
-    reel: 'dominikanie',
-    article: { href: '/warto-wiedziec/nadzor-konserwatorski/', label: 'Wymagania przy zabytkach' },
-  },
-  'przeglady-okresowe': {
-    html: 'Kontrole i przeglądy <em>okresowe</em>',
-    kicker: 'Obiekty w użytkowaniu',
-    when: 'Jako właściciel lub zarządca musisz zlecać obowiązkowe kontrole stanu technicznego budynku.',
-    who: 'właściciele i zarządcy budynków mieszkalnych, usługowych i użyteczności publicznej',
-    alt: 'Osiedle wielorodzinne z czerwonymi dachami mansardowymi i balkonami, przed budynkami zielony trawnik',
-  },
-  'doradztwo-techniczne': {
-    html: 'Doradztwo i obsługa <em>inwestycji</em>',
-    kicker: 'Przygotowanie inwestycji',
-    when: 'Przed startem budowy chcesz sprawdzić dokumentację, budżet i harmonogram.',
-    who: 'inwestorzy na etapie planowania i przygotowania inwestycji',
-    alt: 'Przestronny salon domu jednorodzinnego z kominkiem obłożonym trawertynem i drewnianymi schodami na antresolę',
-  },
-};
-
 const items = services.map((s, i) => {
-  const x = extras[s.id];
-  if (!x) throw new Error(`Missing page extras for service: ${s.id}`);
+  const x = serviceContent[s.id];
+  if (!x) throw new Error(`Missing service content for: ${s.id}`);
   return { ...s, ...x, img: galleryImage(s.photo), alt: x.alt ?? s.photoAlt, num: pad(i + 1) };
 });
 
@@ -116,58 +56,12 @@ const categories = [
     alt: 'Oświetlony pomost Mariny Osobowice o niebieskiej godzinie, w tle most wantowy',
   },
 ];
-
-/**
- * FAQ – based on the articles from the old r2r.com.pl site (+ offer list), worded to match the
- * statutes they cite: Prawo budowlane (art. 19, 25, 26, 62) and the heritage act (art. 36a, 37c).
- */
-const faq = [
-  {
-    q: 'Kiedy ustanowienie inspektora nadzoru inwestorskiego jest obowiązkowe?',
-    a: 'Inwestor może ustanowić inspektora nadzoru z własnej inicjatywy, ale w części przypadków jest to obowiązkowe. Zgodnie z art. 19 Prawa budowlanego obowiązek może wynikać z przepisów – dla określonych rodzajów obiektów – albo z decyzji o pozwoleniu na budowę, w której nakłada go właściwy organ. Obowiązkowy jest też m.in. przy pracach przy zabytkach wpisanych do rejestru.',
-  },
-  {
-    q: 'Czy kierownik budowy może być jednocześnie inspektorem nadzoru?',
-    a: 'Nie na tej samej budowie. Choć obaj kontrolują przebieg inwestycji, Prawo budowlane nie pozwala łączyć funkcji inspektora nadzoru inwestorskiego z funkcją kierownika budowy lub kierownika robót. Kierownik budowy kieruje robotami, a inspektor reprezentuje inwestora i je kontroluje – może wydawać kierownikowi polecenia potwierdzone wpisem do dziennika budowy.',
-  },
-  {
-    q: 'Jakie uprawnienia ma inspektor nadzoru na budowie?',
-    a: 'Prawa inspektora określa art. 26 Prawa budowlanego. Inspektor może wydawać kierownikowi budowy lub kierownikowi robót polecenia potwierdzone wpisem do dziennika budowy – m.in. usunięcia nieprawidłowości lub zagrożeń, wykonania prób i badań czy przedstawienia dokumentów dopuszczających wyroby budowlane do stosowania. Może też żądać poprawienia lub ponownego wykonania wadliwych robót, a także wstrzymania dalszych prac, gdyby ich kontynuacja mogła wywołać zagrożenie albo niedopuszczalną niezgodność z projektem lub pozwoleniem na budowę. Gdy nadzór prowadzi kilku inspektorów różnych specjalności, inwestor wyznacza koordynatora ich czynności.',
-  },
-  {
-    q: 'Czym zajmuje się inwestor zastępczy?',
-    a: 'Działa w imieniu inwestora przy realizacji inwestycji, a zakres jego zadań określa umowa z inwestorem. Organizuje przetarg i wybór generalnego wykonawcy, przygotowuje dokumentację przetargową i umowę z wykonawcą, a w trakcie budowy pilnuje zgodności prac z projektem, pozwoleniem na budowę i umowami, jakości robót i materiałów, odbiorów, obiegu dokumentów, faktur, harmonogramu płatności i ubezpieczeń. Jego rola kończy się wraz z uzyskaniem pozwolenia na użytkowanie: reprezentuje inwestora w tym postępowaniu przed organami nadzoru budowlanego i uczestniczy w przekazaniu gotowego obiektu.',
-  },
-  {
-    q: 'Czym inwestor zastępczy różni się od inspektora nadzoru?',
-    a: 'Inspektor nadzoru inwestorskiego jest jednym z uczestników procesu budowlanego wskazanych w Prawie budowlanym, a jego obowiązki określa art. 25: reprezentuje inwestora na budowie, kontroluje zgodność robót z projektem, pozwoleniem na budowę, przepisami i zasadami wiedzy technicznej, sprawdza jakość robót i wyrobów budowlanych, dokonuje odbiorów, a na żądanie inwestora kontroluje też rozliczenia budowy. Inwestor zastępczy działa na podstawie umowy i ma szerszą rolę – prowadzi inwestycję w imieniu inwestora: organizuje wybór wykonawcy, przygotowuje umowy, koordynuje uczestników procesu, rozlicza inwestycję i reprezentuje inwestora w postępowaniu o pozwolenie na użytkowanie. Możemy pełnić każdą z tych funkcji osobno albo obie jednocześnie.',
-  },
-  {
-    q: 'Co obejmuje nadzór konserwatorski przy zabytku?',
-    a: 'To szczególna forma nadzoru inwestorskiego przy obiekcie wpisanym do rejestru zabytków. Prace konserwatorskie i restauratorskie, roboty budowlane, a także badania przy takim obiekcie wymagają pozwolenia Wojewódzkiego Konserwatora Zabytków, wydawanego w formie decyzji administracyjnej. Art. 36a ustawy o ochronie zabytków i opiece nad zabytkami zobowiązuje właściciela do zapewnienia, by pracami kierowały osoby spełniające wymagania ustawy, a nadzór inwestorski wykonywała osoba spełniająca wymagania art. 37c. Nadzór obejmuje kontrolę zgodności prac z pozwoleniami konserwatorskimi, uzgodnioną dokumentacją, programem prac konserwatorskich, projektem budowlanym i sztuką konserwatorską.',
-  },
-  {
-    q: 'Czym są kontrole okresowe obiektów budowlanych?',
-    a: 'To kontrole stanu technicznego obiektu w trakcie jego użytkowania, wynikające z art. 62 Prawa budowlanego. Obowiązek ich przeprowadzania spoczywa na właścicielu lub zarządcy. Kontrola co najmniej raz w roku obejmuje m.in. elementy narażone na wpływy atmosferyczne, instalacje gazowe i przewody kominowe, a kontrola co najmniej raz na 5 lat – stan techniczny i przydatność obiektu do użytkowania, jego estetykę oraz instalację elektryczną i piorunochronną. Przeprowadzamy kontrole roczne i pięcioletnie, sporządzamy protokoły z zaleceniami i prowadzimy książki obiektów budowlanych.',
-  },
-];
-
-const faqLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faq.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-};
 ---
 <Base
-  title="Oferta – nadzór inwestorski i inwestorstwo zastępcze"
-  description="Nadzór inwestorski, inwestorstwo zastępcze, nadzór konserwatorski, przeglądy okresowe oraz doradztwo i obsługa inwestycji. Wrocław i Dolny Śląsk."
+  title="Oferta – nadzór inwestorski, inwestor zastępczy"
+  description="Nadzór inwestorski, inspektor nadzoru, inwestorstwo zastępcze, nadzór konserwatorski, przeglądy okresowe i doradztwo budowlane – Wrocław i Dolny Śląsk."
+  image="/og/oferta.jpg"
 >
-  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
-
   <PageHero
     eyebrow="Oferta"
     title="Obsługa inwestycji <em>od A do Z</em>"
@@ -189,7 +83,7 @@ const faqLd = {
         <h2 class="h2" id="guide-title">Wybierz zakres <em>do swojej sytuacji</em></h2>
         <p class="lead mt-2">
           Pięć usług, jeden cel: inwestycja zrealizowana zgodnie z projektem, prawem i budżetem.
-          Wskaż sytuację najbliższą Twojej – przeniesiemy Cię do szczegółów.
+          Wskaż sytuację najbliższą Twojej – każda usługa ma osobną stronę ze szczegółami, pytaniami i realizacjami.
         </p>
       </div>
       <ul class="grid grid--3 guide" role="list">
@@ -207,7 +101,7 @@ const faqLd = {
             </div>
             <div class="guide__body">
               <h3 class="guide__title">
-                <a class="stretched-link" href={`#${s.id}`}>{s.title}<Icon name="arrow" /></a>
+                <a class="stretched-link" href={`/oferta/${s.id}/`}>{s.title}<Icon name="arrow" /></a>
               </h3>
               <p class="guide__when">{s.when}</p>
             </div>
@@ -287,7 +181,7 @@ const faqLd = {
               <div class="svc__scope">
                 <h3 class="svc__label">Zakres usługi</h3>
                 <ul class="dash-list" role="list">
-                  {s.scope.map((item) => <li>{cap(item)}</li>)}
+                  {s.scope.slice(0, 4).map((item) => <li>{cap(item)}</li>)}
                 </ul>
               </div>
               <div class="svc__benefit">
@@ -295,8 +189,8 @@ const faqLd = {
                 <p>{s.benefit}</p>
               </div>
               <div class="btn-row svc__cta">
-                <a class="btn btn--gold btn--sm" href={quoteHref(s.id)}>Zapytaj o wycenę <Icon name="arrow" /></a>
-                {s.article && <a class="link-arrow tap" href={s.article.href}>{s.article.label}<Icon name="arrow" /></a>}
+                <a class="btn btn--gold btn--sm" href={`/oferta/${s.id}/`}>{s.nav} – szczegóły <Icon name="arrow" /></a>
+                <a class="link-arrow tap" href={quoteHref(s.id)}>Zapytaj o wycenę<Icon name="arrow" /></a>
               </div>
             </div>
           </div>

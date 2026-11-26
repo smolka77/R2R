@@ -262,11 +262,17 @@ export type Project = {
   points?: string[];
   instagram: string;
   featured?: boolean;
+  /** Instagram post date (YYYY-MM-DD) – used for VideoObject.uploadDate, not a completion date. */
+  posted: string;
+  /** Length of the web video in seconds (muted copy in public/media/video). */
+  duration: number;
 };
 
 export const projects: Project[] = [
   {
     slug: 'dominikanie',
+    posted: '2024-12-05',
+    duration: 14,
     title: 'Kościół św. Wojciecha (Dominikanów)',
     place: 'pl. Dominikański, Wrocław',
     category: 'zabytki',
@@ -284,6 +290,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'palac-woskowice',
+    posted: '2026-03-06',
+    duration: 33,
     title: 'Pałac w Woskowicach Małych',
     place: 'Woskowice Małe, Opolszczyzna',
     category: 'zabytki',
@@ -300,6 +308,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'woskowice-sklepienie',
+    posted: '2025-08-27',
+    duration: 25,
     title: 'Sklepienie ze sztukaterią – pałac w Woskowicach Małych',
     place: 'Woskowice Małe',
     category: 'zabytki',
@@ -310,6 +320,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'ue-wroclaw',
+    posted: '2025-10-11',
+    duration: 30,
     title: 'Uniwersytet Ekonomiczny we Wrocławiu – budynek D',
     place: 'Wrocław',
     category: 'publiczne',
@@ -321,6 +333,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'lukasiewicz-port',
+    posted: '2025-12-12',
+    duration: 29,
     title: 'Sieć Badawcza Łukasiewicz – PORT',
     place: 'ul. Stabłowicka 147, Wrocław',
     category: 'publiczne',
@@ -336,6 +350,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'awf-witelona',
+    posted: '2025-03-07',
+    duration: 12,
     title: 'Akademia Wychowania Fizycznego',
     place: 'ul. Witelona, Wrocław',
     category: 'zabytki',
@@ -346,6 +362,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'zus-pretficza',
+    posted: '2025-04-25',
+    duration: 25,
     title: 'Gmach ZUS przy ul. Pretficza',
     place: 'Wrocław',
     category: 'zabytki',
@@ -356,6 +374,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'hala-kobierzyce',
+    posted: '2025-11-29',
+    duration: 32,
     title: 'Hala sportowa w Kobierzycach',
     place: 'Kobierzyce',
     category: 'sport',
@@ -366,6 +386,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'garaz-premium',
+    posted: '2026-07-04',
+    duration: 15,
     title: 'Garaż premium',
     place: '',
     category: 'mieszkaniowe',
@@ -376,6 +398,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'laki-kwietne',
+    posted: '2026-04-18',
+    duration: 16,
     title: 'Zieleń w inwestycjach drogowych',
     place: '',
     category: 'infrastruktura',

@@ -65,7 +65,7 @@ await make('r2r-mark-bronze', mark, 240, null);
 
 // Favicons / app icons: light-gold mark centred on the site background colour.
 const markBuf = await sharp(path.join(OUT, 'r2r-mark-light.png')).toBuffer();
-for (const size of [32, 180, 192, 512]) {
+for (const size of [32, 48, 180, 192, 512]) {
   const inner = Math.round(size * 0.68);
   const m = await sharp(markBuf).resize({ width: inner, height: inner, fit: 'inside' }).toBuffer();
   await sharp({ create: { width: size, height: size, channels: 4, background: '#0f0f12' } })
@@ -73,6 +73,38 @@ for (const size of [32, 180, 192, 512]) {
     .png()
     .toFile(path.join(OUT, `icon-${size}.png`));
 }
+// favicon.ico in the site root (ICO container with embedded 48 px and 32 px PNGs).
+{
+  const pngs = [48, 32].map((s) => fs.readFileSync(path.join(OUT, `icon-${s}.png`)));
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(pngs.length, 4);
+  let offset = 6 + 16 * pngs.length;
+  const entries = pngs.map((png, i) => {
+    const size = [48, 32][i];
+    const e = Buffer.alloc(16);
+    e.writeUInt8(size, 0); e.writeUInt8(size, 1); e.writeUInt8(0, 2); e.writeUInt8(0, 3);
+    e.writeUInt16LE(1, 4); e.writeUInt16LE(32, 6); e.writeUInt32LE(png.length, 8); e.writeUInt32LE(offset, 12);
+    offset += png.length;
+    return e;
+  });
+  fs.writeFileSync(path.join(ROOT, 'public/favicon.ico'), Buffer.concat([header, ...entries, ...pngs]));
+}
+// Web app manifest
+fs.writeFileSync(path.join(ROOT, 'public/site.webmanifest'), JSON.stringify({
+  name: 'R2R – Biuro Obsługi Inwestycji',
+  short_name: 'R2R',
+  description: 'Nadzór inwestorski, inwestorstwo zastępcze i nadzór konserwatorski.',
+  lang: 'pl',
+  start_url: '/',
+  display: 'browser',
+  background_color: '#0e0e11',
+  theme_color: '#0e0e11',
+  icons: [
+    { src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+  ],
+}, null, 2) + '\n');
+
 // Open Graph image (1200x630): logo lockup on dark background.
 {
   const logo = await sharp(path.join(OUT, 'r2r-logo-light.png')).resize({ height: 360 }).toBuffer();
