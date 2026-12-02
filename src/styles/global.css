@@ -589,11 +589,12 @@ body.nav-open { overflow: hidden; }
   border-bottom: 1px solid var(--line);
 }
 .stats { list-style: none; margin: 0; padding: 0; }
-.stat { padding: clamp(28px, 3.4vw, 44px) clamp(16px, 2vw, 28px); border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+.stat { padding: clamp(28px, 3.4vw, 44px) clamp(16px, 2vw, 28px); border-left: 1px solid var(--line); display: flex; flex-direction: column; container-type: inline-size; }
 .stat:first-child { border-left: 0; }
+/* 15cqi keeps the widest value ("100 000+ m²", ~6em) on one line in the column. */
 .stat__value {
-  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px;
-  font-size: clamp(1.8rem, 2.4vw, 2.7rem); font-weight: 300; line-height: 1; color: var(--text);
+  display: flex; align-items: baseline; flex-wrap: nowrap; gap: 0 0.25em;
+  font-size: min(clamp(1.8rem, 2.4vw, 2.7rem), 15cqi); font-weight: 300; line-height: 1; color: var(--text);
   letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
 }
 .stat__num { white-space: nowrap; }
@@ -612,7 +613,7 @@ body.nav-open { overflow: hidden; }
   .stat:nth-child(1), .stat:nth-child(2) { border-top: 0; }
   .stat:nth-child(even) { border-left: 1px solid var(--line); }
   .stat:last-child { grid-column: 1 / -1; border-left: 0; }
-  .stat__value { font-size: 1.75rem; }
+  .stat__value { font-size: min(1.75rem, 15cqi); }
 }
 
 /* --------------------------------------------------------------------------
