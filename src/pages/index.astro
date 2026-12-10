@@ -27,17 +27,17 @@ const articles = (await getCollection('articles')).sort((a, b) => a.data.order -
 >
   <Fragment slot="head">
     <!-- LCP: hero poster (portrait phones get the vertical one) -->
-    <link rel="preload" as="image" href="/media/video/hero-mobile.jpg" media="(max-width: 760px) and (orientation: portrait)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/media/video/hero.jpg" media="not all and (max-width: 760px) and (orientation: portrait)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/media/video/hero-dron-mobile.jpg" media="(orientation: portrait) and (max-width: 1100px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/media/video/hero-dron.jpg" media="not all and (orientation: portrait) and (max-width: 1100px)" fetchpriority="high" />
   </Fragment>
   <!-- HERO ---------------------------------------------------------------->
   <section class="hero" aria-labelledby="hero-title">
     <VideoBg
-      src="/media/video/hero-720.mp4"
-      hd="/media/video/hero-1080.mp4"
-      mobile="/media/video/hero-mobile.mp4"
-      poster="/media/video/hero.jpg"
-      mobilePoster="/media/video/hero-mobile.jpg"
+      src="/media/video/hero-dron-720.mp4"
+      hd="/media/video/hero-dron-1080.mp4"
+      mobile="/media/video/hero-dron-mobile.mp4"
+      poster="/media/video/hero-dron.jpg"
+      mobilePoster="/media/video/hero-dron-mobile.jpg"
       toggle
       eager
     />

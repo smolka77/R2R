@@ -7,7 +7,7 @@ import Stats from '../components/Stats.astro';
 import ReelCard from '../components/ReelCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import {
-  company, social, buildingTypes, scopeList, specialties, projects, founderQuote, youtubeVideos,
+  company, social, buildingTypes, scopeList, specialties, projects, founderQuote, youtubeVideos, founderCredentials as cred,
 } from '../data/site';
 
 import founderImg from '../assets/instagram/rafal-andrzejczak.jpg';
@@ -60,6 +60,8 @@ const numerals = ['I', 'II', 'III', 'IV'];
 const ytThumbs: Record<string, { w: number; h: number; zoom: number }> = {
   '-mw5xeZ8zyg': { w: 1280, h: 720, zoom: 1.02 },
   oZT6MgfdXGw: { w: 640, h: 480, zoom: 1.07 },
+  'VQ-zQVF5bu4': { w: 1280, h: 720, zoom: 1.02 }, // picture rows 49–669
+  d418HHlbOEc: { w: 640, h: 480, zoom: 1 }, // picture rows 61–418 – the 21:10 crop already removes the bars
 };
 const ytThumb = (id: string) => ytThumbs[id] ?? { w: 1280, h: 720, zoom: 1 };
 
@@ -79,10 +81,19 @@ const aboutLd = [
       '@type': 'Person',
       '@id': new URL('/o-nas/#rafal-andrzejczak', site).toString(),
       name: company.owner,
+      honorificPrefix: cred.title,
       jobTitle: 'Inżynier, inspektor nadzoru, właściciel R2R – Biura Obsługi Inwestycji',
+      description: cred.bio,
       image: new URL('/og/o-nas.jpg', site).toString(),
       worksFor: { '@id': new URL('/#organization', site).toString() },
-      sameAs: [social.instagram.url],
+      memberOf: { '@type': 'Organization', name: cred.chamber.name, url: cred.chamber.url },
+      hasCredential: {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'Uprawnienia budowlane',
+        name: `Uprawnienia budowlane ${cred.licenceKind}, nr ${cred.licenceNo}`,
+        recognizedBy: { '@type': 'Organization', name: cred.chamber.name, url: cred.chamber.url },
+      },
+      sameAs: [social.instagram.url, cred.registerUrl],
     },
   },
   {
@@ -142,6 +153,7 @@ const aboutLd = [
           <li><Icon name="shield" /><span>Nadzór inwestorski – {specialties.length} specjalności w jednym biurze</span></li>
           <li><Icon name="column" /><span>Nadzór konserwatorski przy zabytkach</span></li>
           <li><Icon name="pin" /><span>Biuro w Kobierzycach pod Wrocławiem</span></li>
+          <li><Icon name="key" /><span><a class="about-hero__fact-link" href="#uprawnienia">Uprawnienia budowlane · członek {cred.chamber.short}</a></span></li>
         </ul>
         <div class="btn-row about-hero__cta">
           <a class="btn btn--gold" href="/kontakt/">Umów rozmowę <Icon name="arrow" /></a>
@@ -195,6 +207,84 @@ const aboutLd = [
             </li>
           ))}
         </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREDENTIALS: DOIIB register card + professional self-government + the Dominicans -->
+  <section class="section cred" id="uprawnienia" aria-labelledby="cred-title">
+    <div class="container container--wide">
+      <div class="section-head reveal">
+        <p class="eyebrow">Uprawnienia i zaufanie</p>
+        <h2 class="h2" id="cred-title">Kwalifikacje, które <em>można sprawdzić</em></h2>
+        <p class="lead">
+          Uprawnienia budowlane, wpis do izby inżynierów i funkcje w samorządzie zawodowym są jawne –
+          a najlepszą rekomendacją są instytucje, które od lat powierzają nam swoje obiekty.
+        </p>
+      </div>
+
+      <div class="cred__grid">
+        <article class="cred-card reveal" aria-labelledby="cred-card-name">
+          <header class="cred-card__head">
+            <span class="cred-card__seal" aria-hidden="true"><Icon name="shield" /></span>
+            <div>
+              <p class="cred-card__org">{cred.chamber.name}</p>
+              <p class="cred-card__kind">Wizytówka inżyniera w rejestrze izby</p>
+            </div>
+          </header>
+          <h3 class="cred-card__name" id="cred-card-name"><span>{cred.title}</span> {company.owner}</h3>
+          <dl class="cred-card__data">
+            <div><dt>Branża główna</dt><dd>{cred.mainBranch}</dd></div>
+            <div><dt>Branża dodatkowa</dt><dd>{cred.extraBranches}</dd></div>
+            <div><dt>Uprawnienia budowlane</dt><dd>{cred.licenceKind}<span class="cred-card__no">nr {cred.licenceNo}</span></dd></div>
+            <div><dt>Numer członkowski</dt><dd><span class="cred-card__no cred-card__no--solo">{cred.memberNo}</span></dd></div>
+          </dl>
+          <blockquote class="cred-card__bio">
+            <p>{cred.bio}</p>
+          </blockquote>
+          <div class="cred-card__foot">
+            <a class="btn btn--ghost btn--sm" href={cred.registerUrl} target="_blank" rel="noopener">
+              Zobacz wizytówkę w rejestrze {cred.chamber.short} <Icon name="external" /><span class="sr-only">{newTab}</span>
+            </a>
+          </div>
+        </article>
+
+        <div class="cred__facts">
+          <article class="cred-fact reveal reveal-delay-1">
+            <p class="cred-fact__label"><Icon name="users" /> Samorząd zawodowy inżynierów</p>
+            <blockquote class="cred-fact__quote"><p>„{cred.chamber.statement}”</p></blockquote>
+            <ul class="cred-fact__roles" aria-label="Funkcje w izbie">
+              {cred.chamber.roles.map((r) => <li>{r}</li>)}
+            </ul>
+            <a class="link-arrow cred-fact__link" href={cred.chamber.url} target="_blank" rel="noopener">
+              {cred.chamber.name} <Icon name="external" /><span class="sr-only">{newTab}</span>
+            </a>
+          </article>
+
+          <article class="cred-fact cred-fact--media reveal reveal-delay-2">
+            <button
+              type="button"
+              class="cred-fact__reel"
+              data-reel="dominikanie"
+              aria-haspopup="dialog"
+              aria-label="Kościół św. Wojciecha (Dominikanów) – obejrzyj film z prac konserwatorskich"
+            >
+              <img src="/media/video/reel-dominikanie.jpg" alt="" width="540" height="960" loading="lazy" decoding="async" />
+              <span class="cred-fact__play" aria-hidden="true"><Icon name="play" /></span>
+            </button>
+            <div class="cred-fact__body">
+              <p class="cred-fact__label"><Icon name="column" /> {cred.dominicans.name}</p>
+              <blockquote class="cred-fact__quote"><p>„{cred.dominicans.statement}”</p></blockquote>
+              <p class="cred-fact__note">
+                M.in. nadzór nad pracami konserwatorskimi przy gotyckich elewacjach kościoła św. Wojciecha
+                na placu Dominikańskim.
+              </p>
+              <a class="link-arrow cred-fact__link" href={cred.dominicans.url} target="_blank" rel="noopener">
+                {cred.dominicans.name} <Icon name="external" /><span class="sr-only">{newTab}</span>
+              </a>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   </section>
@@ -629,6 +719,105 @@ const aboutLd = [
     .about-hero__portrait figcaption { bottom: 16px; }
     .about-hero__body { padding-top: 28px; padding-bottom: 48px; }
     .about-hero__lead { margin-top: 0; }
+  }
+
+  /* Credentials ------------------------------------------------------ */
+  .cred { border-top: 1px solid var(--line); }
+  .cred__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: clamp(20px, 2.6vw, 36px);
+    margin-top: clamp(36px, 4vw, 56px);
+    align-items: stretch;
+  }
+  .cred-card {
+    position: relative;
+    display: flex; flex-direction: column;
+    padding: clamp(28px, 3.4vw, 48px);
+    background:
+      radial-gradient(120% 70% at 100% 0%, rgba(210, 172, 108, 0.09), rgba(210, 172, 108, 0) 60%),
+      var(--surface);
+    border: 1px solid var(--line-strong);
+    border-top: 2px solid var(--gold);
+  }
+  .cred-card__head { display: flex; align-items: center; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .cred-card__seal {
+    flex: none; width: 52px; height: 52px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--gold); color: var(--gold-light);
+  }
+  .cred-card__seal :global(svg) { width: 24px; height: 24px; }
+  .cred-card__org { font-size: 0.95rem; font-weight: 500; line-height: 1.4; color: var(--text); }
+  .cred-card__kind { margin-top: 2px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  .cred-card__name { margin-top: 26px; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 300; line-height: 1.2; color: var(--text); }
+  .cred-card__name span { font-family: var(--font-serif); font-style: italic; color: var(--gold-light); }
+  .cred-card__data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; margin-top: 26px; }
+  .cred-card__data div { display: flex; flex-direction: column; gap: 4px; padding-left: 14px; border-left: 1px solid var(--line-strong); }
+  .cred-card__data dt { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
+  .cred-card__data dd { margin: 0; font-size: 0.98rem; line-height: 1.45; color: var(--text); }
+  .cred-card__no {
+    display: block; margin-top: 4px;
+    font-size: 0.9rem; font-weight: 600; letter-spacing: 0.06em; color: var(--gold-light);
+    font-variant-numeric: tabular-nums;
+  }
+  .cred-card__no--solo { margin-top: 0; }
+  .cred-card__bio { margin: 28px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+  .cred-card__bio p { font-size: 0.95rem; line-height: 1.7; color: var(--text-2); }
+  .cred-card__foot { margin-top: auto; padding-top: 28px; }
+  .cred-card__foot :global(svg) { width: 14px; height: 14px; }
+
+  .cred__facts { display: grid; grid-template-rows: auto 1fr; gap: clamp(20px, 2.6vw, 36px); }
+  .cred-fact {
+    padding: clamp(26px, 3vw, 40px);
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+  }
+  .cred-fact__label {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold);
+  }
+  .cred-fact__label :global(svg) { width: 18px; height: 18px; flex: none; }
+  .cred-fact__quote { margin: 18px 0 0; }
+  .cred-fact__quote p {
+    font-family: var(--font-serif); font-style: italic; font-weight: 500;
+    font-size: clamp(1.3rem, 1.9vw, 1.6rem); line-height: 1.4; color: var(--text);
+  }
+  .cred-fact__roles { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .cred-fact__roles li {
+    padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 999px;
+    font-size: 0.8rem; font-weight: 500; color: var(--text-2);
+  }
+  .cred-fact__note { margin-top: 14px; font-size: 0.94rem; line-height: 1.65; color: var(--text-2); }
+  .cred-fact__link { margin-top: 34px; }
+  .cred-fact__link :global(svg) { width: 14px; height: 14px; }
+
+  .cred-fact--media { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(20px, 2.4vw, 32px); align-items: center; }
+  .cred-fact__reel {
+    position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; overflow: hidden;
+    padding: 0; border: 1px solid var(--line-strong); background: #000; cursor: pointer;
+  }
+  .cred-fact__reel img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+  .cred-fact__reel:hover img { transform: scale(1.04); }
+  .cred-fact__play {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    width: 52px; height: 52px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(10, 10, 12, 0.55); border: 1px solid var(--gold); color: var(--gold-light);
+    backdrop-filter: blur(4px);
+  }
+  .cred-fact__play :global(svg) { width: 18px; height: 18px; }
+  .cred-fact__body { display: flex; flex-direction: column; align-items: flex-start; }
+
+  .about-hero__fact-link { color: inherit; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+  .about-hero__fact-link:hover { color: var(--gold-light); }
+
+  @media (max-width: 1024px) {
+    .cred__grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .cred-card__data { grid-template-columns: minmax(0, 1fr); }
+    .cred-fact--media { grid-template-columns: minmax(0, 1fr); }
+    .cred-fact__reel { width: min(48%, 200px); }
   }
 
   /* Story (ivory) ---------------------------------------------------- */

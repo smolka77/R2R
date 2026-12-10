@@ -49,48 +49,66 @@ async function poster(video, out, width, at = 0.3) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 1. Hero film – curated calm shots from the company film (2019)      */
+/* 1. Company film (2019) – ambient loops for sub-page headers          */
 /* ------------------------------------------------------------------ */
 const FILM = path.join(SRC_SITE, '2019_07_BUDOWNICTWO-w.8-krotka-v2.mp4');
-// Exact shot boundaries were measured with ffmpeg scene detection + frame sampling.
-// (The aerial palace shot at ~13 s is under 1 s long, so it is skipped.)
-const HERO_SEGMENTS = [
-  [44.7, 6.0], // golden-hour multi-family housing (shot runs 44.64–50.76)
-  [50.9, 2.1], // aerial of a single-family estate (50.84–53.04)
-  [32.5, 1.7], // aerial of a school with sports fields (32.46–34.24)
-  [17.2, 2.4], // modern school building, street level (17.1–19.7)
-];
+// Shot boundaries were measured with ffmpeg scene detection + frame sampling.
 // Footage is slowed down slightly for a calmer, more premium feel.
 const SLOW = 1.3;
-const XF = 0.5; // crossfade seconds
 
 // Segments are cut with the trim filter on a single decoded input. (Input-side -ss on this file
 // leaked a few frames from before the cut point – an interior shot – into the start of each segment.)
 const cut = (ss, t) => `trim=start=${ss}:duration=${t},setpts=(PTS-STARTPTS)*${SLOW}`;
 
-function buildMontage(segments, out, width, crf) {
-  const split = `[0:v]split=${segments.length}${segments.map((_, i) => `[s${i}]`).join('')}`;
-  const parts = segments.map(([ss, t], i) => `[s${i}]${cut(ss, t)},scale=${width}:-2,setsar=1,fps=25,${GRADE},format=yuv420p[v${i}]`);
-  let chain = '';
-  let prev = 'v0';
-  let offset = 0;
-  segments.forEach(([, d], i) => {
-    const t = d * SLOW;
-    if (i === 0) { offset = t - XF; return; }
-    const outLabel = i === segments.length - 1 ? 'vout' : `x${i}`;
-    chain += `;[${prev}][v${i}]xfade=transition=fade:duration=${XF}:offset=${offset.toFixed(2)}[${outLabel}]`;
-    prev = outLabel;
-    offset += t - XF;
-  });
-  const filter = [split, ...parts].join(';') + chain;
-  ff(['-i', FILM, '-filter_complex', filter, '-map', segments.length > 1 ? '[vout]' : '[v0]', ...H264(crf), out], out);
+/* Hero (2026): the company's drone film, delivered in two cuts of the same footage –
+ * landscape 1280×720 (desktop) and portrait 720×1280 (phones). Encoded for quality, not size:
+ * x264 slow, low CRF, aq-mode 3 (no banding in the sky gradients), no grade (the film is already
+ * colour-graded). The landscape cut also gets a 1080p version (Lanczos upscale + light sharpening),
+ * which looks crisper on large / HiDPI screens than the browser's own upscale.
+ * The loop is seamless: the last LOOP_XF seconds cross-fade into the opening seconds. */
+const HERO_LANDSCAPE = path.join(SRC_SITE, 'hero-film-poziom.mp4');
+const HERO_PORTRAIT = path.join(SRC_SITE, 'hero-film-pion.mp4');
+// The film opens with a fast fly-in and a whip-pan; the loop starts after it, on the calm street shot.
+const LOOP_START = 1.25;
+const LOOP_XF = 0.35; // short: a longer fade would reach back into the whip-pan; the loop then starts on the sharpest frame (~1.6 s)
+const HQ = (crf) => ['-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-x264-params', 'aq-mode=3',
+  '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart'];
+
+function probeDuration(file) {
+  const r = spawnSync(ffmpegPath, ['-hide_banner', '-i', file], { encoding: 'utf8' });
+  const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(r.stderr);
+  if (!m) throw new Error('duration: ' + file);
+  return +m[1] * 3600 + +m[2] * 60 + +m[3];
 }
 
-for (const [w, crf, name] of [[1920, 31, 'hero-1080.mp4'], [1280, 29, 'hero-720.mp4']]) {
-  const out = path.join(OUT_VIDEO, name);
-  if (!exists(out)) { buildMontage(HERO_SEGMENTS, out, w, crf); console.log('✓', name, kb(out)); }
+function buildLoop(src, out, scale, crf) {
+  const d = probeDuration(src) - 0.1; // drop the last (often duplicated) frame
+  const filter = [
+    `[0:v]${scale},setsar=1,format=yuv420p,split[a][b]`,
+    `[a]trim=start=${LOOP_START + LOOP_XF}:end=${d.toFixed(2)},setpts=PTS-STARTPTS,fps=30[body]`,
+    `[b]trim=start=${LOOP_START}:end=${LOOP_START + LOOP_XF},setpts=PTS-STARTPTS,fps=30[head]`,
+    `[body][head]xfade=transition=fade:duration=${LOOP_XF}:offset=${(d - LOOP_START - 2 * LOOP_XF).toFixed(2)}[vout]`,
+  ].join(';');
+  ff(['-i', src, '-filter_complex', filter, '-map', '[vout]', ...HQ(crf), out], out);
 }
-if (!exists(path.join(OUT_VIDEO, 'hero.jpg'))) await poster(path.join(OUT_VIDEO, 'hero-1080.mp4'), path.join(OUT_VIDEO, 'hero.jpg'), 1920);
+
+async function heroPoster(video, out, width) {
+  const tmp = out + '.tmp.png';
+  ff(['-i', video, '-frames:v', '1', tmp], 'poster ' + out); // frame 0 = where the loop starts
+  await sharp(tmp).resize({ width }).jpeg({ quality: 84, mozjpeg: true }).toFile(out);
+  fs.rmSync(tmp);
+}
+
+for (const [name, src, scale, crf] of [
+  ['hero-dron-1080.mp4', HERO_LANDSCAPE, 'scale=1920:1080:flags=lanczos,unsharp=5:5:0.3', 23],
+  ['hero-dron-720.mp4', HERO_LANDSCAPE, 'scale=1280:720:flags=lanczos', 21],
+  ['hero-dron-mobile.mp4', HERO_PORTRAIT, 'scale=720:1280:flags=lanczos', 21],
+]) {
+  const out = path.join(OUT_VIDEO, name);
+  if (!exists(out)) { buildLoop(src, out, scale, crf); console.log('✓', name, kb(out)); }
+}
+if (!exists(path.join(OUT_VIDEO, 'hero-dron.jpg'))) await heroPoster(path.join(OUT_VIDEO, 'hero-dron-1080.mp4'), path.join(OUT_VIDEO, 'hero-dron.jpg'), 1920);
+if (!exists(path.join(OUT_VIDEO, 'hero-dron-mobile.jpg'))) await heroPoster(path.join(OUT_VIDEO, 'hero-dron-mobile.mp4'), path.join(OUT_VIDEO, 'hero-dron-mobile.jpg'), 720);
 
 // Short ambient loops for sub-page headers (single shot each).
 const AMBIENT = {
@@ -147,18 +165,5 @@ for (const [slug, [file, ss, t]] of Object.entries(REELS)) {
     console.log('✓ preview', slug, kb(prev));
   }
 }
-
-// Mobile hero: the vertical palace reel (720x1280), first 16 s.
-{
-  const out = path.join(OUT_VIDEO, 'hero-mobile.mp4');
-  if (!exists(out)) {
-    ff(['-t', '16', '-i', path.join(SRC_IG, 'reel-palace-DVi4D_YjNzM.mp4'), '-vf', `scale=720:-2,${GRADE}`, ...H264(30), out], out);
-    console.log('✓ hero-mobile', kb(out));
-  }
-  const p = path.join(OUT_VIDEO, 'hero-mobile.jpg');
-  if (!exists(p)) await poster(out, p, 720);
-}
-// Posters for the background loops / hero, regenerated independently if missing.
-if (!exists(path.join(OUT_VIDEO, 'hero.jpg'))) await poster(path.join(OUT_VIDEO, 'hero-1080.mp4'), path.join(OUT_VIDEO, 'hero.jpg'), 1920);
 
 console.log('Done.');

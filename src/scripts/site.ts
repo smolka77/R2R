@@ -78,8 +78,8 @@ if ('IntersectionObserver' in window && !reduceMotion) {
 /* Videos ------------------------------------------------------------------ */
 const pickSource = (v: HTMLVideoElement) => {
   const { src, srcHd, srcMobile } = v.dataset;
-  const portraitPhone = window.matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
-  if (srcMobile && portraitPhone) return srcMobile;
+  const portraitScreen = window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches;
+  if (srcMobile && portraitScreen) return srcMobile;
   if (srcHd && window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 1600) return srcHd;
   return src;
 };

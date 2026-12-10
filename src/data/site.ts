@@ -427,7 +427,36 @@ export const founderQuote = {
   role: 'inżynier, właściciel R2R',
 } as const;
 
+/**
+ * Founder's professional credentials – from his public card in the DOIIB register (dos.piib.org.pl)
+ * and his own statements (memberships, the Dominicans). Do not paraphrase the numbers.
+ */
+export const founderCredentials = {
+  title: 'mgr inż.',
+  registerUrl: 'https://dos.piib.org.pl/wizytowki/mgr-inz-rafal-andrzejczak',
+  mainBranch: 'budownictwo ogólne',
+  extraBranches: 'drogowa, mostowa',
+  licenceNo: '25/00/DUW',
+  licenceKind: 'do kierowania robotami budowlanymi',
+  memberNo: 'DOŚ/BO/2477/01',
+  bio: 'Inżynier budownictwa z ponad 30-letnim doświadczeniem zawodowym w wykonawstwie, nadzorze inwestorskim oraz kompleksowej obsłudze inwestycji. Specjalista w zakresie konstrukcji budowlanych, budownictwa ogólnego, infrastruktury drogowej, mostowej i hydrotechnicznej, a także realizacji inwestycji w obiektach objętych ochroną konserwatorską. Ekspert i audytor techniczny w zakresie oceny poprawności, kompletności i koordynacji wielobranżowej dokumentacji projektowej oraz kontroli procesów inwestycyjno-budowlanych pod względem technicznym, ekonomicznym i formalnoprawnym.',
+  chamber: {
+    name: 'Dolnośląska Okręgowa Izba Inżynierów Budownictwa',
+    short: 'DOIIB',
+    url: 'https://dos.piib.org.pl/',
+    statement: 'Jestem członkiem Dolnośląskiej Okręgowej Izby Inżynierów Budownictwa, delegatem na Krajowy Zjazd Izby oraz sędzią Sądu Odpowiedzialności Zawodowej.',
+    roles: ['Członek DOIIB', 'Delegat na Krajowy Zjazd Izby', 'Sędzia Sądu Odpowiedzialności Zawodowej'],
+  },
+  dominicans: {
+    name: 'Dominikanie we Wrocławiu',
+    url: 'https://wroclaw.dominikanie.pl/',
+    statement: 'Prowadzę wszystkie inwestycje dla wrocławskich Dominikanów, wykorzystując swoje uprawnienia konserwatorskie.',
+  },
+} as const;
+
 export const youtubeVideos = [
   { id: '-mw5xeZ8zyg', title: 'R2R – Intro' },
   { id: 'oZT6MgfdXGw', title: 'R2R – Versum' },
+  { id: 'VQ-zQVF5bu4', title: 'R2R – Monumentis' },
+  { id: 'd418HHlbOEc', title: 'R2R – Tertius' },
 ] as const;

@@ -5,7 +5,7 @@
  * (mobile portrait / HD / default) and respects prefers-reduced-motion and data saver.
  *
  *   <VideoBg name="bg-estate" toggle />               → /media/video/bg-estate.mp4 + .jpg
- *   <VideoBg src="/media/video/hero-720.mp4" hd="…" mobile="…" poster="…" mobilePoster="…" toggle />
+ *   <VideoBg src="/media/video/hero-dron-720.mp4" hd="…" mobile="…" poster="…" mobilePoster="…" toggle />
  *
  * `toggle` renders a pause/play button (WCAG 2.2.2); the parent must be position:relative.
  */
@@ -29,7 +29,7 @@ const posterSrc = poster ?? `${base}.jpg`;
 ---
 <div class:list={['video-bg', { 'video-bg--even': even }]}>
   <picture>
-    {mobilePoster && <source media="(max-width: 760px) and (orientation: portrait)" srcset={mobilePoster} />}
+    {mobilePoster && <source media="(orientation: portrait) and (max-width: 1100px)" srcset={mobilePoster} />}
     <img src={posterSrc} alt="" aria-hidden="true" fetchpriority={eager ? 'high' : undefined} loading={eager ? 'eager' : 'lazy'} decoding="async" />
   </picture>
   <video

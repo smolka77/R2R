@@ -50,7 +50,7 @@ Inne klasy: `.btn.btn--gold|--ghost|--dark|--sm|--block`, `.btn-row`, `.link-arr
 - `site.ts` – dane firmy, nawigacja, usługi, statystyki, realizacje (`projects`), proces, powody, cytat założyciela, filmy YouTube.
 - `gallery.json` – 51 wyselekcjonowanych zdjęć (kategoria, jakość 1–5, alt). Pliki w `src/assets/gallery/<kategoria>/<id>.jpg` – używać `astro:assets` (`<Image>`, `getImage`).
 - Zdjęcia z Instagrama: `src/assets/instagram/` (`rafal-andrzejczak.jpg`, `garaz-1..5.jpg`).
-- Wideo: `public/media/video/` – `hero-*.mp4`, `bg-*.mp4` (+ `.jpg` plakaty), `reel-<slug>.mp4` (+ `.jpg`).
+- Wideo: `public/media/video/` – `hero-dron-*.mp4` (hero strony głównej: `-720`/`-1080` poziomo, `-mobile` pionowo na ekranach w pionie do 1100 px), `bg-*.mp4` (+ `.jpg` plakaty), `reel-<slug>.mp4` (+ `.jpg`).
 
 ## Zasady treści
 
