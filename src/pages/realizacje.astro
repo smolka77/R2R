@@ -11,9 +11,6 @@ import { projects, projectCategories, services, social, type Project, type Proje
 import gallery from '../data/gallery.json';
 
 import founderImg from '../assets/instagram/rafal-andrzejczak.jpg';
-import garaz2 from '../assets/instagram/garaz-2.jpg';
-import garaz4 from '../assets/instagram/garaz-4.jpg';
-import garaz5 from '../assets/instagram/garaz-5.jpg';
 
 /* Helpers ------------------------------------------------------------------ */
 const plural = (n: number, one: string, few: string, many: string) => {
@@ -30,8 +27,8 @@ const catLabel = (id: ProjectCategory) => projectCategories.find((c) => c.id ===
 const heroImg = galleryImage('sportowe/p27.jpg');
 
 /* Instagram realisations ----------------------------------------------------
-   Only reels whose caption states R2R's role. The premium garage has its own section further down and
-   the flower-meadow reel is a commentary without a stated role, so both stay out of the grid and filters.
+   Only reels whose caption states R2R's role. The premium garage (visualisations) and the flower-meadow
+   reel (a commentary) have no stated role, so both stay out of the grid and filters.
    Editorial order: two features (heritage + public institution), then a grid that mixes categories. */
 const NOT_IN_GRID = ['garaz-premium', 'laki-kwietne'];
 const ORDER = [
@@ -93,33 +90,6 @@ const roleGroups = [
     items: withRole(/renowac/i, /konserwator/i),
   } satisfies RoleGroup,
 ].filter((g): g is RoleGroup => g !== null && g.items.length > 0);
-
-/* Garaż premium – Instagram carousel (visualisations) + reel ------------------------------
-   The slides carry their own dark frame and a cropped logo; each tile is zoomed (scale 1.28) around the
-   render so only the picture shows. `focus` is the object-position that centres the render in the tile.
-   The slide with burned-in text (garaz-1) and the annotated plan view (garaz-3) are left out. */
-const garageProject = projects.find((p) => p.slug === 'garaz-premium');
-const GARAGE_POST = 'https://www.instagram.com/p/DaYEOARisQL/';
-const garageShots = [
-  {
-    img: garaz4,
-    wide: false,
-    focus: '50% 50%',
-    alt: 'Wizualizacja frontu garażu za dnia: betonowa bryła z drewnianym pasem elewacji i przeszkloną tylną ścianą',
-  },
-  {
-    img: garaz2,
-    wide: false,
-    focus: '50% 50%',
-    alt: 'Dwie wizualizacje garażu z podświetlonym wnętrzem – zimą po zmroku i jesienią o zachodzie słońca',
-  },
-  {
-    img: garaz5,
-    wide: true,
-    focus: '50% 69.4%',
-    alt: 'Wizualizacja garażu nocą z liniowym oświetleniem stropu, dwoma samochodami i motocyklem',
-  },
-];
 
 /* Photo archive (gallery.json) ------------------------------------------------
    Thumbnails are laid out from tile templates that fill complete rows at 4 columns (desktop)
@@ -613,58 +583,6 @@ const videoLd = {
     </div>
   </section>
 
-  <!-- GARAŻ PREMIUM (Instagram post + reel) ---------------------------------->
-  {garageProject && (
-    <section class="section section--alt section--bordered" aria-labelledby="garage-title">
-      <div class="container container--wide">
-        <div class="split split--5-7 garage">
-          <div class="reveal">
-            <p class="eyebrow">Z Instagrama</p>
-            <h2 class="h2" id="garage-title">Garaż premium – <em>detal</em> ma znaczenie</h2>
-            <p class="lead mt-2">
-              Beton architektoniczny, aluminium, szkło i drewno klejone tworzą minimalistyczną przestrzeń
-              o ponadczasowym charakterze. W takim obiekcie każde połączenie materiałów jest na widoku – dlatego
-              jakość wykonania trzeba kontrolować na każdym etapie.
-            </p>
-            <dl class="facts">
-              <div>
-                <dt>Materiały</dt>
-                <dd>beton architektoniczny, aluminium, szkło, drewno klejone</dd>
-              </div>
-              <div>
-                <dt>Wymiary</dt>
-                <dd>6,8 × 6,8 m (według wizualizacji)</dd>
-              </div>
-            </dl>
-            <div class="btn-row mt-3">
-              <button class="btn btn--gold btn--sm" type="button" data-reel={garageProject.slug} aria-haspopup="dialog">
-                <Icon name="play" /> Obejrzyj film<span class="sr-only">: {garageProject.title}</span>
-              </button>
-              <a class="link-arrow link-arrow--lead garage__ig" href={GARAGE_POST} target="_blank" rel="noopener">
-                <Icon name="instagram" />Wpis na Instagramie<span class="sr-only"> (otwiera się w nowej karcie)</span>
-              </a>
-            </div>
-            <p class="small muted mt-2">
-              Grafiki to wizualizacje garażu z wpisu na {social.instagram.handle}, film – nagranie gotowego obiektu.
-            </p>
-          </div>
-          <div class="garage-shots reveal reveal-delay-1">
-            {garageShots.map((g) => (
-              <div class:list={['garage-shot', { 'garage-shot--wide': g.wide }]} style={`--focus: ${g.focus}`}>
-                <Image
-                  src={g.img}
-                  alt={g.alt}
-                  widths={g.wide ? [640, 960, 1280, 1440] : [360, 540, 720, 1080]}
-                  sizes={g.wide ? '(max-width: 900px) 118vw, 66vw' : '(max-width: 900px) 58vw, 34vw'}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  )}
-
   <!-- INSTAGRAM CTA ---------------------------------------------------------->
   <section class="section section--bordered ig-cta" aria-labelledby="ig-title">
     <div class="container container--wide">
@@ -775,7 +693,7 @@ const videoLd = {
   .filter:hover { border-color: var(--gold); color: var(--gold-light); }
   .filter[aria-pressed='true'] { background: var(--gold-grad); border-color: transparent; color: #17130d; }
   .filter__count { font-weight: 500; letter-spacing: 0; opacity: 0.7; font-variant-numeric: tabular-nums; }
-  .filters-bar__ig, .project__ig, .garage__ig { display: inline-flex; align-items: center; min-height: 44px; }
+  .filters-bar__ig, .project__ig { display: inline-flex; align-items: center; min-height: 44px; }
 
   @media (max-width: 760px) {
     .filters-bar { display: block; padding-bottom: 14px; }
@@ -856,7 +774,7 @@ const videoLd = {
   .project__quote footer { margin-top: 8px; font-size: 0.78rem; letter-spacing: 0.06em; color: var(--text-3); }
   .project__actions { margin-top: 30px; gap: 14px 28px; }
 
-  /* Facts list (features + garage) */
+  /* Facts list (features) */
   .facts { width: 100%; margin: 28px 0 0; border-top: 1px solid var(--line); }
   .facts > div {
     display: grid; grid-template-columns: minmax(110px, 0.34fr) minmax(0, 1fr); gap: 6px 24px; align-items: center;
@@ -1078,10 +996,12 @@ const videoLd = {
 
   @media (max-width: 760px) {
     .archive-nav { position: static; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; }
-    .archive-nav ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    /* equal tiles: every row as tall as the tallest one, labels wrap inside */
+    .archive-nav ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+    .archive-nav li { display: flex; }
     .archive-nav li + li { border-left: 0; }
     .archive-nav a, .archive-nav li:first-child a {
-      min-height: 52px; padding: 10px 14px; gap: 10px;
+      width: 100%; height: 100%; min-height: 64px; padding: 10px 14px; gap: 10px; line-height: 1.3;
       border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 0.82rem;
     }
     .archive-nav a::after { display: none; }
@@ -1092,17 +1012,6 @@ const videoLd = {
   @media (max-width: 680px) {
     .cat-head { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     .cat-head__num { font-size: 2.4rem; }
-  }
-
-  /* Garage ------------------------------------------------------------- */
-  .garage-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1vw, 12px); }
-  .garage-shot { position: relative; overflow: hidden; aspect-ratio: 1; background: var(--surface); border-radius: var(--radius); }
-  .garage-shot--wide { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
-  /* The Instagram slides frame each render with a dark border; zooming past it shows the render edge to edge. */
-  .garage-shot :global(img) {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; object-position: var(--focus, 50% 50%);
-    transform: scale(1.28);
   }
 
   /* Instagram CTA ---------------------------------------------------- */
