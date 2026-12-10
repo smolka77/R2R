@@ -463,6 +463,12 @@ body.nav-open { overflow: hidden; }
 .video-bg video, .video-bg img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
 }
+/* Decorative videos (backgrounds, reel previews): no browser overlay buttons (cast, pop-out, PiP).
+   pointer-events: none keeps the pointer off the <video>, so hover-triggered browser/extension
+   controls do not appear; clicks still reach the card button underneath. */
+.video-bg video, .reel video { pointer-events: none; }
+.video-bg video::-internal-media-controls-overlay-cast-button,
+.reel video::-internal-media-controls-overlay-cast-button { display: none; }
 .video-bg::after {
   content: '';
   position: absolute; inset: 0;
