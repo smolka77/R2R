@@ -11,6 +11,7 @@ import {
 } from '../data/site';
 
 import founderImg from '../assets/instagram/rafal-andrzejczak.jpg';
+import inspectorImg from '../assets/instagram/rafal-andrzejczak-inspektor.jpg';
 import hallImg from '../assets/gallery/zabytkowe/p48.jpg';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -166,8 +167,8 @@ const aboutLd = [
   <!-- FOUNDER STORY (ivory) ---------------------------------------------->
   <section class="section section--ivory story" id="historia" aria-labelledby="story-title">
     <div class="container container--wide">
-      <div class="split split--7-5 split--top">
-        <div class="reveal">
+      <div class="story__grid">
+        <div class="story__intro reveal">
           <p class="eyebrow">Założyciel</p>
           <h2 class="h2" id="story-title">Wiedza techniczna i <em>praktyka rynkowa</em></h2>
           <div class="prose story__text">
@@ -184,7 +185,20 @@ const aboutLd = [
           </div>
         </div>
 
-        <figure class="story__quote reveal reveal-delay-1">
+        <figure class="story__photo frame reveal reveal-delay-1">
+          <Image
+            src={inspectorImg}
+            alt="Rafał Andrzejczak w białym kasku i kamizelce z napisem „Inspektor nadzoru”, z założonymi rękami, na tle ceglanego muru"
+            widths={[360, 540, 720, 1024]}
+            sizes="(max-width: 900px) min(88vw, 520px), 34vw"
+          />
+          <figcaption class="story__photo-cap">
+            <span>{cred.title} {company.owner}</span>
+            <span>Inspektor nadzoru · nr upr. {cred.licenceNo}</span>
+          </figcaption>
+        </figure>
+
+        <figure class="story__quote reveal">
           <blockquote>
             <p class="story__quote-lead">„{founderQuote.lead}”</p>
             <p>{founderQuote.body}</p>
@@ -821,6 +835,31 @@ const aboutLd = [
   }
 
   /* Story (ivory) ---------------------------------------------------- */
+  .story__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'intro photo' 'quote photo';
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(40px, 6vw, 110px);
+    row-gap: clamp(36px, 4vw, 56px);
+  }
+  .story__intro { grid-area: intro; }
+  .story__quote { grid-area: quote; align-self: end; }
+  .story__photo { grid-area: photo; align-self: start; margin: 14px 14px 0 0; }
+  .story__photo :global(img) { display: block; aspect-ratio: 2 / 3; box-shadow: 0 30px 60px -30px rgba(28, 26, 23, 0.45); }
+  .story__photo-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 48px 24px 20px;
+    background: linear-gradient(0deg, rgba(10, 10, 12, 0.82), rgba(10, 10, 12, 0));
+    color: #fff;
+  }
+  .story__photo-cap span:first-child { font-size: 1rem; font-weight: 500; }
+  .story__photo-cap span:last-child { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); }
+  @media (max-width: 900px) {
+    .story__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'photo' 'quote'; grid-template-rows: none; }
+    .story__photo { justify-self: center; width: min(100%, 520px); margin: 8px 8px 0 0; }
+  }
   .story__text { margin-top: 28px; max-width: 62ch; }
   .story__text p:first-child { font-size: 1.12rem; color: var(--ink); }
   .story__quote {

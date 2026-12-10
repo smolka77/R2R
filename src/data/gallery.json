@@ -610,5 +610,101 @@
     "title": "Ruiny pałacu w Smolcu",
     "orientation": "portrait",
     "subject": "Portrait-format ground view of ruined historic red-brick palace walls with an intact tower, overgrown with vegetation beside an algae-covered pond (Smolec)."
+  },
+  {
+    "id": "n01",
+    "src": "mieszkaniowe/n01.jpg",
+    "category": "mieszkaniowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Zbrojenie stropu z deskowaniem otworów, w tle ceglane ściany budynku w stanie surowym, dźwig i chmury na niebie",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Rebar mesh of a slab with formwork boxes, brick walls of the building shell, crane and dramatic sky."
+  },
+  {
+    "id": "n02",
+    "src": "uslugowe/n02.jpg",
+    "category": "uslugowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Budowa obiektu o konstrukcji murowano-żelbetowej – ściany z pustaków, wieńce i zbrojenie słupów, żurawie wieżowe w słońcu",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Large building shell: hollow-brick walls with concrete columns, rebar cages, tower cranes, sunny sky."
+  },
+  {
+    "id": "n03",
+    "src": "uslugowe/n03.jpg",
+    "category": "uslugowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Rusztowanie wzdłuż ceglanej elewacji budynku w budowie, w tle żuraw wieżowy",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Scaffolding along a brick facade of a building under construction, tower crane behind, road in the foreground."
+  },
+  {
+    "id": "n04",
+    "src": "zabytkowe/n04.jpg",
+    "category": "zabytkowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Gotycki ceglany kościół z porośniętą bluszczem ścianą i rusztowaniem przy wieży podczas prac konserwatorskich",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Gothic brick church with ivy-covered wall and a scaffolding tower during conservation works."
+  },
+  {
+    "id": "n05",
+    "src": "zabytkowe/n05.jpg",
+    "category": "zabytkowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Remont zabytkowej więźby dachowej – nowe belki stropowe obok oryginalnych drewnianych elementów",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Historic roof truss under renovation: new floor beams next to original timber framing."
+  },
+  {
+    "id": "n06",
+    "src": "zabytkowe/n06.jpg",
+    "category": "zabytkowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Odnowiony pałac z kolumnowym portykiem, balkonem z kutą balustradą i brukowanym podjazdem",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Restored palace with columned portico, wrought-iron balcony and cobbled driveway."
+  },
+  {
+    "id": "n07",
+    "src": "zabytkowe/n07.jpg",
+    "category": "zabytkowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Zabytkowy budynek z wieżą i szklanym szybem windy dobudowanym przy adaptacji obiektu",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Historic building with a tower and a modern glass lift shaft added during adaptation."
+  },
+  {
+    "id": "n08",
+    "src": "zabytkowe/n08.jpg",
+    "category": "zabytkowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Barokowa figura św. Jana Nepomucena z aureolą z gwiazd na tle błękitnego nieba",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Baroque statue of St John of Nepomuk with a star halo against blue sky."
   }
 ]
