@@ -17,11 +17,24 @@ export const company = {
   city: 'Kobierzyce',
   region: 'Dolny Śląsk',
   serviceArea: 'Wrocław i Dolny Śląsk',
+  /** One-sentence description reused in meta tags, JSON-LD and llms.txt (answer-first, quotable). */
+  summary:
+    'R2R – Biuro Obsługi Inwestycji to firma inżyniera Rafała Andrzejczaka z Kobierzyc pod Wrocławiem, która od ponad 20 lat reprezentuje inwestorów na budowie: prowadzi nadzór inwestorski (inspektor nadzoru), inwestorstwo zastępcze, nadzór konserwatorski przy zabytkach, przeglądy okresowe budynków i doradztwo budowlane we Wrocławiu i na Dolnym Śląsku.',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=ul.+Sportowa+44,+55-040+Kobierzyce',
   mapsEmbed: 'https://www.google.com/maps?q=ul.%20Sportowa%2044%2C%2055-040%20Kobierzyce&z=15&output=embed',
   yearsLabel: 'ponad 20 lat',
   /** Contact form endpoint (e.g. Formspree / Basin / own PHP). Empty = the form opens the visitor's e-mail app. */
   formEndpoint: '',
+} as const;
+
+/**
+ * Where R2R works – for local SEO copy and JSON-LD areaServed. The office is in Kobierzyce (powiat
+ * wrocławski); published realisations are in Wrocław, Kobierzyce and Woskowice Małe (woj. opolskie).
+ */
+export const serviceArea = {
+  core: ['Wrocław', 'Kobierzyce', 'Bielany Wrocławskie', 'Siechnice', 'Kąty Wrocławskie', 'Długołęka', 'Czernica', 'Żórawina', 'Sobótka'],
+  region: ['Oława', 'Oleśnica', 'Trzebnica', 'Środa Śląska', 'Oborniki Śląskie', 'Świdnica', 'Strzelin'],
+  text: 'Najczęściej pracujemy we Wrocławiu i w powiecie wrocławskim, ale obsługujemy inwestycje na całym Dolnym Śląsku, a przy obiektach zabytkowych także w województwie opolskim.',
 } as const;
 
 export const social = {

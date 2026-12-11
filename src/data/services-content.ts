@@ -23,12 +23,17 @@ export type ServiceContent = {
   related: string[];
   article?: { href: string; label: string };
   seo: { title: string; description: string };
+  /**
+   * Answer-first definition shown in a "W skrócie" box at the top of the service page – 2–3 plain
+   * sentences that search engines and AI assistants can quote on their own.
+   */
+  summary: string;
 };
 
 export const serviceContent: Record<string, ServiceContent> = {
   'nadzor-inwestorski': {
     html: 'Nadzór <em>inwestorski</em>',
-    h1: 'Nadzór inwestorski – <em>inspektor nadzoru</em> po Twojej stronie',
+    h1: 'Nadzór inwestorski we Wrocławiu – <em>inspektor nadzoru</em> po Twojej stronie',
     kicker: 'Kontrola budowy',
     when: 'Budujesz i chcesz mieć pewność, że wykonawca trzyma się projektu, umowy i przepisów.',
     who: 'inwestorzy prywatni, deweloperzy, firmy i instytucje publiczne',
@@ -37,13 +42,14 @@ export const serviceContent: Record<string, ServiceContent> = {
     related: ['hala-kobierzyce', 'lukasiewicz-port', 'ue-wroclaw'],
     article: { href: '/warto-wiedziec/inspektor-nadzoru/', label: 'Obowiązki inspektora nadzoru' },
     seo: {
-      title: 'Nadzór inwestorski i inspektor nadzoru – Wrocław',
-      description: 'Inspektor nadzoru inwestorskiego dla Twojej budowy: kontrola jakości robót, odbiory, dziennik budowy i rozliczenia wykonawcy. 6 specjalności, Wrocław i okolice.',
+      title: 'Inspektor nadzoru Wrocław – nadzór inwestorski',
+      description: 'Inspektor nadzoru we Wrocławiu i okolicach: kontrola jakości robót, odbiory, dziennik budowy i rozliczenia wykonawcy. Domy, osiedla, hale, obiekty publiczne.',
     },
+    summary: 'Nadzór inwestorski to kontrola budowy prowadzona w imieniu inwestora przez inspektora nadzoru z uprawnieniami budowlanymi (art. 25 Prawa budowlanego). Inspektor sprawdza zgodność robót z projektem, pozwoleniem na budowę i przepisami, odbiera roboty zanikające i końcowe oraz kontroluje rozliczenia wykonawcy. R2R prowadzi nadzór inwestorski we Wrocławiu i na Dolnym Śląsku – przy domach jednorodzinnych, osiedlach, halach, uczelniach i obiektach użyteczności publicznej.',
   },
   'inwestorstwo-zastepcze': {
     html: 'Inwestorstwo <em>zastępcze</em>',
-    h1: 'Inwestorstwo zastępcze – <em>prowadzimy</em> inwestycję za Ciebie',
+    h1: 'Inwestor zastępczy we Wrocławiu – <em>prowadzimy</em> inwestycję za Ciebie',
     kicker: 'Pełne zastępstwo inwestora',
     when: 'Brakuje Ci czasu lub zespołu, by samodzielnie poprowadzić całą inwestycję.',
     who: 'inwestorzy, którym brakuje czasu lub własnego zespołu – firmy, uczelnie i instytucje publiczne',
@@ -52,13 +58,14 @@ export const serviceContent: Record<string, ServiceContent> = {
     related: ['ue-wroclaw'],
     article: { href: '/warto-wiedziec/inwestor-zastepczy/', label: 'Jak wybrać inwestora zastępczego' },
     seo: {
-      title: 'Inwestor zastępczy – inwestorstwo zastępcze, Wrocław',
-      description: 'Inwestor zastępczy prowadzi budowę w Twoim imieniu: przetarg i wybór wykonawcy, umowy, koordynacja, rozliczenie i pozwolenie na użytkowanie. R2R, Wrocław.',
+      title: 'Inwestor zastępczy Wrocław – inwestorstwo zastępcze',
+      description: 'Inwestor zastępczy prowadzi budowę w Twoim imieniu: wybór wykonawcy, umowy, koordynacja, rozliczenie i pozwolenie na użytkowanie. Wrocław i Dolny Śląsk.',
     },
+    summary: 'Inwestor zastępczy to firma, która na podstawie umowy prowadzi inwestycję w imieniu inwestora – od wyboru generalnego wykonawcy, przez umowy, koordynację budowy i kontrolę kosztów, po rozliczenie i pozwolenie na użytkowanie. R2R pełni tę rolę dla firm, instytucji publicznych i inwestorów prywatnych we Wrocławiu i na Dolnym Śląsku – m.in. dla Uniwersytetu Ekonomicznego we Wrocławiu.',
   },
   'nadzor-konserwatorski': {
     html: 'Nadzór <em>konserwatorski</em>',
-    h1: 'Nadzór konserwatorski – <em>zabytki</em> pod fachową opieką',
+    h1: 'Nadzór konserwatorski przy zabytkach – <em>Wrocław</em> i Dolny Śląsk',
     kicker: 'Prace przy zabytkach',
     when: 'Planujesz remont lub prace konserwatorskie przy obiekcie wpisanym do rejestru zabytków.',
     who: 'właściciele i zarządcy obiektów wpisanych do rejestru zabytków – m.in. pałaców, kościołów i zabytkowych gmachów',
@@ -67,35 +74,39 @@ export const serviceContent: Record<string, ServiceContent> = {
     related: ['dominikanie', 'awf-witelona', 'palac-woskowice', 'zus-pretficza', 'woskowice-sklepienie'],
     article: { href: '/warto-wiedziec/nadzor-konserwatorski/', label: 'Wymagania przy zabytkach' },
     seo: {
-      title: 'Nadzór konserwatorski przy zabytkach – Wrocław',
+      title: 'Nadzór konserwatorski Wrocław – prace przy zabytkach',
       description: 'Nadzór inwestorski przy zabytkach wpisanych do rejestru (art. 37c ustawy o ochronie zabytków): kościoły, pałace i zabytkowe gmachy we Wrocławiu i regionie.',
     },
+    summary: 'Nadzór konserwatorski to nadzór inwestorski nad pracami przy zabytku wpisanym do rejestru, który zgodnie z art. 37c ustawy o ochronie zabytków może pełnić tylko osoba z uprawnieniami budowlanymi i co najmniej 18-miesięczną praktyką przy robotach przy zabytkach. R2R prowadzi taki nadzór m.in. przy kościele św. Wojciecha (Dominikanów) we Wrocławiu, budynku AWF przy ul. Witelona, gmachu ZUS przy ul. Pretficza i pałacu w Woskowicach Małych.',
   },
   'przeglady-okresowe': {
     html: 'Kontrole i przeglądy <em>okresowe</em>',
-    h1: 'Kontrole i przeglądy <em>okresowe</em> budynków',
+    h1: 'Przeglądy okresowe budynków – kontrole <em>roczne</em> i pięcioletnie',
     kicker: 'Obiekty w użytkowaniu',
     when: 'Jako właściciel lub zarządca musisz zlecać obowiązkowe kontrole stanu technicznego budynku.',
     who: 'właściciele i zarządcy budynków mieszkalnych, usługowych i użyteczności publicznej',
     alt: 'Osiedle wielorodzinne z czerwonymi dachami mansardowymi i balkonami, przed budynkami zielony trawnik',
     related: [],
+    article: { href: '/warto-wiedziec/przeglad-okresowy-budynku/', label: 'Przegląd roczny i pięcioletni – poradnik' },
     seo: {
-      title: 'Przeglądy okresowe budynków (art. 62) – Wrocław',
-      description: 'Roczne i pięcioletnie kontrole stanu technicznego budynków zgodnie z art. 62 Prawa budowlanego, protokoły z zaleceniami i książki obiektów budowlanych.',
+      title: 'Przegląd budynku Wrocław – kontrole roczne i 5-letnie',
+      description: 'Przeglądy roczne i pięcioletnie budynków zgodnie z art. 62 Prawa budowlanego: protokoły z zaleceniami, książki obiektów budowlanych. Wrocław i Dolny Śląsk.',
     },
+    summary: 'Przegląd okresowy to obowiązkowa kontrola stanu technicznego budynku w czasie jego użytkowania, wynikająca z art. 62 Prawa budowlanego – co najmniej raz w roku i raz na 5 lat, a przy dużych obiektach dwa razy w roku. Obowiązek spoczywa na właścicielu lub zarządcy. R2R przeprowadza przeglądy budynków mieszkalnych, usługowych i użyteczności publicznej we Wrocławiu i okolicach, sporządza protokoły z zaleceniami i prowadzi książki obiektów budowlanych.',
   },
   'doradztwo-techniczne': {
     html: 'Doradztwo i obsługa <em>inwestycji</em>',
-    h1: 'Doradztwo i obsługa inwestycji – <em>zanim</em> ruszy budowa',
+    h1: 'Doradztwo budowlane i obsługa inwestycji – <em>zanim</em> ruszy budowa',
     kicker: 'Przygotowanie inwestycji',
     when: 'Przed startem budowy chcesz sprawdzić dokumentację, budżet i harmonogram.',
     who: 'inwestorzy na etapie planowania i przygotowania inwestycji',
     alt: 'Przestronny salon domu jednorodzinnego z kominkiem obłożonym trawertynem i drewnianymi schodami na antresolę',
     related: [],
     seo: {
-      title: 'Doradztwo budowlane i audyt dokumentacji – Wrocław',
-      description: 'Audyt dokumentacji projektowej, kosztorysy i wycena prac, harmonogramy rzeczowo-finansowe, umowy o roboty budowlane i doradztwo w doborze technologii.',
+      title: 'Doradztwo budowlane Wrocław – audyt i kosztorysy',
+      description: 'Audyt dokumentacji projektowej, kosztorysy i wycena prac, harmonogramy rzeczowo-finansowe, umowy o roboty budowlane i dobór technologii. Wrocław i Dolny Śląsk.',
     },
+    summary: 'Doradztwo budowlane to pomoc inwestorowi na etapie przygotowania budowy: audyt dokumentacji projektowej, kosztorys i wycena robót, harmonogram rzeczowo-finansowy, umowa z wykonawcą oraz dobór materiałów i technologii. Dzięki temu budżet i terminy są realne, zanim zostanie podpisana umowa z wykonawcą. R2R doradza inwestorom we Wrocławiu i na Dolnym Śląsku.',
   },
 };
 
@@ -144,5 +155,82 @@ export const faq: { q: string; a: string; service: string }[] = [
     service: 'doradztwo-techniczne',
     q: 'W czym pomagamy przed rozpoczęciem budowy?',
     a: 'Na etapie przygotowania inwestycji sprawdzamy dokumentację projektową, wyceniamy prace i przygotowujemy kosztorysy, układamy harmonogramy rzeczowo-finansowe, pomagamy w przygotowaniu umów o roboty budowlane i doradzamy w doborze materiałów oraz technologii. Dzięki temu budżet i harmonogram są realne, zanim podpiszesz umowę z wykonawcą.',
+  },
+  {
+    service: 'nadzor-inwestorski',
+    q: 'Ile kosztuje inspektor nadzoru?',
+    a: 'Cena zależy od rodzaju i wielkości obiektu, liczby branż objętych nadzorem, czasu trwania budowy i tego, jak często inspektor ma być na budowie. Wynagrodzenie może mieć formę ryczałtu za całą inwestycję, stawki miesięcznej albo opłaty za poszczególne wizyty i odbiory. Wycenę przygotowujemy indywidualnie – po krótkiej rozmowie i zapoznaniu się z projektem i harmonogramem budowy.',
+  },
+  {
+    service: 'nadzor-inwestorski',
+    q: 'Czy przy budowie domu jednorodzinnego potrzebny jest inspektor nadzoru?',
+    a: 'Zwykle nie jest obowiązkowy – chyba że organ nałoży taki obowiązek w decyzji o pozwoleniu na budowę. Mimo to wielu inwestorów zatrudnia inspektora, bo najdroższe błędy powstają na etapach, których później nie widać: przy zbrojeniu fundamentów i stropów, izolacjach przeciwwilgociowych, więźbie dachowej czy instalacjach przed zakryciem tynkami. Inspektor sprawdza je przed zakryciem, odbiera roboty i weryfikuje rozliczenia z wykonawcą.',
+  },
+  {
+    service: 'nadzor-inwestorski',
+    q: 'Jak często inspektor nadzoru jest na budowie?',
+    a: 'Częstotliwość wizyt ustalamy w umowie – zależy od skali inwestycji i tempa prac. Inspektor przyjeżdża zawsze na kluczowe etapy: odbiory robót zanikających i ulegających zakryciu (np. zbrojenia przed betonowaniem), odbiory częściowe i końcowe, próby i rozruchy instalacji. Przy dużych inwestycjach obecność na budowie jest regularna, a inwestor dostaje raporty z postępu prac.',
+  },
+  {
+    service: 'inwestorstwo-zastepcze',
+    q: 'Kiedy warto zatrudnić inwestora zastępczego?',
+    a: 'Gdy inwestor nie ma czasu, doświadczenia lub własnego działu technicznego, by samodzielnie poprowadzić budowę – np. firma budująca halę lub biurowiec, instytucja publiczna modernizująca budynek albo inwestor prywatny przy dużej inwestycji. Inwestor zastępczy bierze na siebie wybór wykonawcy, umowy, koordynację uczestników budowy, kontrolę kosztów i formalności aż do pozwolenia na użytkowanie.',
+  },
+  {
+    service: 'inwestorstwo-zastepcze',
+    q: 'Czy pracujecie jako inwestor zastępczy dla instytucji publicznych?',
+    a: 'Tak. Dla Uniwersytetu Ekonomicznego we Wrocławiu pełniliśmy rolę inwestora zastępczego i nadzoru inwestorskiego przy nadbudowie i przebudowie budynku D (sale dydaktyczne, strefa gastronomiczna i strefa studenta), a dla Sieci Badawczej Łukasiewicz – PORT prowadziliśmy nadzór inwestorski przy termomodernizacji i przebudowie budynków.',
+  },
+  {
+    service: 'nadzor-konserwatorski',
+    q: 'Kto może pełnić nadzór inwestorski przy zabytku?',
+    a: 'Zgodnie z art. 37c ustawy o ochronie zabytków i opiece nad zabytkami nadzór inwestorski przy zabytku wpisanym do rejestru może wykonywać osoba, która ma uprawnienia budowlane w odpowiedniej specjalności i przez co najmniej 18 miesięcy brała udział w robotach budowlanych przy zabytkach nieruchomych wpisanych do rejestru lub inwentarza muzeum. Rafał Andrzejczak spełnia te wymagania i prowadzi m.in. wszystkie inwestycje wrocławskich Dominikanów.',
+  },
+  {
+    service: 'nadzor-konserwatorski',
+    q: 'Przy jakich zabytkach prowadziliście nadzór?',
+    a: 'Między innymi przy pracach konserwatorskich elewacji gotyckiego kościoła św. Wojciecha (Dominikanów) przy pl. Dominikańskim we Wrocławiu, renowacji historycznego budynku Akademii Wychowania Fizycznego przy ul. Witelona, renowacji elewacji gmachu ZUS przy ul. Pretficza we Wrocławiu oraz renowacji elewacji i sklepień ze sztukaterią w pałacu w Woskowicach Małych.',
+  },
+  {
+    service: 'przeglady-okresowe',
+    q: 'Kiedy przegląd budynku trzeba robić dwa razy w roku?',
+    a: 'Gdy budynek ma powierzchnię zabudowy powyżej 2000 m² albo inny obiekt budowlany ma powierzchnię dachu powyżej 1000 m². Taką kontrolę przeprowadza się co najmniej dwa razy w roku – w terminach do 31 maja i do 30 listopada (art. 62 ust. 1 pkt 3 Prawa budowlanego). Każda kontrola kończy się protokołem i wpisem do książki obiektu budowlanego.',
+  },
+  {
+    service: 'przeglady-okresowe',
+    q: 'Kto może przeprowadzić przegląd pięcioletni budynku?',
+    a: 'Osoba z uprawnieniami budowlanymi w odpowiedniej specjalności. Kontrolę instalacji elektrycznych, piorunochronnych i gazowych wykonują osoby z kwalifikacjami wymaganymi przy eksploatacji tych urządzeń. Przeprowadzamy kontrole stanu technicznego budynków i koordynujemy pomiary branżowe, tak aby właściciel dostał komplet protokołów.',
+  },
+  {
+    service: 'doradztwo-techniczne',
+    q: 'Po co sprawdzać dokumentację projektową przed budową?',
+    a: 'Błędy i braki w projekcie – np. niespójności między branżami, brakujące detale czy nieprecyzyjny opis materiałów – wychodzą zwykle dopiero na budowie, gdy ich poprawienie kosztuje najwięcej i opóźnia prace. Audyt dokumentacji przed wyborem wykonawcy pozwala je usunąć wcześniej, a także przygotować rzetelny przedmiar, kosztorys i umowę z wykonawcą, w której nie ma miejsca na dopłaty za „nieprzewidziane” roboty.',
+  },
+];
+
+/**
+ * General questions shown on the home page (with FAQPage markup). Service-specific questions live in
+ * `faq` above – keep the two lists free of duplicates.
+ */
+export const homeFaq: { q: string; a: string }[] = [
+  {
+    q: 'Czym zajmuje się R2R – Biuro Obsługi Inwestycji?',
+    a: 'R2R reprezentuje inwestora na budowie. Prowadzimy nadzór inwestorski (inspektor nadzoru), pełnimy funkcję inwestora zastępczego, nadzorujemy prace przy zabytkach, przeprowadzamy przeglądy okresowe budynków i doradzamy na etapie przygotowania inwestycji. Nie jesteśmy wykonawcą – kontrolujemy, czy budowa jest prowadzona zgodnie z projektem, pozwoleniem na budowę, przepisami i budżetem.',
+  },
+  {
+    q: 'Na jakim obszarze działacie?',
+    a: 'Biuro mieści się w Kobierzycach (ul. Sportowa 44), tuż przy Wrocławiu. Najczęściej pracujemy we Wrocławiu i w powiecie wrocławskim – m.in. w Kobierzycach, Bielanach Wrocławskich, Siechnicach, Kątach Wrocławskich i Długołęce – ale obsługujemy inwestycje na całym Dolnym Śląsku, a przy obiektach zabytkowych także w województwie opolskim.',
+  },
+  {
+    q: 'Kto prowadzi nadzór i jakie ma uprawnienia?',
+    a: 'Nadzór prowadzi mgr inż. Rafał Andrzejczak – inżynier budownictwa z ponad 30-letnim doświadczeniem, z uprawnieniami budowlanymi nr 25/00/DUW (budownictwo ogólne, dodatkowo drogownictwo i mosty). Jest członkiem Dolnośląskiej Okręgowej Izby Inżynierów Budownictwa (nr DOŚ/BO/2477/01), delegatem na Krajowy Zjazd Izby i sędzią Sądu Odpowiedzialności Zawodowej, a dzięki uprawnieniom konserwatorskim prowadzi wszystkie inwestycje wrocławskich Dominikanów.',
+  },
+  {
+    q: 'Dla kogo pracujecie?',
+    a: 'Dla inwestorów prywatnych budujących lub remontujących domy, deweloperów i firm (osiedla, hale, obiekty usługowe i przemysłowe), instytucji publicznych – takich jak Uniwersytet Ekonomiczny we Wrocławiu, Akademia Wychowania Fizycznego czy Sieć Badawcza Łukasiewicz – oraz właścicieli zabytków, w tym parafii i zakonów.',
+  },
+  {
+    q: 'Jak wygląda rozpoczęcie współpracy?',
+    a: 'Wystarczy zadzwonić pod numer +48 601 752 155, napisać na biuro@r2r.com.pl albo wypełnić formularz kontaktowy. Opisz inwestycję – rodzaj obiektu, lokalizację, etap i planowany termin – i jeśli możesz, prześlij projekt lub pozwolenie na budowę. Doradzimy zakres nadzoru, przygotujemy wycenę i umowę.',
   },
 ];

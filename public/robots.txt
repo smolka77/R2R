@@ -1,4 +1,28 @@
+# R2R – Biuro Obsługi Inwestycji (r2r.com.pl)
+# Wyszukiwarki i asystenci AI są mile widziani – cała strona jest publiczna.
+
 User-agent: *
 Allow: /
 
+# Wyszukiwarki
+User-agent: Googlebot
+User-agent: Bingbot
+Allow: /
+
+# Asystenci i wyszukiwarki AI (ChatGPT, Claude, Perplexity, Gemini, Copilot, Apple)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+
 Sitemap: https://r2r.com.pl/sitemap.xml
+# Podsumowanie strony dla modeli językowych: https://r2r.com.pl/llms.txt

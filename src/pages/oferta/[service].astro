@@ -14,7 +14,7 @@ import ReelCard from '../../components/ReelCard.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { galleryImage } from '../../lib/images';
-import { company, services, specialties, process, social } from '../../data/site';
+import { company, services, specialties, process, social, serviceArea } from '../../data/site';
 import { serviceContent, faq } from '../../data/services-content';
 
 export const getStaticPaths = (() => services.map((s) => ({ params: { service: s.id } }))) satisfies GetStaticPaths;
@@ -40,13 +40,14 @@ const ld = [
     '@id': `${pageUrl}#service`,
     name: s.title,
     serviceType: s.title,
-    description: s.lead,
+    description: c.summary,
     url: pageUrl,
+    audience: { '@type': 'Audience', audienceType: c.who },
     image: new URL(`/og/oferta-${s.id}.jpg`, Astro.site).toString(),
     provider: { '@id': new URL('/#organization', Astro.site).toString() },
     areaServed: [
-      { '@type': 'City', name: 'Wrocław' },
-      { '@type': 'AdministrativeArea', name: 'Dolny Śląsk' },
+      ...serviceArea.core.map((name) => ({ '@type': 'City', name })),
+      { '@type': 'AdministrativeArea', name: 'województwo dolnośląskie' },
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
@@ -87,11 +88,15 @@ const ld = [
         <div class="reveal">
           <p class="eyebrow">Na czym polega</p>
           <h2 class="h2" id="intro-title">{s.title} <em>w praktyce</em></h2>
-          <p class="lead mt-2">{s.lead}</p>
+          <div class="tldr mt-2">
+            <p class="tldr__label">W skrócie</p>
+            <p class="tldr__text">{c.summary}</p>
+          </div>
+          <p class="lead mt-3">{s.lead}</p>
           <ul class="facts" role="list">
             <li><Icon name="users" /><span><strong>Dla kogo:</strong> {c.who}</span></li>
             <li><Icon name="document" /><span><strong>{s.legal ? 'Podstawa prawna:' : 'Etap:'}</strong> {s.legal ?? s.footnote}</span></li>
-            <li><Icon name="pin" /><span><strong>Gdzie:</strong> biuro w Kobierzycach – inwestycje we Wrocławiu i regionie</span></li>
+            <li><Icon name="pin" /><span><strong>Gdzie:</strong> biuro w Kobierzycach pod Wrocławiem – {serviceArea.text.charAt(0).toLowerCase() + serviceArea.text.slice(1)}</span></li>
           </ul>
           <div class="benefit">
             <p class="benefit__label">Co zyskujesz</p>
@@ -246,6 +251,16 @@ const ld = [
 </Base>
 
 <style>
+  .tldr {
+    padding: 20px 24px;
+    border-left: 2px solid var(--gold);
+    background: rgba(210, 172, 108, 0.07);
+  }
+  .tldr__label {
+    margin: 0 0 6px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold);
+  }
+  .tldr__text { margin: 0; color: var(--text); line-height: 1.7; }
   .facts { list-style: none; display: grid; gap: 14px; margin-top: 30px; }
   .facts li { display: flex; gap: 14px; align-items: flex-start; font-size: 0.95rem; line-height: 1.6; }
   .facts :global(svg) { width: 20px; height: 20px; color: var(--gold); flex: none; margin-top: 2px; }

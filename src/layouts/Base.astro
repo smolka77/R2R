@@ -13,7 +13,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ReelModal from '../components/ReelModal.astro';
 import Lightbox from '../components/Lightbox.astro';
-import { company, social, services } from '../data/site';
+import { company, social, services, serviceArea, founderCredentials as cred } from '../data/site';
 
 interface Props {
   title: string;
@@ -47,6 +47,7 @@ const knownSize = image.startsWith('/og/') || image.startsWith('/brand/og-');
  * Article, BreadcrumbList, VideoObject) that reference the organisation by @id.
  */
 const orgId = abs('/#organization');
+const personId = abs('/o-nas/#rafal-andrzejczak');
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -55,19 +56,15 @@ const jsonLd = {
       '@id': orgId,
       name: company.name,
       alternateName: ['R2R', 'R2R Biuro Obsługi Inwestycji Rafał Andrzejczak'],
-      description:
-        'Biuro obsługi inwestycji: nadzór inwestorski, inwestorstwo zastępcze, nadzór konserwatorski, kontrole okresowe obiektów budowlanych i doradztwo techniczne.',
+      description: company.summary,
+      slogan: 'Biuro Obsługi Inwestycji, które chroni Twój kapitał',
       url: abs('/'),
       logo: { '@type': 'ImageObject', url: abs('/brand/icon-512.png'), width: 512, height: 512 },
       image: abs('/og/home.jpg'),
       telephone: company.phone,
       email: company.email,
-      founder: {
-        '@type': 'Person',
-        name: company.owner,
-        jobTitle: 'Inżynier, inspektor nadzoru',
-        sameAs: [social.instagram.url],
-      },
+      founder: { '@id': personId },
+      employee: { '@id': personId },
       address: {
         '@type': 'PostalAddress',
         streetAddress: company.street,
@@ -78,11 +75,16 @@ const jsonLd = {
       },
       hasMap: company.mapsUrl,
       areaServed: [
-        { '@type': 'City', name: 'Wrocław' },
-        { '@type': 'AdministrativeArea', name: 'Dolny Śląsk' },
+        ...[...serviceArea.core, ...serviceArea.region].map((name) => ({ '@type': 'City', name })),
+        { '@type': 'AdministrativeArea', name: 'województwo dolnośląskie' },
+        { '@type': 'AdministrativeArea', name: 'województwo opolskie' },
       ],
       sameAs: [social.instagram.url, social.youtube.url],
-      knowsAbout: ['nadzór inwestorski', 'inspektor nadzoru budowlanego', 'inwestorstwo zastępcze', 'nadzór konserwatorski', 'przeglądy okresowe budynków', 'kosztorysowanie'],
+      knowsAbout: [
+        'nadzór inwestorski', 'inspektor nadzoru inwestorskiego', 'inwestorstwo zastępcze', 'nadzór konserwatorski',
+        'prace przy zabytkach', 'przeglądy okresowe budynków (art. 62 Prawa budowlanego)', 'odbiory techniczne',
+        'audyt dokumentacji projektowej', 'kosztorysowanie', 'harmonogramy rzeczowo-finansowe', 'Prawo budowlane',
+      ],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Usługi R2R – Biura Obsługi Inwestycji',
@@ -91,6 +93,24 @@ const jsonLd = {
           itemOffered: { '@type': 'Service', name: s.title, url: abs(`/oferta/${s.id}/`) },
         })),
       },
+    },
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: company.owner,
+      honorificPrefix: cred.title,
+      jobTitle: 'Inżynier budownictwa, inspektor nadzoru inwestorskiego',
+      url: abs('/o-nas/'),
+      worksFor: { '@id': orgId },
+      memberOf: { '@type': 'Organization', name: cred.chamber.name, url: cred.chamber.url },
+      hasCredential: {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'Uprawnienia budowlane',
+        name: `Uprawnienia budowlane nr ${cred.licenceNo} (${cred.mainBranch}; ${cred.extraBranches})`,
+        recognizedBy: { '@type': 'Organization', name: cred.chamber.name, url: cred.chamber.url },
+      },
+      knowsAbout: ['nadzór inwestorski', 'nadzór konserwatorski', 'konstrukcje budowlane', 'budownictwo drogowe i mostowe', 'Prawo budowlane'],
+      sameAs: [cred.registerUrl, social.instagram.url],
     },
     {
       '@type': 'WebSite',

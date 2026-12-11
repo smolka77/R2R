@@ -7,7 +7,7 @@ import ReelCard from '../../components/ReelCard.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
-import { company, services, projects, social } from '../../data/site';
+import { company, services, projects, social, founderCredentials as cred } from '../../data/site';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -32,6 +32,7 @@ const asideTitles: Partial<Record<typeof data.service, string>> = {
   'nadzor-inwestorski': 'Potrzebujesz inspektora nadzoru?',
   'inwestorstwo-zastepcze': 'Szukasz inwestora zastępczego?',
   'nadzor-konserwatorski': 'Planujesz prace przy zabytku?',
+  'przeglady-okresowe': 'Potrzebujesz przeglądu budynku?',
 };
 const asideTitle = asideTitles[data.service] ?? 'Potrzebujesz inspektora nadzoru?';
 
@@ -58,8 +59,15 @@ const jsonLd = [
     mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
     articleSection: data.category,
     about: service?.title,
-    author: organization,
-    publisher: organization,
+    author: {
+      '@type': 'Person',
+      '@id': new URL('/o-nas/#rafal-andrzejczak', Astro.site).toString(),
+      name: company.owner,
+      honorificPrefix: cred.title,
+      jobTitle: 'Inżynier budownictwa, inspektor nadzoru inwestorskiego',
+      url: new URL('/o-nas/', Astro.site).toString(),
+    },
+    publisher: { ...organization, '@id': new URL('/#organization', Astro.site).toString() },
   },
 ];
 ---
@@ -79,7 +87,7 @@ const jsonLd = [
     >
       <ul class="article-meta" aria-label="Informacje o artykule">
         <li><Icon name="clock" /> {data.readingMinutes} min czytania</li>
-        <li><Icon name="document" /> Opracowanie: {company.name}</li>
+        <li><Icon name="document" /> Autor: <a href="/o-nas/#uprawnienia" rel="author">{cred.title} {company.owner}</a>, inspektor nadzoru</li>
       </ul>
     </PageHero>
   </div>
@@ -106,6 +114,17 @@ const jsonLd = [
       <div class="prose article-body">
         <Content />
       </div>
+
+      <aside class="author-box" aria-label="O autorze">
+        <p class="author-box__label">O autorze</p>
+        <p class="author-box__name"><a href="/o-nas/" rel="author">{cred.title} {company.owner}</a></p>
+        <p class="author-box__text">
+          Inżynier budownictwa z ponad 30-letnim doświadczeniem, właściciel R2R – Biura Obsługi Inwestycji.
+          Uprawnienia budowlane nr {cred.licenceNo}, członek {cred.chamber.short} (nr {cred.memberNo}), delegat na Krajowy
+          Zjazd Izby i sędzia Sądu Odpowiedzialności Zawodowej.
+          <a href={cred.registerUrl} target="_blank" rel="noopener">Wizytówka w rejestrze izby<span class="sr-only"> (otwiera się w nowej karcie)</span></a>
+        </p>
+      </aside>
 
       <aside class="article-cta" aria-labelledby="article-cta-title">
         <Icon name={service?.icon ?? 'shield'} class="article-cta__icon" />
@@ -179,6 +198,13 @@ const jsonLd = [
 </Base>
 
 <style>
+  .article-meta a { color: inherit; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+  .author-box { margin: 48px 0 0; padding: 22px 0 0; border-top: 1px solid currentColor; border-color: rgba(0, 0, 0, 0.14); }
+  .author-box__label { margin: 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bronze); }
+  .author-box__name { margin: 6px 0 4px; font-size: 1.1rem; font-weight: 500; }
+  .author-box__name a { color: var(--ink); }
+  .author-box__text { margin: 0; font-size: 0.95rem; line-height: 1.7; }
+  .author-box__text a { text-decoration: underline; text-underline-offset: 3px; }
   /* Hero ------------------------------------------------------------- */
   .article-hero :global(.page-hero) { min-height: clamp(460px, 62vh, 640px); }
   .article-hero :global(.page-hero__content) { max-width: 900px; }
