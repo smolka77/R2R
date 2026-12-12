@@ -260,7 +260,7 @@ const siteUrl = Astro.site ?? new URL('https://r2r.com.pl');
 const videoLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
-  name: 'Realizacje R2R – filmy z placu budowy',
+  name: 'Realizacje R2R – Biura Obsługi Inwestycji – filmy z placu budowy',
   itemListElement: projects.map((p, i) => ({
     '@type': 'ListItem',
     position: i + 1,
@@ -281,7 +281,7 @@ const videoLd = {
 ---
 <Base
   title="Realizacje: zabytki, uczelnie, hale i osiedla"
-  description="Kościół św. Wojciecha, pałac w Woskowicach Małych, Uniwersytet Ekonomiczny we Wrocławiu i inne realizacje R2R – filmy z placu budowy i archiwum zdjęć."
+  description="Realizacje R2R – Biura Obsługi Inwestycji: kościół św. Wojciecha, pałac w Woskowicach Małych, Uniwersytet Ekonomiczny we Wrocławiu – filmy z budów i zdjęcia."
   image="/og/realizacje.jpg"
 >
   <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(videoLd)} />
@@ -306,7 +306,7 @@ const videoLd = {
         <p class="eyebrow"><span>Z placu budowy · <span class="handle">{social.instagram.handle}</span></span></p>
         <h2 class="h2" id="projects-title">Wybrane realizacje <em>w ruchu</em></h2>
         <p class="lead">
-          Krótkie filmy z budów, przy których pracowało R2R. Przy każdym obiekcie podajemy zakres naszej pracy
+          Krótkie filmy z budów, przy których pracowało R2R – Biuro Obsługi Inwestycji. Przy każdym obiekcie podajemy zakres naszej pracy
           opisany we wpisie na Instagramie – kliknij film, aby obejrzeć go w powiększeniu.
         </p>
       </div>
@@ -366,7 +366,7 @@ const videoLd = {
                     <dd>{p.place}</dd>
                   </div>
                   <div>
-                    <dt>Rola R2R</dt>
+                    <dt>Nasza rola</dt>
                     <dd><span class="tag tag--solid">{p.role}</span></dd>
                   </div>
                   {service && (

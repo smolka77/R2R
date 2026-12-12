@@ -706,5 +706,29 @@
     "title": null,
     "orientation": "portrait",
     "subject": "Baroque statue of St John of Nepomuk with a star halo against blue sky."
+  },
+  {
+    "id": "n09",
+    "src": "uslugowe/n09.jpg",
+    "category": "uslugowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Nowoczesny budynek użyteczności publicznej z elewacją z pomarańczowych i żółtych płyt, schodami i trawnikiem pod chmurami",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Modern public building with glossy orange and yellow facade panels, concrete stairs and planter, lawn and paving, dramatic clouds, low wide-angle view."
+  },
+  {
+    "id": "n10",
+    "src": "uslugowe/n10.jpg",
+    "category": "uslugowe",
+    "quality": 5,
+    "hero": false,
+    "card": true,
+    "alt": "Przeszklone wejście do budynku z pomarańczowo-żółtą elewacją, szerokie schody, białe skrzydło z pomarańczowymi obramieniami okien i drzewa",
+    "title": null,
+    "orientation": "portrait",
+    "subject": "Glazed entrance of a public building with orange and yellow facade panels, wide white stairs, white wing with orange window surrounds, young tree and fresh lawn."
   }
 ]

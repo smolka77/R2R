@@ -111,7 +111,7 @@ const aboutLd = [
   title="Rafał Andrzejczak – inspektor nadzoru, mgr inż. | R2R"
   description="Mgr inż. Rafał Andrzejczak – inspektor nadzoru, upr. bud. 25/00/DUW, członek DOIIB i sędzia Sądu Odpowiedzialności Zawodowej. Ponad 30 lat praktyki, Wrocław."
   image="/og/o-nas.jpg"
-  imageAlt="Rafał Andrzejczak, inżynier i właściciel R2R"
+  imageAlt="Rafał Andrzejczak, inżynier i właściciel R2R – Biura Obsługi Inwestycji"
 >
   <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(aboutLd)} />
   <!-- HERO (desktop: text + founder portrait side by side; mobile: title, portrait, text) -->
@@ -132,7 +132,7 @@ const aboutLd = [
       <figure class="about-hero__portrait">
         <Image
           src={founderImg}
-          alt="Rafał Andrzejczak, inżynier i właściciel R2R, w granatowej marynarce, z białym kaskiem ochronnym w dłoniach"
+          alt="Rafał Andrzejczak, inżynier i właściciel R2R – Biura Obsługi Inwestycji, w granatowej marynarce, z białym kaskiem ochronnym w dłoniach"
           widths={[480, 720, 960, 1200, 1440]}
           sizes="(max-width: 900px) min(120vw, 680px), 40vw"
           loading="eager"
@@ -373,7 +373,7 @@ const aboutLd = [
     <div class="container container--wide">
       <div class="section-head section-head--row">
         <div class="reveal">
-          <p class="eyebrow">R2R w liczbach</p>
+          <p class="eyebrow">R2R – Biuro Obsługi Inwestycji w liczbach</p>
           <h2 class="h2" id="stats-title">Progi, które <em>już przekroczyliśmy</em></h2>
         </div>
         <p class="stats-intro reveal">
@@ -548,7 +548,7 @@ const aboutLd = [
       <div class="section-head section-head--row">
         <div class="reveal">
           <p class="eyebrow">Wideo</p>
-          <h2 class="h2" id="yt-title">R2R <em>na YouTube</em></h2>
+          <h2 class="h2" id="yt-title">R2R – Biuro Obsługi Inwestycji <em>na YouTube</em></h2>
           <p class="lead mt-2">Wolisz dłuższy format? Zobacz filmy o biurze na naszym kanale.</p>
         </div>
         <a class="link-arrow link-arrow--lead reveal" href={social.youtube.url} target="_blank" rel="noopener">
@@ -604,7 +604,7 @@ const aboutLd = [
       if (!id) return;
       const iframe = document.createElement('iframe');
       iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
-      iframe.title = btn.dataset.ytTitle ?? 'Film R2R w serwisie YouTube';
+      iframe.title = btn.dataset.ytTitle ?? 'Film R2R – Biura Obsługi Inwestycji w serwisie YouTube';
       iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       iframe.allowFullscreen = true;
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';

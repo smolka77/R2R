@@ -45,7 +45,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       title: 'Inspektor nadzoru Wrocław – nadzór inwestorski',
       description: 'Inspektor nadzoru we Wrocławiu i okolicach: kontrola jakości robót, odbiory, dziennik budowy i rozliczenia wykonawcy. Domy, osiedla, hale, obiekty publiczne.',
     },
-    summary: 'Nadzór inwestorski to kontrola budowy prowadzona w imieniu inwestora przez inspektora nadzoru z uprawnieniami budowlanymi (art. 25 Prawa budowlanego). Inspektor sprawdza zgodność robót z projektem, pozwoleniem na budowę i przepisami, odbiera roboty zanikające i końcowe oraz kontroluje rozliczenia wykonawcy. R2R prowadzi nadzór inwestorski we Wrocławiu i na Dolnym Śląsku – przy domach jednorodzinnych, osiedlach, halach, uczelniach i obiektach użyteczności publicznej.',
+    summary: 'Nadzór inwestorski to kontrola budowy prowadzona w imieniu inwestora przez inspektora nadzoru z uprawnieniami budowlanymi (art. 25 Prawa budowlanego). Inspektor sprawdza zgodność robót z projektem, pozwoleniem na budowę i przepisami, odbiera roboty zanikające i końcowe oraz kontroluje rozliczenia wykonawcy. R2R – Biuro Obsługi Inwestycji prowadzi nadzór inwestorski we Wrocławiu i na Dolnym Śląsku – przy domach jednorodzinnych, osiedlach, halach, uczelniach i obiektach użyteczności publicznej.',
   },
   'inwestorstwo-zastepcze': {
     html: 'Inwestorstwo <em>zastępcze</em>',
@@ -61,7 +61,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       title: 'Inwestor zastępczy Wrocław – inwestorstwo zastępcze',
       description: 'Inwestor zastępczy prowadzi budowę w Twoim imieniu: wybór wykonawcy, umowy, koordynacja, rozliczenie i pozwolenie na użytkowanie. Wrocław i Dolny Śląsk.',
     },
-    summary: 'Inwestor zastępczy to firma, która na podstawie umowy prowadzi inwestycję w imieniu inwestora – od wyboru generalnego wykonawcy, przez umowy, koordynację budowy i kontrolę kosztów, po rozliczenie i pozwolenie na użytkowanie. R2R pełni tę rolę dla firm, instytucji publicznych i inwestorów prywatnych we Wrocławiu i na Dolnym Śląsku – m.in. dla Uniwersytetu Ekonomicznego we Wrocławiu.',
+    summary: 'Inwestor zastępczy to firma, która na podstawie umowy prowadzi inwestycję w imieniu inwestora – od wyboru generalnego wykonawcy, przez umowy, koordynację budowy i kontrolę kosztów, po rozliczenie i pozwolenie na użytkowanie. R2R – Biuro Obsługi Inwestycji pełni tę rolę dla firm, instytucji publicznych i inwestorów prywatnych we Wrocławiu i na Dolnym Śląsku – m.in. dla Uniwersytetu Ekonomicznego we Wrocławiu.',
   },
   'nadzor-konserwatorski': {
     html: 'Nadzór <em>konserwatorski</em>',
@@ -77,7 +77,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       title: 'Nadzór konserwatorski Wrocław – prace przy zabytkach',
       description: 'Nadzór inwestorski przy zabytkach wpisanych do rejestru (art. 37c ustawy o ochronie zabytków): kościoły, pałace i zabytkowe gmachy we Wrocławiu i regionie.',
     },
-    summary: 'Nadzór konserwatorski to nadzór inwestorski nad pracami przy zabytku wpisanym do rejestru, który zgodnie z art. 37c ustawy o ochronie zabytków może pełnić tylko osoba z uprawnieniami budowlanymi i co najmniej 18-miesięczną praktyką przy robotach przy zabytkach. R2R prowadzi taki nadzór m.in. przy kościele św. Wojciecha (Dominikanów) we Wrocławiu, budynku AWF przy ul. Witelona, gmachu ZUS przy ul. Pretficza i pałacu w Woskowicach Małych.',
+    summary: 'Nadzór konserwatorski to nadzór inwestorski nad pracami przy zabytku wpisanym do rejestru, który zgodnie z art. 37c ustawy o ochronie zabytków może pełnić tylko osoba z uprawnieniami budowlanymi i co najmniej 18-miesięczną praktyką przy robotach przy zabytkach. R2R – Biuro Obsługi Inwestycji prowadzi taki nadzór m.in. przy kościele św. Wojciecha (Dominikanów) we Wrocławiu, budynku AWF przy ul. Witelona, gmachu ZUS przy ul. Pretficza i pałacu w Woskowicach Małych.',
   },
   'przeglady-okresowe': {
     html: 'Kontrole i przeglądy <em>okresowe</em>',
@@ -92,7 +92,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       title: 'Przegląd budynku Wrocław – kontrole roczne i 5-letnie',
       description: 'Przeglądy roczne i pięcioletnie budynków zgodnie z art. 62 Prawa budowlanego: protokoły z zaleceniami, książki obiektów budowlanych. Wrocław i Dolny Śląsk.',
     },
-    summary: 'Przegląd okresowy to obowiązkowa kontrola stanu technicznego budynku w czasie jego użytkowania, wynikająca z art. 62 Prawa budowlanego – co najmniej raz w roku i raz na 5 lat, a przy dużych obiektach dwa razy w roku. Obowiązek spoczywa na właścicielu lub zarządcy. R2R przeprowadza przeglądy budynków mieszkalnych, usługowych i użyteczności publicznej we Wrocławiu i okolicach, sporządza protokoły z zaleceniami i prowadzi książki obiektów budowlanych.',
+    summary: 'Przegląd okresowy to obowiązkowa kontrola stanu technicznego budynku w czasie jego użytkowania, wynikająca z art. 62 Prawa budowlanego – co najmniej raz w roku i raz na 5 lat, a przy dużych obiektach dwa razy w roku. Obowiązek spoczywa na właścicielu lub zarządcy. R2R – Biuro Obsługi Inwestycji przeprowadza przeglądy budynków mieszkalnych, usługowych i użyteczności publicznej we Wrocławiu i okolicach, sporządza protokoły z zaleceniami i prowadzi książki obiektów budowlanych.',
   },
   'doradztwo-techniczne': {
     html: 'Doradztwo i obsługa <em>inwestycji</em>',
@@ -106,7 +106,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       title: 'Doradztwo budowlane Wrocław – audyt i kosztorysy',
       description: 'Audyt dokumentacji projektowej, kosztorysy i wycena prac, harmonogramy rzeczowo-finansowe, umowy o roboty budowlane i dobór technologii. Wrocław i Dolny Śląsk.',
     },
-    summary: 'Doradztwo budowlane to pomoc inwestorowi na etapie przygotowania budowy: audyt dokumentacji projektowej, kosztorys i wycena robót, harmonogram rzeczowo-finansowy, umowa z wykonawcą oraz dobór materiałów i technologii. Dzięki temu budżet i terminy są realne, zanim zostanie podpisana umowa z wykonawcą. R2R doradza inwestorom we Wrocławiu i na Dolnym Śląsku.',
+    summary: 'Doradztwo budowlane to pomoc inwestorowi na etapie przygotowania budowy: audyt dokumentacji projektowej, kosztorys i wycena robót, harmonogram rzeczowo-finansowy, umowa z wykonawcą oraz dobór materiałów i technologii. Dzięki temu budżet i terminy są realne, zanim zostanie podpisana umowa z wykonawcą. R2R – Biuro Obsługi Inwestycji doradza inwestorom we Wrocławiu i na Dolnym Śląsku.',
   },
 };
 
@@ -215,7 +215,7 @@ export const faq: { q: string; a: string; service: string }[] = [
 export const homeFaq: { q: string; a: string }[] = [
   {
     q: 'Czym zajmuje się R2R – Biuro Obsługi Inwestycji?',
-    a: 'R2R reprezentuje inwestora na budowie. Prowadzimy nadzór inwestorski (inspektor nadzoru), pełnimy funkcję inwestora zastępczego, nadzorujemy prace przy zabytkach, przeprowadzamy przeglądy okresowe budynków i doradzamy na etapie przygotowania inwestycji. Nie jesteśmy wykonawcą – kontrolujemy, czy budowa jest prowadzona zgodnie z projektem, pozwoleniem na budowę, przepisami i budżetem.',
+    a: 'R2R – Biuro Obsługi Inwestycji reprezentuje inwestora na budowie. Prowadzimy nadzór inwestorski (inspektor nadzoru), pełnimy funkcję inwestora zastępczego, nadzorujemy prace przy zabytkach, przeprowadzamy przeglądy okresowe budynków i doradzamy na etapie przygotowania inwestycji. Nie jesteśmy wykonawcą – kontrolujemy, czy budowa jest prowadzona zgodnie z projektem, pozwoleniem na budowę, przepisami i budżetem.',
   },
   {
     q: 'Na jakim obszarze działacie?',

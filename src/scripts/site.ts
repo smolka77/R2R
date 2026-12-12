@@ -283,3 +283,21 @@ document.querySelectorAll<HTMLElement>('[data-filter-group]').forEach((groupEl) 
     }),
   );
 });
+
+// Photo duo on the home page: the front photo drifts a little against the back one while scrolling.
+const duos = document.querySelectorAll<HTMLElement>('[data-duo]');
+if (duos.length && !reduceMotion) {
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    duos.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const progress = (r.top + r.height / 2 - vh / 2) / vh; // ≈ -1 … 1
+      el.style.setProperty('--duo', `${Math.max(-1, Math.min(1, progress)) * 40}px`);
+    });
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+}

@@ -28,7 +28,7 @@ const plural = (n: number, one: string, few: string, many: string) => {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: 'Warto wiedzieć – baza wiedzy R2R',
+  name: 'Warto wiedzieć – baza wiedzy R2R – Biura Obsługi Inwestycji',
   url: new URL('/warto-wiedziec/', Astro.site).toString(),
   inLanguage: 'pl-PL',
   publisher: { '@type': 'Organization', name: company.name },
@@ -42,7 +42,7 @@ const jsonLd = {
 ---
 <Base
   title="Warto wiedzieć – poradniki o nadzorze inwestorskim"
-  description="Baza wiedzy R2R: obowiązki inspektora nadzoru, inspektor a Prawo budowlane, inwestor zastępczy i nadzór konserwatorski – z odwołaniem do przepisów."
+  description="Baza wiedzy R2R – Biura Obsługi Inwestycji: obowiązki inspektora nadzoru, inwestor zastępczy, nadzór konserwatorski i przeglądy budynków – z przepisami."
   image="/og/warto-wiedziec.jpg"
 >
   <Fragment slot="head">

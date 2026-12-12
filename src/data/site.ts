@@ -8,7 +8,7 @@ export const company = {
   shortName: 'R2R',
   tagline: 'Biuro Obsługi Inwestycji',
   owner: 'Rafał Andrzejczak',
-  ownerRole: 'Inżynier, inspektor nadzoru, właściciel R2R',
+  ownerRole: 'Inżynier, inspektor nadzoru, właściciel R2R – Biura Obsługi Inwestycji',
   phone: '+48 601 752 155',
   phoneHref: 'tel:+48601752155',
   email: 'biuro@r2r.com.pl',
@@ -39,7 +39,7 @@ export const serviceArea = {
 
 export const social = {
   instagram: { handle: '@r2r_projekt', url: 'https://www.instagram.com/r2r_projekt/' },
-  youtube: { handle: 'R2R na YouTube', url: 'https://www.youtube.com/channel/UCq-7SJZwEtItBl-pfZmUOfw' },
+  youtube: { handle: 'R2R – Biuro Obsługi Inwestycji na YouTube', url: 'https://www.youtube.com/channel/UCq-7SJZwEtItBl-pfZmUOfw' },
 } as const;
 
 export const nav = [
@@ -437,7 +437,7 @@ export const founderQuote = {
   lead: 'Inwestycje to nie tylko liczby i dokumenty – to Twój spokój i zaufanie.',
   body: 'Każda inwestycja to czyjś plan na przyszłość, zainwestowany prywatny kapitał czy też rozwój biznesu. Dlatego nadzór to nie tylko „pilnowanie dokumentów” – to gwarancja, że Twój projekt będzie bezpieczny, zgodny z prawem i wykonany z dbałością o każdy detal.',
   author: 'Rafał Andrzejczak',
-  role: 'inżynier, właściciel R2R',
+  role: 'inżynier, właściciel R2R – Biura Obsługi Inwestycji',
 } as const;
 
 /**

@@ -37,7 +37,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '## Realizacje (wybrane)',
     '',
-    ...work.map((p) => `- ${p.title}, ${p.place} (${p.year}) – rola R2R: ${p.role}. ${p.summary}`),
+    ...work.map((p) => `- ${p.title}, ${p.place} (${p.year}) – rola R2R – Biura Obsługi Inwestycji: ${p.role}. ${p.summary}`),
     `- Pełna lista z filmami i zdjęciami: ${url('/realizacje/')}`,
     '',
     '## Poradniki',
