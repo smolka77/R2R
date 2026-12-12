@@ -1,0 +1,60 @@
+# Builds the site and uploads it to the VPS after every push to main (or on demand: Actions → Deploy → Run workflow).
+# One-time setup – repository Settings → Secrets and variables → Actions → New repository secret:
+#   VPS_HOST     server IP or host name
+#   VPS_USER     SSH user (e.g. root)
+#   VPS_SSH_KEY  private SSH key whose public half is in ~/.ssh/authorized_keys on the server
+#   VPS_PATH     (optional) folder the web server serves, default /var/www/r2r
+#   VPS_PORT     (optional) SSH port, default 22
+# Before each upload the current site is copied to <VPS_PATH>-stara on the server.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_PATH: ${{ secrets.VPS_PATH || '/var/www/r2r' }}
+      VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "::warning::Brak sekretów VPS_HOST / VPS_USER / VPS_SSH_KEY – strona zbudowana, ale nie wgrana."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload to the server
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          SSH="ssh -i ~/.ssh/deploy_key -p $VPS_PORT"
+          $SSH "$VPS_USER@$VPS_HOST" "mkdir -p '$VPS_PATH' && rm -rf '$VPS_PATH-stara' && cp -a '$VPS_PATH' '$VPS_PATH-stara'"
+          rsync -az --delete -e "$SSH" dist/ "$VPS_USER@$VPS_HOST:$VPS_PATH/"
+          echo "Wgrano do $VPS_PATH na $VPS_HOST"
