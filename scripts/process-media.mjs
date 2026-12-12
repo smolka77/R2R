@@ -139,6 +139,7 @@ if (!exists(path.join(OUT_VIDEO, 'bg-oferta.jpg'))) await heroPoster(path.join(O
 // Short ambient loops for sub-page headers (single shot each).
 const AMBIENT = {
   'bg-estate': [50.9, 2.1],      // aerial of a housing estate
+  'bg-school': [32.5, 1.7],      // aerial of a school + sports fields (CTA band, stats on /o-nas/)
   'bg-golden': [44.7, 6.0],      // multi-family housing at golden hour
   'bg-street': [17.2, 2.4],      // modern school building, calm street shot
 };
