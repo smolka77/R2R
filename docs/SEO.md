@@ -26,7 +26,7 @@
 **Kolejność (najtańsze i najskuteczniejsze najpierw):**
 
 1. **Profil Firmy w Google (0 zł)**: kategoria główna np. „Inspektor budowlany” (ang. Building inspector), dodatkowe – pokrewne, które zaproponuje Google. Dodać usługi, obszar działania, zdjęcia z realizacji, link do strony. **Prosić każdego klienta o opinię**, bo to czynnik nr 1 w mapach. Link do profilu wpisać w `companyProfiles` w `src/data/site.ts`.
-2. **Wizytówka PIIB/DOIIB (0 zł)**: link do strony w „O mnie”.
+2. **Wizytówka DOIIB – już jest** (dos.piib.org.pl/wizytowki/mgr-inz-rafal-andrzejczak/), ale w danych kontaktowych pole strony ma wpisane `r2r.com.pl` bez `https://`, więc link prowadzi na stronę błędu 404 na serwerze izby. Poprawić po zalogowaniu na dos.piib.org.pl na `https://r2r.com.pl/`. W opisie „Strona internetowa: https://www.r2r.com.pl/” to zwykły tekst, a nie link; lepiej wpisać `https://r2r.com.pl/` bez www.
 3. **Bing Places, Apple Business Connect, Facebook, LinkedIn (0 zł)**.
 4. **Bezpłatne katalogi (0 zł)**: Panorama Firm, pkt.pl, Aleo, Cylex, firmy.net (dofollow), k-bud.pl, kb.pl, Ekspert Budowlany. Wszędzie **identyczna nazwa, adres i telefon**. Lista 100 katalogów: rewizja.net/e-book/katalogi-nap/.
 5. **Linki od klientów i partnerów (0 zł)**: gminy, parafie, uczelnie, generalni wykonawcy, architekci. Prośba o wzmiankę „nadzór inwestorski: R2R – Biuro Obsługi Inwestycji” z linkiem przy opisie inwestycji.
@@ -37,7 +37,7 @@
 
 | Kanał | Koszt |
 |---|---|
-| Google, Bing, Apple, Facebook, LinkedIn, wizytówka PIIB | 0 zł |
+| Google, Bing, Apple, Facebook, LinkedIn, poprawka wizytówki DOIIB | 0 zł |
 | Panorama Firm / pkt.pl – wpis podstawowy | 0 zł; pakiety pkt.pl od 181 zł/mies. (niepotrzebne na start) |
 | Cylex Premium | 49 zł/mies. (niepotrzebne) |
 | k-bud.pl | 0 / 100 / 300 / 500 zł za rok |
