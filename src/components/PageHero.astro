@@ -2,11 +2,11 @@
 /**
  * Sub-page hero: ambient background video (with pause button) or a photo, title block anchored
  * bottom-left. `title` accepts HTML so a word can be emphasised with <em> (serif italic gold).
- * `image` may be an imported asset (responsive <Image>) or a URL string.
+ * `image` may be an imported asset (art-directed responsive crops) or a URL string.
  * `crumbLabel` shortens the last breadcrumb (e.g. long article titles).
  */
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import VideoBg from './VideoBg.astro';
 
 interface Crumb { href?: string; label: string }
@@ -30,6 +30,24 @@ interface Props {
 }
 const { eyebrow, title, lead, video = 'bg-estate', videoHd, videoMobile = false, stackOnPhone = false, image, imageAlt = '', crumbs = [] } = Astro.props;
 const trail: Crumb[] = [{ href: '/', label: 'Strona główna' }, ...crumbs];
+
+/*
+ * Photo heroes are art-directed: a landscape crop (16:9) for wide screens and a portrait crop (1:1.4)
+ * for portrait phones/tablets, so a phone never downloads a huge full-frame photo. Quality 60/50 is
+ * enough under the dark overlay. Widths are clamped so the source is never enlarged.
+ */
+async function cropSet(src: ImageMetadata, ratio: number, widths: number[], quality: number) {
+  const max = Math.min(src.width, Math.floor(src.height / ratio));
+  const ws = [...new Set(widths.map((w) => Math.min(w, max)))];
+  const imgs = await Promise.all(
+    ws.map((w) => getImage({ src, width: w, height: Math.round(w * ratio), fit: 'cover', position: 'centre', format: 'webp', quality })),
+  );
+  return { srcset: imgs.map((im, i) => `${im.src} ${ws[i]}w`).join(', '), src: imgs[imgs.length - 1].src, w: ws[ws.length - 1], h: Math.round(ws[ws.length - 1] * ratio) };
+}
+const hero =
+  image && typeof image !== 'string'
+    ? { wide: await cropSet(image, 9 / 16, [1024, 1600, 2200], 60), tall: await cropSet(image, 1.4, [600, 800, 1080], 50) }
+    : undefined;
 // BreadcrumbList structured data (the last crumb is the current page).
 const site = Astro.site ?? new URL('https://r2r.com.pl');
 const breadcrumbLd = {
@@ -50,7 +68,10 @@ const breadcrumbLd = {
       {typeof image === 'string' ? (
         <img src={image} alt={imageAlt} loading="eager" fetchpriority="high" />
       ) : (
-        <Image src={image} alt={imageAlt} widths={[640, 1024, 1600, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
+        <picture>
+          <source media="(orientation: portrait) and (max-width: 1100px)" srcset={hero!.tall.srcset} sizes="100vw" />
+          <img src={hero!.wide.src} srcset={hero!.wide.srcset} sizes="100vw" width={hero!.wide.w} height={hero!.wide.h} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" />
+        </picture>
       )}
     </div>
   ) : (

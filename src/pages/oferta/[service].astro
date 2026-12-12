@@ -108,7 +108,7 @@ const ld = [
             <div class="intro__reel"><ReelCard slug={c.reel} /></div>
           ) : (
             <div class="frame intro__photo">
-              <Image src={img} alt={c.alt ?? s.photoAlt} widths={[480, 800, 1100]} sizes="(max-width: 900px) 92vw, 40vw" />
+              <Image quality={72} src={img} alt={c.alt ?? s.photoAlt} widths={[480, 800, 1100]} sizes="(max-width: 900px) 92vw, 40vw" />
             </div>
           )}
         </div>

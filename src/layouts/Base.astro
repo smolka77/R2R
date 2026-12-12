@@ -1,19 +1,13 @@
 ---
-import '@fontsource/montserrat/300.css';
-import '@fontsource/montserrat/400.css';
-import '@fontsource/montserrat/500.css';
-import '@fontsource/montserrat/600.css';
-import '@fontsource/cormorant-garamond/500-italic.css';
 import '../styles/global.css';
-// Fonts used above the fold (H1 = 300, body = 400; Polish diacritics live in the latin-ext subset).
-import fontLatin300 from '@fontsource/montserrat/files/montserrat-latin-300-normal.woff2?url';
-import fontLatinExt300 from '@fontsource/montserrat/files/montserrat-latin-ext-300-normal.woff2?url';
-import fontLatin400 from '@fontsource/montserrat/files/montserrat-latin-400-normal.woff2?url';
+// The only two font files (see global.css) – preloaded so text renders in the final font at once.
+import fontSans from '../assets/fonts/montserrat-pl-var.woff2?url';
+import fontSerif from '../assets/fonts/cormorant-pl-500-italic.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ReelModal from '../components/ReelModal.astro';
 import Lightbox from '../components/Lightbox.astro';
-import { company, social, services, serviceArea, founderCredentials as cred } from '../data/site';
+import { company, social, companyProfiles, services, serviceArea, founderCredentials as cred } from '../data/site';
 
 interface Props {
   title: string;
@@ -40,6 +34,9 @@ const abs = (p: string) => new URL(p, site).toString();
 const canonical = abs(Astro.url.pathname);
 const ogImage = abs(image);
 const knownSize = image.startsWith('/og/') || image.startsWith('/brand/og-');
+// Optional ownership tags for Google Search Console / Bing Webmaster Tools (set in .env or CI).
+const gscVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
 
 /**
  * Site-wide structured data as one graph: the business (ProfessionalService with its service
@@ -63,6 +60,16 @@ const jsonLd = {
       image: abs('/og/home.jpg'),
       telephone: company.phone,
       email: company.email,
+      priceRange: 'Wycena indywidualna',
+      currenciesAccepted: 'PLN',
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer service',
+        telephone: company.phone,
+        email: company.email,
+        areaServed: 'PL',
+        availableLanguage: ['pl'],
+      },
       founder: { '@id': personId },
       employee: { '@id': personId },
       address: {
@@ -79,7 +86,7 @@ const jsonLd = {
         { '@type': 'AdministrativeArea', name: 'województwo dolnośląskie' },
         { '@type': 'AdministrativeArea', name: 'województwo opolskie' },
       ],
-      sameAs: [social.instagram.url, social.youtube.url],
+      sameAs: [social.instagram.url, social.youtube.url, ...companyProfiles],
       knowsAbout: [
         'nadzór inwestorski', 'inspektor nadzoru inwestorskiego', 'inwestorstwo zastępcze', 'nadzór konserwatorski',
         'prace przy zabytkach', 'przeglądy okresowe budynków (art. 62 Prawa budowlanego)', 'odbiory techniczne',
@@ -146,10 +153,13 @@ const jsonLd = {
     <meta name="author" content={`${company.owner}, ${company.name}`} />
     <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#0e0e11" />
+    <meta name="geo.region" content="PL-02" />
+    <meta name="geo.placename" content={`${company.city}, Wrocław`} />
+    {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
+    {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
 
-    <link rel="preload" href={fontLatin300} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={fontLatinExt300} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={fontLatin400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontSans} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontSerif} as="font" type="font/woff2" crossorigin />
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="48x48" href="/brand/icon-48.png" />
@@ -157,6 +167,7 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/brand/icon-180.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`Warto wiedzieć – ${company.name}`} href="/warto-wiedziec/rss.xml" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="pl_PL" />

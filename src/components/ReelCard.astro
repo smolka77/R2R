@@ -14,7 +14,7 @@ const p = projects.find((x) => x.slug === slug);
 if (!p) throw new Error(`Unknown reel: ${slug}`);
 const cat = projectCategories.find((c) => c.id === p.category)?.label;
 ---
-<button type="button" class:list={['reel', className]} data-reel={p.slug} aria-haspopup="dialog" aria-label={`${p.title} – obejrzyj film`}>
+<button type="button" class:list={['reel', className]} data-reel={p.slug} aria-haspopup="dialog">
   <img src={`/media/video/reel-${p.slug}.jpg`} alt="" width="540" height="960" loading={eager ? 'eager' : 'lazy'} decoding="async" />
   <video
     muted
@@ -33,4 +33,5 @@ const cat = projectCategories.find((c) => c.id === p.category)?.label;
     <span class="reel__title">{p.title}</span>
     {showPlace && <span class="reel__place">{[p.place, cat].filter(Boolean).join(" · ")}</span>}
   </span>
+  <span class="sr-only">{p.title}{p.place ? ` (${p.place})` : ''} – obejrzyj film</span>
 </button>

@@ -120,7 +120,7 @@ const keyFacts: { k: string; v: string }[] = [
           </div>
         </div>
         <div class="frame intro__image reveal reveal-delay-1">
-          <Image src={introImg} alt="Przeszklone wejście do budynku użyteczności publicznej z pomarańczowo-żółtą elewacją, szerokimi schodami i młodym drzewem" widths={[480, 800, 1086]} sizes="(max-width: 900px) 100vw, 40vw" />
+          <Image quality={72} src={introImg} alt="Przeszklone wejście do budynku użyteczności publicznej z pomarańczowo-żółtą elewacją, szerokimi schodami i młodym drzewem" widths={[480, 800, 1086]} sizes="(max-width: 900px) 100vw, 40vw" />
         </div>
       </div>
       <div class="mt-4">
@@ -144,7 +144,7 @@ const keyFacts: { k: string; v: string }[] = [
         {services.map((s, i) => (
           <article class:list={['card card--link svc-card reveal', `reveal-delay-${i % 3}`]}>
             <div class="svc-card__media">
-              <Image src={galleryImage(s.photo)} alt={s.photoAlt} widths={[400, 640, 900]} sizes="(max-width: 680px) 100vw, (max-width: 1024px) 50vw, 30vw" />
+              <Image quality={72} src={galleryImage(s.photo)} alt={s.photoAlt} widths={[400, 640, 900]} sizes="(max-width: 680px) 100vw, (max-width: 1024px) 50vw, 30vw" />
               <span class="svc-card__icon"><Icon name={s.icon} /></span>
             </div>
             <div class="svc-card__body">
@@ -220,7 +220,7 @@ const keyFacts: { k: string; v: string }[] = [
       <div class="split split--5-7 split--top why">
         <div class="why__media reveal">
           <div class="frame">
-            <Image src={staircaseImg} alt="Zabytkowa klatka schodowa pałacu z rzeźbioną balustradą i malowanym plafonem" widths={[480, 800, 1100]} sizes="(max-width: 900px) 100vw, 38vw" />
+            <Image quality={72} src={staircaseImg} alt="Zabytkowa klatka schodowa pałacu z rzeźbioną balustradą i malowanym plafonem" widths={[480, 800, 1100]} sizes="(max-width: 900px) 100vw, 38vw" />
           </div>
         </div>
         <div class="why__content">
@@ -266,7 +266,7 @@ const keyFacts: { k: string; v: string }[] = [
     <div class="container container--wide">
       <div class="split split--5-7">
         <div class="founder__photo reveal">
-          <Image src={founderImg} alt="Rafał Andrzejczak, inżynier i właściciel R2R – Biura Obsługi Inwestycji, z białym kaskiem w dłoniach" widths={[420, 720, 1000]} sizes="(max-width: 900px) 90vw, 38vw" />
+          <Image quality={72} src={founderImg} alt="Rafał Andrzejczak, inżynier i właściciel R2R – Biura Obsługi Inwestycji, z białym kaskiem w dłoniach" widths={[420, 720, 1000]} sizes="(max-width: 900px) 90vw, 38vw" />
         </div>
         <div class="reveal reveal-delay-1">
           <p class="eyebrow">Za każdą realizacją stoi konkretna osoba</p>

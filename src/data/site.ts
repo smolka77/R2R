@@ -42,6 +42,13 @@ export const social = {
   youtube: { handle: 'R2R – Biuro Obsługi Inwestycji na YouTube', url: 'https://www.youtube.com/channel/UCq-7SJZwEtItBl-pfZmUOfw' },
 } as const;
 
+/**
+ * Other public profiles of the company (JSON-LD `sameAs` – tells Google they are the same business).
+ * Add each URL once the profile exists, e.g. the Google Business Profile link
+ * (https://maps.google.com/?cid=…), Facebook, LinkedIn, Panorama Firm, Aleo, PIIB business card.
+ */
+export const companyProfiles: string[] = [];
+
 export const nav = [
   { href: '/o-nas/', label: 'O nas' },
   { href: '/oferta/', label: 'Oferta' },

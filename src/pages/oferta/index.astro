@@ -93,7 +93,7 @@ const categories = [
         {items.map((s, i) => (
           <li class:list={['card card--link guide__item reveal', `reveal-delay-${i % 3}`]}>
             <div class="guide__media">
-              <Image
+              <Image quality={72}
                 src={s.img}
                 alt=""
                 widths={[160, 400, 640, 900]}
@@ -166,7 +166,7 @@ const categories = [
 
             <div class:list={['svc__media reveal reveal-delay-1', s.reel ? 'svc__media--reel' : 'svc__media--photo']}>
               <div class="frame svc__photo">
-                <Image
+                <Image quality={72}
                   src={s.img}
                   alt={s.alt}
                   widths={[480, 800, 1100]}
@@ -243,7 +243,7 @@ const categories = [
           <div class:list={['reveal', `reveal-delay-${i}`]}>
             <article class="cat">
               <div class="cat__img">
-                <Image src={c.img} alt={c.alt} widths={[400, 700, 1000]} sizes="(max-width: 680px) 92vw, (max-width: 1024px) 46vw, 24vw" />
+                <Image quality={72} src={c.img} alt={c.alt} widths={[400, 700, 1000]} sizes="(max-width: 680px) 92vw, (max-width: 1024px) 46vw, 24vw" />
               </div>
               <div class="cat__body">
                 <h3 class="h3"><a class="stretched-link" href={`/realizacje/#${c.id}`}>{c.title}</a></h3>

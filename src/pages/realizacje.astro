@@ -523,7 +523,7 @@ const videoLd = {
                     data-alt={cat.set.hero.item.alt}
                     data-caption={cat.set.hero.item.title ?? cat.set.hero.item.alt}
                   >
-                    <Image
+                    <Image quality={72}
                       src={cat.set.hero.img}
                       alt={cat.set.hero.item.alt}
                       widths={[640, 960, 1280, 1600]}
@@ -546,7 +546,7 @@ const videoLd = {
                         data-alt={t.item.alt}
                         data-caption={t.item.title ?? t.item.alt}
                       >
-                        <Image src={t.img} alt={t.item.alt} widths={TILE_WIDTHS[t.size]} sizes={TILE_SIZES[t.size]} />
+                        <Image quality={72} src={t.img} alt={t.item.alt} widths={TILE_WIDTHS[t.size]} sizes={TILE_SIZES[t.size]} />
                       </a>
                     ))}
                   </div>
@@ -571,7 +571,7 @@ const videoLd = {
                       data-alt={t.item.alt}
                       data-caption={t.item.title ?? t.item.alt}
                     >
-                      <Image src={t.img} alt={t.item.alt} widths={TILE_WIDTHS[t.size]} sizes={TILE_SIZES[t.size]} />
+                      <Image quality={72} src={t.img} alt={t.item.alt} widths={TILE_WIDTHS[t.size]} sizes={TILE_SIZES[t.size]} />
                     </a>
                   ))}
                 </div>
@@ -590,7 +590,7 @@ const videoLd = {
         <div class="reveal">
           <div class="ig-profile">
             <span class="ig-profile__avatar">
-              <Image src={founderImg} alt="Rafał Andrzejczak" widths={[96, 192]} sizes="80px" />
+              <Image quality={72} src={founderImg} alt="Rafał Andrzejczak" widths={[96, 192]} sizes="80px" />
             </span>
             <span>
               <span class="ig-profile__name">R2R Rafał Andrzejczak</span>

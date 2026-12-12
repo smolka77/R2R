@@ -12,11 +12,10 @@
     "og": "node scripts/build-og.mjs",
     "seo": "node scripts/seo-audit.mjs",
     "links": "node scripts/check-links.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "verify": "astro check && astro build && node scripts/check-links.mjs && node scripts/seo-audit.mjs"
   },
   "dependencies": {
-    "@fontsource/cormorant-garamond": "5.3.0",
-    "@fontsource/montserrat": "5.3.0",
     "astro": "5.18.2"
   },
   "devDependencies": {

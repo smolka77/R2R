@@ -1,3 +1,21 @@
+/* Self-hosted fonts, subset to Latin + Latin-1 + Latin Extended-A (all Polish letters) and common
+   punctuation: one variable Montserrat file (weights 300–600) and one Cormorant Garamond 500 italic.
+   Built from Google Fonts sources (SIL Open Font License) with fonttools – see docs/SEO.md. */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url('../assets/fonts/montserrat-pl-var.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/cormorant-pl-500-italic.woff2') format('woff2');
+}
+
 /* ==========================================================================
    R2R – Biuro Obsługi Inwestycji · design system
    Dark, minimal, gold accents. Montserrat (logo typeface) + Cormorant Garamond
@@ -465,10 +483,9 @@ body.nav-open { overflow: hidden; }
 }
 /* Decorative videos (backgrounds, reel previews): no browser overlay buttons (cast, pop-out, PiP).
    pointer-events: none keeps the pointer off the <video>, so hover-triggered browser/extension
-   controls do not appear; clicks still reach the card button underneath. */
+   controls do not appear; clicks still reach the card button underneath. The cast button is
+   switched off with the disableRemotePlayback attribute on each <video>. */
 .video-bg video, .reel video { pointer-events: none; }
-.video-bg video::-internal-media-controls-overlay-cast-button,
-.reel video::-internal-media-controls-overlay-cast-button { display: none; }
 .video-bg::after {
   content: '';
   position: absolute; inset: 0;

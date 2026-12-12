@@ -21,7 +21,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <article class:list={['card card--link kb-card', { 'kb-card--feature': feature }, className]}>
   <div class="kb-card__media">
-    <Image
+    <Image quality={72}
       src={entry.data.cover}
       alt={entry.data.coverAlt}
       widths={feature ? [640, 960, 1280] : [480, 720, 960]}

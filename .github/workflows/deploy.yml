@@ -5,6 +5,11 @@
 #   VPS_SSH_KEY  private SSH key whose public half is in ~/.ssh/authorized_keys on the server
 #   VPS_PATH     (optional) folder the web server serves, default /var/www/r2r
 #   VPS_PORT     (optional) SSH port, default 22
+# Optional repository variables (Settings → Secrets and variables → Actions → Variables):
+#   GOOGLE_SITE_VERIFICATION  content of Google Search Console's <meta name="google-site-verification">
+#   BING_SITE_VERIFICATION    content of Bing Webmaster Tools' <meta name="msvalidate.01">
+#   SITE_LIVE=true            once r2r.com.pl serves this site: after each upload all URLs from the
+#                             sitemap are sent to IndexNow (Bing, Yandex, Seznam…) for fast re-indexing
 # Before each upload the current site is copied to <VPS_PATH>-stara on the server.
 name: Deploy
 
@@ -36,6 +41,9 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+        env:
+          PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          PUBLIC_BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
 
       - name: Check secrets
         id: secrets
@@ -58,3 +66,7 @@ jobs:
           $SSH "$VPS_USER@$VPS_HOST" "mkdir -p '$VPS_PATH' && rm -rf '$VPS_PATH-stara' && cp -a '$VPS_PATH' '$VPS_PATH-stara'"
           rsync -az --delete -e "$SSH" dist/ "$VPS_USER@$VPS_HOST:$VPS_PATH/"
           echo "Wgrano do $VPS_PATH na $VPS_HOST"
+
+      - name: Notify search engines (IndexNow)
+        if: steps.secrets.outputs.ok == 'true' && vars.SITE_LIVE == 'true'
+        run: node scripts/indexnow.mjs
