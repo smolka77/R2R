@@ -111,35 +111,36 @@ if (!exists(path.join(OUT_VIDEO, 'hero-dron.jpg'))) await heroPoster(path.join(O
 if (!exists(path.join(OUT_VIDEO, 'hero-dron-mobile.jpg'))) await heroPoster(path.join(OUT_VIDEO, 'hero-dron-mobile.mp4'), path.join(OUT_VIDEO, 'hero-dron-mobile.jpg'), 720);
 
 /**
- * Offer page header: the part of the 2026 drone film where the building fills the frame
- * (approach to the kindergarten facade and the flight along its wall). The loop starts in the
- * middle of that shot (START, sharp frame with the building on the right, clear of the text),
- * plays to END, cross-fades into FROM and runs on to START again – so the only cut is the fade.
+ * Offer page header (also the CTA band and the stats on /o-nas/): the aerial of the school with
+ * sports fields from the 2019 company film. The shot lasts only ~2 s and the building sits in the
+ * bottom of the frame, so: crop to the building and fields, slow the footage down 2× with motion
+ * interpolation and play it forward then backward – a seamless ~7.5 s loop with no visible jump.
+ * The wide crop is mirrored so the building lands on the right, clear of the page title.
  */
-const OFFER = { from: 1.2, start: 4.0, end: 9.4, xf: 0.5 };
-function buildRotatedLoop(src, out, scale, crf) {
-  const { from, start, end, xf } = OFFER;
+const SCHOOL = { from: 32.28, to: 34.18 };
+function buildSchoolLoop(out, crop, size, crf) {
   const filter = [
-    `[0:v]${scale},setsar=1,format=yuv420p,split[a][b]`,
-    `[a]trim=start=${start}:end=${end},setpts=PTS-STARTPTS,fps=30[body]`,
-    `[b]trim=start=${from}:end=${start},setpts=PTS-STARTPTS,fps=30[tail]`,
-    `[body][tail]xfade=transition=fade:duration=${xf}:offset=${(end - start - xf).toFixed(2)}[vout]`,
+    `[0:v]trim=start=${SCHOOL.from}:end=${SCHOOL.to},setpts=PTS-STARTPTS,${crop},scale=${size}:flags=lanczos,`
+      + `minterpolate=fps=50:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=2*PTS,fps=25,${GRADE},format=yuv420p,split[f][r0]`,
+    '[r0]reverse[r]',
+    '[f][r]concat=n=2:v=1:a=0[vout]',
   ].join(';');
-  ff(['-i', src, '-filter_complex', filter, '-map', '[vout]', ...HQ(crf), out], out);
+  ff(['-i', FILM, '-filter_complex', filter, '-map', '[vout]', ...HQ(crf), out], out);
 }
-for (const [name, scale, crf] of [
-  ['bg-oferta-1080.mp4', 'scale=1920:1080:flags=lanczos,unsharp=5:5:0.3', 23],
-  ['bg-oferta.mp4', 'scale=1280:720:flags=lanczos', 22],
+for (const [name, crop, size, crf] of [
+  ['bg-szkola-1080.mp4', 'crop=1680:840:0:240,hflip', '1920:960', 24],
+  ['bg-szkola.mp4', 'crop=1680:840:0:240,hflip', '1280:640', 23],
+  ['bg-szkola-mobile.mp4', 'crop=1200:900:40:180', '960:720', 23],
 ]) {
   const out = path.join(OUT_VIDEO, name);
-  if (!exists(out)) { buildRotatedLoop(HERO_LANDSCAPE, out, scale, crf); console.log('✓', name, kb(out)); }
+  if (!exists(out)) { buildSchoolLoop(out, crop, size, crf); console.log('✓', name, kb(out)); }
 }
-if (!exists(path.join(OUT_VIDEO, 'bg-oferta.jpg'))) await heroPoster(path.join(OUT_VIDEO, 'bg-oferta-1080.mp4'), path.join(OUT_VIDEO, 'bg-oferta.jpg'), 1920);
+if (!exists(path.join(OUT_VIDEO, 'bg-szkola.jpg'))) await heroPoster(path.join(OUT_VIDEO, 'bg-szkola-1080.mp4'), path.join(OUT_VIDEO, 'bg-szkola.jpg'), 1920);
+if (!exists(path.join(OUT_VIDEO, 'bg-szkola-mobile.jpg'))) await heroPoster(path.join(OUT_VIDEO, 'bg-szkola-mobile.mp4'), path.join(OUT_VIDEO, 'bg-szkola-mobile.jpg'), 960);
 
 // Short ambient loops for sub-page headers (single shot each).
 const AMBIENT = {
   'bg-estate': [50.9, 2.1],      // aerial of a housing estate
-  'bg-school': [32.5, 1.7],      // aerial of a school + sports fields (CTA band, stats on /o-nas/)
   'bg-golden': [44.7, 6.0],      // multi-family housing at golden hour
   'bg-street': [17.2, 2.4],      // modern school building, calm street shot
 };

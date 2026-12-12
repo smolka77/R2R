@@ -15,10 +15,10 @@ const path = Astro.url.pathname;
 const onOffer = path.startsWith('/oferta');
 // Vary the background between pages so the same clip is not repeated everywhere.
 const defaultVideo =
-  path === '/' ? 'bg-school'
+  path === '/' ? 'bg-szkola'
   : path.startsWith('/o-nas') ? 'bg-estate'
   : path.startsWith('/oferta') ? 'bg-street'
-  : path.startsWith('/realizacje') ? 'bg-school'
+  : path.startsWith('/realizacje') ? 'bg-szkola'
   : path.startsWith('/warto-wiedziec') ? 'bg-estate'
   : 'bg-street';
 const {

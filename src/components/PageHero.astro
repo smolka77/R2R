@@ -15,8 +15,10 @@ interface Props {
   title: string;
   lead?: string;
   video?: string;
-  /** Full-HD file for large screens (e.g. /media/video/bg-oferta-1080.mp4). */
+  /** Full-HD file for large screens (e.g. /media/video/bg-szkola-1080.mp4). */
   videoHd?: string;
+  /** Use `<video>-mobile.mp4` / `<video>-mobile.jpg` on portrait phones and tablets. */
+  videoMobile?: boolean;
   /**
    * On portrait phones/tablets show the video as a picture above the text instead of a dark
    * background behind it – for footage where the building itself should be seen.
@@ -26,7 +28,7 @@ interface Props {
   imageAlt?: string;
   crumbs?: Crumb[];
 }
-const { eyebrow, title, lead, video = 'bg-estate', videoHd, stackOnPhone = false, image, imageAlt = '', crumbs = [] } = Astro.props;
+const { eyebrow, title, lead, video = 'bg-estate', videoHd, videoMobile = false, stackOnPhone = false, image, imageAlt = '', crumbs = [] } = Astro.props;
 const trail: Crumb[] = [{ href: '/', label: 'Strona główna' }, ...crumbs];
 // BreadcrumbList structured data (the last crumb is the current page).
 const site = Astro.site ?? new URL('https://r2r.com.pl');
@@ -52,7 +54,14 @@ const breadcrumbLd = {
       )}
     </div>
   ) : (
-    <VideoBg name={video} hd={videoHd} eager toggle />
+    <VideoBg
+      name={video}
+      hd={videoHd}
+      mobile={videoMobile ? `/media/video/${video}-mobile.mp4` : undefined}
+      mobilePoster={videoMobile ? `/media/video/${video}-mobile.jpg` : undefined}
+      eager
+      toggle
+    />
   )}
   <div class="container container--wide">
     <div class="page-hero__content">
