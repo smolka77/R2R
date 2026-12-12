@@ -110,10 +110,35 @@ for (const [name, src, scale, crf] of [
 if (!exists(path.join(OUT_VIDEO, 'hero-dron.jpg'))) await heroPoster(path.join(OUT_VIDEO, 'hero-dron-1080.mp4'), path.join(OUT_VIDEO, 'hero-dron.jpg'), 1920);
 if (!exists(path.join(OUT_VIDEO, 'hero-dron-mobile.jpg'))) await heroPoster(path.join(OUT_VIDEO, 'hero-dron-mobile.mp4'), path.join(OUT_VIDEO, 'hero-dron-mobile.jpg'), 720);
 
+/**
+ * Offer page header: the part of the 2026 drone film where the building fills the frame
+ * (approach to the kindergarten facade and the flight along its wall). The loop starts in the
+ * middle of that shot (START, sharp frame with the building on the right, clear of the text),
+ * plays to END, cross-fades into FROM and runs on to START again – so the only cut is the fade.
+ */
+const OFFER = { from: 1.2, start: 4.0, end: 9.4, xf: 0.5 };
+function buildRotatedLoop(src, out, scale, crf) {
+  const { from, start, end, xf } = OFFER;
+  const filter = [
+    `[0:v]${scale},setsar=1,format=yuv420p,split[a][b]`,
+    `[a]trim=start=${start}:end=${end},setpts=PTS-STARTPTS,fps=30[body]`,
+    `[b]trim=start=${from}:end=${start},setpts=PTS-STARTPTS,fps=30[tail]`,
+    `[body][tail]xfade=transition=fade:duration=${xf}:offset=${(end - start - xf).toFixed(2)}[vout]`,
+  ].join(';');
+  ff(['-i', src, '-filter_complex', filter, '-map', '[vout]', ...HQ(crf), out], out);
+}
+for (const [name, scale, crf] of [
+  ['bg-oferta-1080.mp4', 'scale=1920:1080:flags=lanczos,unsharp=5:5:0.3', 23],
+  ['bg-oferta.mp4', 'scale=1280:720:flags=lanczos', 22],
+]) {
+  const out = path.join(OUT_VIDEO, name);
+  if (!exists(out)) { buildRotatedLoop(HERO_LANDSCAPE, out, scale, crf); console.log('✓', name, kb(out)); }
+}
+if (!exists(path.join(OUT_VIDEO, 'bg-oferta.jpg'))) await heroPoster(path.join(OUT_VIDEO, 'bg-oferta-1080.mp4'), path.join(OUT_VIDEO, 'bg-oferta.jpg'), 1920);
+
 // Short ambient loops for sub-page headers (single shot each).
 const AMBIENT = {
   'bg-estate': [50.9, 2.1],      // aerial of a housing estate
-  'bg-school': [32.5, 1.7],      // aerial of a school + sports fields under clouds
   'bg-golden': [44.7, 6.0],      // multi-family housing at golden hour
   'bg-street': [17.2, 2.4],      // modern school building, calm street shot
 };

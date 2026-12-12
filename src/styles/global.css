@@ -522,6 +522,17 @@ body.nav-open { overflow: hidden; }
 .page-hero__content .lead { margin-top: 24px; }
 .page-hero .btn-row { margin-top: 36px; }
 
+/* Stacked variant (portrait phones/tablets): the video is a picture under the header, text below it. */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .page-hero--stack { display: block; min-height: 0; padding: var(--header-h) 0 clamp(48px, 9vw, 72px); }
+  .page-hero--stack .video-bg { position: relative; inset: auto; z-index: 0; aspect-ratio: 4 / 3; margin-bottom: 28px; }
+  .page-hero--stack .video-bg video, .page-hero--stack .video-bg img { object-position: 62% 50%; }
+  .page-hero--stack .video-bg::after {
+    background: linear-gradient(0deg, var(--bg) 0%, rgba(10, 10, 12, 0) 26%);
+  }
+  .page-hero--stack .video-toggle { top: calc(var(--header-h) + 14px); bottom: auto; }
+}
+
 .breadcrumbs { margin-bottom: 26px; font-size: 0.78rem; letter-spacing: 0.06em; color: var(--text-3); }
 .breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .breadcrumbs li + li::before { content: '/'; margin-right: 8px; color: var(--gold-dark); }

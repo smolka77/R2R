@@ -13,8 +13,7 @@ import { company, services, reasons, process, projects, founderQuote, social, no
 import { homeFaq } from '../data/services-content';
 
 import founderImg from '../assets/instagram/rafal-andrzejczak.jpg';
-import duoBackImg from '../assets/gallery/uslugowe/n10.jpg';
-import duoFrontImg from '../assets/gallery/uslugowe/n09.jpg';
+import introImg from '../assets/gallery/uslugowe/n10.jpg';
 import staircaseImg from '../assets/gallery/zabytkowe/p47.jpg';
 
 const featured = projects.filter((p) => p.featured);
@@ -120,18 +119,9 @@ const keyFacts: { k: string; v: string }[] = [
             <a class="link-arrow" href="/o-nas/">Poznaj nas bliżej <Icon name="arrow" /></a>
           </div>
         </div>
-        <figure class="duo reveal reveal-delay-1" data-duo>
-          <div class="duo__back frame">
-            <Image src={duoBackImg} alt="Przeszklone wejście do budynku użyteczności publicznej z pomarańczowo-żółtą elewacją, szerokimi schodami i młodym drzewem" widths={[400, 640, 900]} sizes="(max-width: 900px) 70vw, 30vw" />
-          </div>
-          <div class="duo__front">
-            <Image src={duoFrontImg} alt="Narożnik tego samego budynku – elewacja z pomarańczowych i żółtych płyt, schody i trawnik pod chmurami" widths={[320, 480, 720]} sizes="(max-width: 900px) 48vw, 20vw" />
-          </div>
-          <figcaption class="duo__cap">
-            <span>Z naszego portfolio</span>
-            Budynek użyteczności publicznej
-          </figcaption>
-        </figure>
+        <div class="frame intro__image reveal reveal-delay-1">
+          <Image src={introImg} alt="Przeszklone wejście do budynku użyteczności publicznej z pomarańczowo-żółtą elewacją, szerokimi schodami i młodym drzewem" widths={[480, 800, 1086]} sizes="(max-width: 900px) 100vw, 40vw" />
+        </div>
       </div>
       <div class="mt-4">
         <Stats />
@@ -470,29 +460,9 @@ const keyFacts: { k: string; v: string }[] = [
     .hero__services { grid-column: 1 / -1; grid-row: 6; }
   }
   /* Intro ------------------------------------------------------------ */
-  /* Two photos of one building, overlapping; the front one drifts slightly on scroll (site.ts sets --duo). */
-  .duo { position: relative; margin: 0; padding: 0 0 12% 0; }
-  .duo__back { width: 76%; margin-left: auto; aspect-ratio: 3 / 4; }
-  .duo__back :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .duo__front {
-    position: absolute; left: 0; bottom: 0; z-index: 3;
-    width: 50%; aspect-ratio: 3 / 4;
-    border: 8px solid var(--bg);
-    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
-    transform: translateY(var(--duo, 0px));
-    will-change: transform;
-  }
-  .duo__front :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .duo__cap {
-    margin: 26px 0 0 56%;
-    font-size: 0.95rem; color: var(--text); line-height: 1.4;
-  }
-  .duo__cap span {
-    display: block; margin-bottom: 6px;
-    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold);
-  }
-  @media (max-width: 900px) { .duo { max-width: 560px; margin-inline: auto; } }
-  @media (prefers-reduced-motion: reduce) { .duo__front { transform: none; } }
+  .intro__image { aspect-ratio: 4 / 5; }
+  .intro__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 900px) { .intro__image { aspect-ratio: 4 / 5; max-width: 560px; margin-inline: auto; } }
 
   /* Services --------------------------------------------------------- */
   .svc-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
