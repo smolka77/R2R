@@ -86,8 +86,8 @@ export const services: Service[] = [
   {
     id: 'nadzor-inwestorski',
     nav: 'Nadzór inwestorski',
-    photo: 'sportowe/p61.jpg',
-    photoAlt: 'Hala sportowa z parkietem i trybunami',
+    photo: 'mieszkaniowe/n01.jpg',
+    photoAlt: 'Zbrojenie stropu przed betonowaniem na budowie, w tle dźwig',
     footnote: 'art. 25 ustawy Prawo budowlane',
     title: 'Nadzór inwestorski',
     short: 'Reprezentujemy inwestora na budowie i pilnujemy, by każdy etap był zgodny z projektem, prawem i sztuką budowlaną.',
@@ -169,8 +169,8 @@ export const services: Service[] = [
   {
     id: 'doradztwo-techniczne',
     nav: 'Doradztwo',
-    photo: 'mieszkaniowe/p64.jpg',
-    photoAlt: 'Wnętrze domu jednorodzinnego z kominkiem w trawertynie i antresolą',
+    photo: 'uslugowe/n03.jpg',
+    photoAlt: 'Rusztowania przy ceglanej elewacji budynku w budowie, w tle żuraw wieżowy',
     footnote: 'Przed startem budowy',
     title: 'Doradztwo i obsługa inwestycji',
     short: 'Audyt dokumentacji, kosztorysy, harmonogramy i doradztwo w doborze materiałów i technologii – zanim ruszy budowa.',

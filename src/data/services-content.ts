@@ -37,7 +37,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     kicker: 'Kontrola budowy',
     when: 'Budujesz i chcesz mieć pewność, że wykonawca trzyma się projektu, umowy i przepisów.',
     who: 'inwestorzy prywatni, deweloperzy, firmy i instytucje publiczne',
-    alt: 'Wnętrze hali sportowej z drewnianym parkietem, czerwonymi trybunami i stalową konstrukcją dachu',
+    alt: 'Zbrojenie stropu z otworami w szalunku przed betonowaniem – etap odbioru zbrojenia przez inspektora nadzoru, w tle dźwig i ściany z pustaków',
     reel: 'hala-kobierzyce',
     related: ['hala-kobierzyce', 'lukasiewicz-port', 'ue-wroclaw'],
     article: { href: '/warto-wiedziec/inspektor-nadzoru/', label: 'Obowiązki inspektora nadzoru' },
@@ -100,7 +100,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     kicker: 'Przygotowanie inwestycji',
     when: 'Przed startem budowy chcesz sprawdzić dokumentację, budżet i harmonogram.',
     who: 'inwestorzy na etapie planowania i przygotowania inwestycji',
-    alt: 'Przestronny salon domu jednorodzinnego z kominkiem obłożonym trawertynem i drewnianymi schodami na antresolę',
+    alt: 'Rusztowania wzdłuż ceglanej elewacji budynku użyteczności publicznej w trakcie budowy, w tle żuraw wieżowy',
     related: [],
     seo: {
       title: 'Doradztwo budowlane Wrocław – audyt i kosztorysy',
