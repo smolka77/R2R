@@ -9,6 +9,8 @@ import Icon from '../../components/Icon.astro';
 import { company, services, projects, social } from '../../data/site';
 
 const articles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+// A wide first card only when the remaining cards fill whole rows of three (no gaps in the last row).
+const featureFirst = (articles.length - 1) % 3 === 0;
 const totalMinutes = articles.reduce((sum, a) => sum + a.data.readingMinutes, 0);
 
 /**
@@ -79,8 +81,8 @@ const jsonLd = {
 
       <div class="kb-grid">
         {articles.map((a, i) => (
-          <div class:list={['reveal', `reveal-delay-${i % 3}`, { 'kb-grid__item--wide': i === 0 }]}>
-            <ArticleCard entry={a} index={i} feature={i === 0} />
+          <div class:list={['reveal', `reveal-delay-${i % 3}`, { 'kb-grid__item--wide': i === 0 && featureFirst }]}>
+            <ArticleCard entry={a} index={i} feature={i === 0 && featureFirst} />
           </div>
         ))}
       </div>

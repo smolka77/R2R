@@ -306,7 +306,7 @@ const aboutLd = [
       </div>
 
       <div class="cred-extra">
-        <aside class="cred-extra__item reveal" aria-labelledby="cred-skz-title">
+        <aside class="cred-fact reveal" aria-labelledby="cred-skz-title">
           <p class="cred-fact__label" id="cred-skz-title"><Icon name="column" /> Ochrona zabytków</p>
           <blockquote class="cred-fact__quote"><p>„{cred.heritageSociety.statement}”</p></blockquote>
           <p class="cred-fact__note">
@@ -317,7 +317,7 @@ const aboutLd = [
             {cred.heritageSociety.name} <Icon name="external" /><span class="sr-only">{newTab}</span>
           </a>
         </aside>
-        <aside class="cred-extra__item reveal reveal-delay-1" aria-labelledby="cred-rescue-title">
+        <aside class="cred-fact reveal reveal-delay-1" aria-labelledby="cred-rescue-title">
           <p class="cred-fact__label" id="cred-rescue-title"><Icon name="shield" /> Ratownik przy katastrofach budowlanych</p>
           <blockquote class="cred-fact__quote">
             <p>
@@ -834,18 +834,13 @@ const aboutLd = [
     padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 999px;
     font-size: 0.8rem; font-weight: 500; color: var(--text-2);
   }
+  /* Membership + rescue: two more cards in the exact .cred-fact style, side by side. */
   .cred-extra {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(20px, 2.6vw, 36px);
     margin-top: clamp(20px, 2.6vw, 36px);
   }
-  .cred-extra__item {
-    padding: clamp(22px, 2.6vw, 32px) clamp(26px, 3vw, 40px);
-    border: 1px solid var(--line);
-    border-left: 2px solid var(--gold);
-  }
-  .cred-extra__text { margin-top: 12px; font-size: 0.96rem; line-height: 1.7; color: var(--text-2); }
   @media (max-width: 900px) { .cred-extra { grid-template-columns: minmax(0, 1fr); } }
   .cred-fact__note { margin-top: 14px; font-size: 0.94rem; line-height: 1.65; color: var(--text-2); }
   .cred-fact__link { margin-top: 34px; }

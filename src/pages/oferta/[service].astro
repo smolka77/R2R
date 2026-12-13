@@ -154,18 +154,37 @@ const ld = [
   {related.length > 0 && (
     <section class="section section--bordered" aria-labelledby="work-title">
       <div class="container container--wide">
-        <div class="section-head section-head--row">
-          <div class="reveal">
-            <p class="eyebrow">Realizacje · <span class="handle">{social.instagram.handle}</span></p>
-            <h2 class="h2" id="work-title">Tak to wygląda <em>na budowie</em></h2>
+        {related.length >= 3 ? (
+          <>
+            <div class="section-head section-head--row">
+              <div class="reveal">
+                <p class="eyebrow">Realizacje · <span class="handle">{social.instagram.handle}</span></p>
+                <h2 class="h2" id="work-title">Tak to wygląda <em>na budowie</em></h2>
+              </div>
+              <a class="link-arrow reveal" href="/realizacje/">Wszystkie realizacje <Icon name="arrow" /></a>
+            </div>
+            <div class:list={['grid', related.length >= 4 ? 'grid--4' : 'grid--3', 'work']}>
+              {related.slice(0, 4).map((slug, i) => (
+                <div class:list={['reveal', `reveal-delay-${i}`]}><ReelCard slug={slug} /></div>
+              ))}
+            </div>
+          </>
+        ) : (
+          /* One or two films: heading beside the cards, so the row has no empty slots. */
+          <div class="work-split">
+            <div class="reveal">
+              <p class="eyebrow">Realizacje · <span class="handle">{social.instagram.handle}</span></p>
+              <h2 class="h2" id="work-title">Tak to wygląda <em>na budowie</em></h2>
+              <p class="lead mt-2">Filmy z budów, przy których prowadziliśmy {s.title.toLowerCase()}. Kliknij film, aby zobaczyć opis realizacji.</p>
+              <a class="link-arrow mt-3" href="/realizacje/">Wszystkie realizacje <Icon name="arrow" /></a>
+            </div>
+            <div class="work-split__reels">
+              {related.map((slug, i) => (
+                <div class:list={['reveal', `reveal-delay-${i + 1}`]}><ReelCard slug={slug} /></div>
+              ))}
+            </div>
           </div>
-          <a class="link-arrow reveal" href="/realizacje/">Wszystkie realizacje <Icon name="arrow" /></a>
-        </div>
-        <div class:list={['grid', related.length >= 4 ? 'grid--4' : 'grid--3', 'work']}>
-          {related.slice(0, 4).map((slug, i) => (
-            <div class:list={['reveal', `reveal-delay-${i}`]}><ReelCard slug={slug} /></div>
-          ))}
-        </div>
+        )}
       </div>
     </section>
   )}
@@ -301,6 +320,10 @@ const ld = [
   @media (max-width: 1024px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .steps { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 
+  .work-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+  .work-split__reels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  @media (max-width: 900px) { .work-split { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 680px) { .work-split__reels { gap: 12px; } }
   .more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .more--with-article { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
   @media (max-width: 900px) { .more--with-article { grid-template-columns: minmax(0, 1fr); } }
