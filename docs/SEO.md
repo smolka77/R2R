@@ -27,7 +27,9 @@
 
 1. **Profil Firmy w Google (0 zł)**: kategoria główna np. „Inspektor budowlany” (ang. Building inspector), dodatkowe – pokrewne, które zaproponuje Google. Dodać usługi, obszar działania, zdjęcia z realizacji, link do strony. **Prosić każdego klienta o opinię**, bo to czynnik nr 1 w mapach. Link do profilu wpisać w `companyProfiles` w `src/data/site.ts`.
 2. **Wizytówka DOIIB – już jest** (dos.piib.org.pl/wizytowki/mgr-inz-rafal-andrzejczak/), ale w danych kontaktowych pole strony ma wpisane `r2r.com.pl` bez `https://`, więc link prowadzi na stronę błędu 404 na serwerze izby. Poprawić po zalogowaniu na dos.piib.org.pl na `https://r2r.com.pl/`. W opisie „Strona internetowa: https://www.r2r.com.pl/” to zwykły tekst, a nie link; lepiej wpisać `https://r2r.com.pl/` bez www.
-3. **Bing Places, Apple Business Connect, Facebook, LinkedIn (0 zł)**.
+3. **Bing Places, Apple Business Connect, Facebook, LinkedIn (0 zł)**: strona firmy na FB i LinkedIn plus profil osobisty Rafała na LinkedIn z R2R jako miejscem pracy.
+3a. **e-CRUB (GUNB, 0 zł)**: zgoda na pokazanie danych kontaktowych w rejestrze uprawnień (e-mail do GUNB według instrukcji na e-crub.gunb.gov.pl). Nazwa, adres i telefon dokładnie jak na stronie.
+3b. **Bez drugiego adresu we Wrocławiu**: profil Google może mieć tylko adres, pod którym firma faktycznie działa. Mieszkanie bez obsługi klientów grozi zawieszeniem profilu. Zamiast tego obszar obsługi: Wrocław, powiat wrocławski, Dolny Śląsk.
 4. **Bezpłatne katalogi (0 zł)**: Panorama Firm, pkt.pl, Aleo, Cylex, firmy.net (dofollow), k-bud.pl, kb.pl, Ekspert Budowlany. Wszędzie **identyczna nazwa, adres i telefon**. Lista 100 katalogów: rewizja.net/e-book/katalogi-nap/.
 5. **Linki od klientów i partnerów (0 zł)**: gminy, parafie, uczelnie, generalni wykonawcy, architekci. Prośba o wzmiankę „nadzór inwestorski: R2R – Biuro Obsługi Inwestycji” z linkiem przy opisie inwestycji.
 6. **Artykuły eksperckie (ok. 300–900 zł/szt.)** przez WhitePress lub Linkhouse na portalach budowlanych i dolnośląskich: odbiory, przeglądy okresowe, zabytki. Na start wystarczą 2–4.

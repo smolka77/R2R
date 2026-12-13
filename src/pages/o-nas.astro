@@ -87,7 +87,11 @@ const aboutLd = [
       description: cred.bio,
       image: new URL('/og/o-nas.jpg', site).toString(),
       worksFor: { '@id': new URL('/#organization', site).toString() },
-      memberOf: { '@type': 'Organization', name: cred.chamber.name, url: cred.chamber.url },
+      memberOf: [
+        { '@type': 'Organization', name: cred.chamber.name, url: cred.chamber.url },
+        { '@type': 'Organization', name: cred.heritageSociety.name, url: cred.heritageSociety.url },
+        { '@type': 'Organization', name: cred.rescue.group, parentOrganization: { '@type': 'Organization', name: 'Polski Czerwony Krzyż' } },
+      ],
       hasCredential: {
         '@type': 'EducationalOccupationalCredential',
         credentialCategory: 'Uprawnienia budowlane',
@@ -299,6 +303,29 @@ const aboutLd = [
             </div>
           </article>
         </div>
+      </div>
+
+      <div class="cred-extra">
+        <aside class="cred-extra__item reveal" aria-labelledby="cred-skz-title">
+          <p class="cred-fact__label" id="cred-skz-title"><Icon name="column" /> Ochrona zabytków</p>
+          <p class="cred-extra__text">
+            Rafał Andrzejczak jest członkiem Stowarzyszenia Konserwatorów Zabytków – organizacji zrzeszającej
+            specjalistów zajmujących się ochroną i konserwacją zabytków.
+          </p>
+          <a class="link-arrow cred-fact__link" href={cred.heritageSociety.url} target="_blank" rel="noopener">
+            {cred.heritageSociety.name} <Icon name="external" /><span class="sr-only">{newTab}</span>
+          </a>
+        </aside>
+        <aside class="cred-extra__item reveal reveal-delay-1" aria-labelledby="cred-rescue-title">
+          <p class="cred-fact__label" id="cred-rescue-title"><Icon name="shield" /> Poza budową – ratownictwo</p>
+          <p class="cred-extra__text">
+            Bezpieczeństwo ludzi to dla Rafała Andrzejczaka nie tylko przepisy. W latach 2006–2017 był czynnym
+            członkiem Grupy Ratownictwa Medycznego PCK „Wrocław” – specjalistycznej jednostki ratowniczej
+            Polskiego Czerwonego Krzyża, która działa m.in. przy klęskach żywiołowych i katastrofach budowlanych –
+            a od 2018 r. jest jej członkiem wspierającym. Był też współzałożycielem i wiceprezesem
+            Stowarzyszenia na Rzecz Wspierania Ratownictwa na Dolnym Śląsku (2009–2014).
+          </p>
+        </aside>
       </div>
     </div>
   </section>
@@ -801,6 +828,19 @@ const aboutLd = [
     padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 999px;
     font-size: 0.8rem; font-weight: 500; color: var(--text-2);
   }
+  .cred-extra {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(20px, 2.6vw, 36px);
+    margin-top: clamp(20px, 2.6vw, 36px);
+  }
+  .cred-extra__item {
+    padding: clamp(22px, 2.6vw, 32px) clamp(26px, 3vw, 40px);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--gold);
+  }
+  .cred-extra__text { margin-top: 12px; font-size: 0.96rem; line-height: 1.7; color: var(--text-2); }
+  @media (max-width: 900px) { .cred-extra { grid-template-columns: minmax(0, 1fr); } }
   .cred-fact__note { margin-top: 14px; font-size: 0.94rem; line-height: 1.65; color: var(--text-2); }
   .cred-fact__link { margin-top: 34px; }
   .cred-fact__link :global(svg) { width: 14px; height: 14px; }

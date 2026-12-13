@@ -467,6 +467,21 @@ export const founderCredentials = {
     statement: 'Jestem członkiem Dolnośląskiej Okręgowej Izby Inżynierów Budownictwa, delegatem na Krajowy Zjazd Izby oraz sędzią Sądu Odpowiedzialności Zawodowej.',
     roles: ['Członek DOIIB', 'Delegat na Krajowy Zjazd Izby', 'Sędzia Sądu Odpowiedzialności Zawodowej'],
   },
+  /** Rafał's own statement (Dec 2026). */
+  heritageSociety: {
+    name: 'Stowarzyszenie Konserwatorów Zabytków',
+    short: 'SKZ',
+    url: 'https://skz.pl/',
+    statement: 'Jestem członkiem Stowarzyszenia Konserwatorów Zabytków.',
+  },
+  /**
+   * Rescue work – Rafał's own statements; board membership 2009–2014 confirmed in KRS.
+   * Do not claim personal participation in specific rescue operations.
+   */
+  rescue: {
+    group: 'Grupa Ratownictwa Medycznego PCK „Wrocław”',
+    association: 'Stowarzyszenie na Rzecz Wspierania Ratownictwa na Dolnym Śląsku',
+  },
   dominicans: {
     name: 'Dominikanie we Wrocławiu',
     url: 'https://wroclaw.dominikanie.pl/',

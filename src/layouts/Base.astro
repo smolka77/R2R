@@ -109,7 +109,11 @@ const jsonLd = {
       jobTitle: 'Inżynier budownictwa, inspektor nadzoru inwestorskiego',
       url: abs('/o-nas/'),
       worksFor: { '@id': orgId },
-      memberOf: { '@type': 'Organization', name: cred.chamber.name, url: cred.chamber.url },
+      memberOf: [
+        { '@type': 'Organization', name: cred.chamber.name, url: cred.chamber.url },
+        { '@type': 'Organization', name: cred.heritageSociety.name, url: cred.heritageSociety.url },
+        { '@type': 'Organization', name: cred.rescue.group, parentOrganization: { '@type': 'Organization', name: 'Polski Czerwony Krzyż' } },
+      ],
       hasCredential: {
         '@type': 'EducationalOccupationalCredential',
         credentialCategory: 'Uprawnienia budowlane',

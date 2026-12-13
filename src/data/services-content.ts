@@ -77,7 +77,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       title: 'Nadzór konserwatorski Wrocław – prace przy zabytkach',
       description: 'Nadzór inwestorski przy zabytkach wpisanych do rejestru (art. 37c ustawy o ochronie zabytków): kościoły, pałace i zabytkowe gmachy we Wrocławiu i regionie.',
     },
-    summary: 'Nadzór konserwatorski to nadzór inwestorski nad pracami przy zabytku wpisanym do rejestru, który zgodnie z art. 37c ustawy o ochronie zabytków może pełnić tylko osoba z uprawnieniami budowlanymi i co najmniej 18-miesięczną praktyką przy robotach przy zabytkach. R2R – Biuro Obsługi Inwestycji prowadzi taki nadzór m.in. przy kościele św. Wojciecha (Dominikanów) we Wrocławiu, budynku AWF przy ul. Witelona, gmachu ZUS przy ul. Pretficza i pałacu w Woskowicach Małych.',
+    summary: 'Nadzór konserwatorski to nadzór inwestorski nad pracami przy zabytku wpisanym do rejestru, który zgodnie z art. 37c ustawy o ochronie zabytków może pełnić tylko osoba z uprawnieniami budowlanymi i co najmniej 18-miesięczną praktyką przy robotach przy zabytkach. R2R – Biuro Obsługi Inwestycji prowadzi taki nadzór m.in. przy kościele św. Wojciecha (Dominikanów) we Wrocławiu, budynku AWF przy ul. Witelona, gmachu ZUS przy ul. Pretficza i pałacu w Woskowicach Małych; Rafał Andrzejczak jest członkiem Stowarzyszenia Konserwatorów Zabytków.',
   },
   'przeglady-okresowe': {
     html: 'Kontrole i przeglądy <em>okresowe</em>',
