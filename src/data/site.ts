@@ -68,7 +68,7 @@ export const stats: { value: number; display?: string; unit: string; label: stri
   { value: 1, display: '1 mld', unit: 'zł', label: 'łącznej wartości inwestycji', sr: 'ponad 1 miliard złotych łącznej wartości inwestycji' },
   { value: 100000, unit: 'm²', label: 'powierzchni całkowitej obiektów', sr: 'ponad 100 000 metrów kwadratowych powierzchni całkowitej' },
   { value: 1000, unit: 'lokali', label: 'mieszkalnych w nadzorowanych budynkach', sr: 'ponad 1000 lokali mieszkalnych' },
-  { value: 100, unit: 'km', label: 'budowy dróg', sr: 'ponad 100 kilometrów budowy dróg' },
+  { value: 1000, unit: 'km', label: 'budowy dróg', sr: 'ponad 1000 kilometrów budowy dróg' },
 ];
 
 export type Service = {
