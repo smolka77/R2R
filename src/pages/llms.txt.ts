@@ -26,7 +26,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- Uprawnienia budowlane nr ${cred.licenceNo} (${cred.licenceKind}; specjalność główna: ${cred.mainBranch}; dodatkowo: ${cred.extraBranches})`,
     `- ${cred.chamber.name}: członek nr ${cred.memberNo}, delegat na Krajowy Zjazd Izby, sędzia Sądu Odpowiedzialności Zawodowej. Wizytówka w rejestrze: ${cred.registerUrl}`,
     `- Uprawnienia konserwatorskie: prowadzi wszystkie inwestycje wrocławskich Dominikanów (kościół św. Wojciecha, pl. Dominikański); członek ${cred.heritageSociety.name}`,
-    `- Ratownictwo: w latach 2006–2017 czynny członek Grupy Ratownictwa Medycznego PCK „Wrocław”, od 2018 r. członek wspierający; współzałożyciel i wiceprezes (2009–2014) ${cred.rescue.association.replace('Stowarzyszenie', 'Stowarzyszenia')}`,
+    `- Ratownictwo: w latach 2006–2017 czynny ratownik Grupy Ratownictwa Medycznego PCK „Wrocław” (m.in. akcje przy katastrofach budowlanych), od 2018 r. członek wspierający; współzałożyciel i wiceprezes (2009–2014) ${cred.rescue.association.replace('Stowarzyszenie', 'Stowarzyszenia')}`,
     `- Firma działa od ponad 20 lat; łączna wartość nadzorowanych inwestycji ponad 1 mld zł, ponad 100 000 m² powierzchni, ponad 1000 lokali mieszkalnych, ponad 100 km dróg`,
     `- Obszar działania: ${serviceArea.text} Miejscowości: ${[...serviceArea.core, ...serviceArea.region].join(', ')}.`,
     `- Wybrani inwestorzy i obiekty: ${notableSites.join('; ')}`,

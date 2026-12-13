@@ -308,22 +308,30 @@ const aboutLd = [
       <div class="cred-extra">
         <aside class="cred-extra__item reveal" aria-labelledby="cred-skz-title">
           <p class="cred-fact__label" id="cred-skz-title"><Icon name="column" /> Ochrona zabytków</p>
-          <p class="cred-extra__text">
-            Rafał Andrzejczak jest członkiem Stowarzyszenia Konserwatorów Zabytków – organizacji zrzeszającej
-            specjalistów zajmujących się ochroną i konserwacją zabytków.
+          <blockquote class="cred-fact__quote"><p>„{cred.heritageSociety.statement}”</p></blockquote>
+          <p class="cred-fact__note">
+            Organizacja zrzesza specjalistów zajmujących się ochroną i konserwacją zabytków – to środowisko,
+            z którym na co dzień współpracujemy przy nadzorze konserwatorskim.
           </p>
           <a class="link-arrow cred-fact__link" href={cred.heritageSociety.url} target="_blank" rel="noopener">
             {cred.heritageSociety.name} <Icon name="external" /><span class="sr-only">{newTab}</span>
           </a>
         </aside>
         <aside class="cred-extra__item reveal reveal-delay-1" aria-labelledby="cred-rescue-title">
-          <p class="cred-fact__label" id="cred-rescue-title"><Icon name="shield" /> Poza budową – ratownictwo</p>
-          <p class="cred-extra__text">
-            Bezpieczeństwo ludzi to dla Rafała Andrzejczaka nie tylko przepisy. W latach 2006–2017 był czynnym
-            członkiem Grupy Ratownictwa Medycznego PCK „Wrocław” – specjalistycznej jednostki ratowniczej
-            Polskiego Czerwonego Krzyża, która działa m.in. przy klęskach żywiołowych i katastrofach budowlanych –
-            a od 2018 r. jest jej członkiem wspierającym. Był też współzałożycielem i wiceprezesem
-            Stowarzyszenia na Rzecz Wspierania Ratownictwa na Dolnym Śląsku (2009–2014).
+          <p class="cred-fact__label" id="cred-rescue-title"><Icon name="shield" /> Ratownik przy katastrofach budowlanych</p>
+          <blockquote class="cred-fact__quote">
+            <p>
+              „Przez ponad dziesięć lat byłem ratownikiem – także przy katastrofach budowlanych. Widziałem z bliska,
+              czym kończą się błędy w konstrukcji, oszczędności na materiałach i lekceważenie zasad bezpieczeństwa.
+              Dlatego na budowie nie odpuszczam niczego, co dotyczy ludzi i nośności obiektu.”
+            </p>
+          </blockquote>
+          <ul class="cred-fact__roles" aria-label="Ratownictwo">
+            <li>Grupa Ratownictwa Medycznego PCK „Wrocław” – ratownik 2006–2017</li>
+            <li>Członek wspierający od 2018 r.</li>
+          </ul>
+          <p class="cred-fact__note">
+            Współzałożyciel i wiceprezes Stowarzyszenia na Rzecz Wspierania Ratownictwa na Dolnym Śląsku (2009–2014).
           </p>
         </aside>
       </div>

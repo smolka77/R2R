@@ -475,8 +475,8 @@ export const founderCredentials = {
     statement: 'Jestem członkiem Stowarzyszenia Konserwatorów Zabytków.',
   },
   /**
-   * Rescue work – Rafał's own statements; board membership 2009–2014 confirmed in KRS.
-   * Do not claim personal participation in specific rescue operations.
+   * Rescue work – Rafał's own statements (active rescuer 2006–2017, incl. building disasters);
+   * board membership 2009–2014 confirmed in KRS. Do not name specific rescue operations without a source.
    */
   rescue: {
     group: 'Grupa Ratownictwa Medycznego PCK „Wrocław”',
