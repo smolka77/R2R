@@ -508,7 +508,7 @@ const aboutLd = [
   <section class="section section--alt section--bordered" aria-labelledby="scope-title">
     <div class="container container--wide">
       <div class="split split--5-7 split--top">
-        <div>
+        <div class="scope__intro">
           <div class="reveal">
             <p class="eyebrow">Zakres usług</p>
             <h2 class="h2" id="scope-title">Od audytu projektu <em>po pozwolenie</em> na użytkowanie</h2>
@@ -516,10 +516,10 @@ const aboutLd = [
               Możesz zlecić nam pojedyncze zadanie – przegląd, odbiór czy kosztorys – albo powierzyć
               kompleksową obsługę całej inwestycji.
             </p>
-            <div class="btn-row mt-3">
-              <a class="btn btn--gold btn--sm" href="/oferta/">Zobacz ofertę <Icon name="arrow" /></a>
-              <a class="link-arrow" href="/kontakt/#formularz">Zapytaj o wycenę <Icon name="arrow" /></a>
-            </div>
+          </div>
+          <div class="btn-row mt-3 scope__cta reveal">
+            <a class="btn btn--gold btn--sm" href="/oferta/">Zobacz ofertę <Icon name="arrow" /></a>
+            <a class="link-arrow" href="/kontakt/#formularz">Zapytaj o wycenę <Icon name="arrow" /></a>
           </div>
           <div class="frame scope__image reveal reveal-delay-1">
             <Image quality={72}
@@ -1049,6 +1049,10 @@ const aboutLd = [
   .scope__image { margin-top: clamp(40px, 5vw, 64px); aspect-ratio: 4 / 3; }
   .scope__image :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
   @media (max-width: 900px) { .scope__image { aspect-ratio: 16 / 10; margin-inline: 8px; } }
+  @media (max-width: 900px) {
+    .scope__intro { display: flex; flex-direction: column; }
+    .scope__cta { order: 3; margin-top: 32px; }
+  }
   .scope__title {
     margin-bottom: 18px;
     font-size: 0.74rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; line-height: 1.4;
