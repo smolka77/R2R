@@ -7,8 +7,8 @@ category: 'Nadzór inwestorski'
 order: 2
 readingMinutes: 3
 service: 'nadzor-inwestorski'
-cover: '../../assets/gallery/uslugowe/n03.jpg'
-coverAlt: 'Rusztowania przy ceglanej elewacji budynku w budowie, w tle żuraw wieżowy'
+cover: '../../assets/gallery/zabytkowe/n05.jpg'
+coverAlt: 'Remont zabytkowej więźby dachowej – nowe belki stropowe obok oryginalnych drewnianych elementów'
 reels: ['lukasiewicz-port', 'hala-kobierzyce', 'awf-witelona', 'ue-wroclaw']
 ---
 
