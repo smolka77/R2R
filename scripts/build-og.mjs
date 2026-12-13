@@ -21,11 +21,11 @@ const PAGES = {
   realizacje: gallery('sportowe/p27.jpg'),
   'warto-wiedziec': gallery('zabytkowe/p47.jpg'),
   kontakt: gallery('mieszkaniowe/p56.jpg'),
-  'oferta-nadzor-inwestorski': gallery('mieszkaniowe/n01.jpg'),
+  'oferta-nadzor-inwestorski': gallery('uslugowe/n02.jpg'),
   'oferta-inwestorstwo-zastepcze': gallery('uslugowe/p34.jpg'),
   'oferta-nadzor-konserwatorski': gallery('zabytkowe/p44.jpg'),
   'oferta-przeglady-okresowe': gallery('mieszkaniowe/p16.jpg'),
-  'oferta-doradztwo-techniczne': gallery('mieszkaniowe/n02.jpg'),
+  'oferta-doradztwo-techniczne': gallery('mieszkaniowe/n01.jpg'),
 };
 
 const shade = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">

@@ -93,8 +93,8 @@ export const services: Service[] = [
   {
     id: 'nadzor-inwestorski',
     nav: 'Nadzór inwestorski',
-    photo: 'mieszkaniowe/n01.jpg',
-    photoAlt: 'Zbrojenie stropu przed betonowaniem na budowie, w tle dźwig',
+    photo: 'uslugowe/n02.jpg',
+    photoAlt: 'Budowa obiektu murowano-żelbetowego – ściany z pustaków, zbrojenie słupów i żurawie wieżowe',
     footnote: 'art. 25 ustawy Prawo budowlane',
     title: 'Nadzór inwestorski',
     short: 'Reprezentujemy inwestora na budowie i pilnujemy, by każdy etap był zgodny z projektem, prawem i sztuką budowlaną.',
@@ -176,7 +176,7 @@ export const services: Service[] = [
   {
     id: 'doradztwo-techniczne',
     nav: 'Doradztwo',
-    photo: 'mieszkaniowe/n02.jpg',
+    photo: 'mieszkaniowe/n01.jpg',
     photoAlt: 'Zbrojenie stropu z wnękami pod otwory przed betonowaniem, w tle mury osiedla w budowie i dźwig',
     footnote: 'Przed startem budowy',
     title: 'Doradztwo i obsługa inwestycji',

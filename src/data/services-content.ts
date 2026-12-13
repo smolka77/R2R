@@ -37,7 +37,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     kicker: 'Kontrola budowy',
     when: 'Budujesz i chcesz mieć pewność, że wykonawca trzyma się projektu, umowy i przepisów.',
     who: 'inwestorzy prywatni, deweloperzy, firmy i instytucje publiczne',
-    alt: 'Zbrojenie stropu z otworami w szalunku przed betonowaniem – etap odbioru zbrojenia przez inspektora nadzoru, w tle dźwig i ściany z pustaków',
+    alt: 'Plac budowy obiektu murowano-żelbetowego – ściany z pustaków, zbrojenie słupów przed betonowaniem i żurawie wieżowe; inspektor nadzoru kontroluje każdy etap',
     reel: 'hala-kobierzyce',
     related: ['hala-kobierzyce', 'lukasiewicz-port', 'ue-wroclaw'],
     article: { href: '/warto-wiedziec/inspektor-nadzoru/', label: 'Obowiązki inspektora nadzoru' },
