@@ -100,7 +100,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     kicker: 'Przygotowanie inwestycji',
     when: 'Przed startem budowy chcesz sprawdzić dokumentację, budżet i harmonogram.',
     who: 'inwestorzy na etapie planowania i przygotowania inwestycji',
-    alt: 'Jasna sala konferencyjna z owalnym stołem, krzesłami i kryształowymi żyrandolami – tu omawiamy z inwestorem dokumentację, kosztorys i harmonogram',
+    alt: 'Zbrojenie stropu z wnękami pod otwory instalacyjne przed betonowaniem – na etapie przygotowania sprawdzamy, czy projekt, kosztorys i harmonogram to uwzględniają',
     related: [],
     seo: {
       title: 'Doradztwo budowlane Wrocław – audyt i kosztorysy',

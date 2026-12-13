@@ -176,8 +176,8 @@ export const services: Service[] = [
   {
     id: 'doradztwo-techniczne',
     nav: 'Doradztwo',
-    photo: 'zabytkowe/p46.jpg',
-    photoAlt: 'Sala konferencyjna z owalnym stołem – miejsce spotkań i konsultacji z inwestorem',
+    photo: 'mieszkaniowe/n02.jpg',
+    photoAlt: 'Zbrojenie stropu z wnękami pod otwory przed betonowaniem, w tle mury osiedla w budowie i dźwig',
     footnote: 'Przed startem budowy',
     title: 'Doradztwo i obsługa inwestycji',
     short: 'Audyt dokumentacji, kosztorysy, harmonogramy i doradztwo w doborze materiałów i technologii – zanim ruszy budowa.',
